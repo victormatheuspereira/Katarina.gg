@@ -4,6 +4,30 @@ Coach de voz para League of Legends no Mac. Lê os dois times, escolhe a build e
 
 ![Partida](docs/partida.jpg)
 
+## Instalar
+
+### Primeira vez, no Mac
+
+| Seu Mac | Arquivo |
+| --- | --- |
+| Chip M1 ou mais novo | **LOL-Coach-0.1.8-Apple-Silicon.dmg** |
+| Processador Intel | **LOL-Coach-0.1.8-Intel.dmg** |
+
+1. Baixe o arquivo do seu Mac, na [página da versão 0.1.8](https://github.com/victormatheuspereira/lol-coach/releases/tag/v0.1.8). Na dúvida, veja em menu Apple > **Sobre Este Mac**.
+2. Abra o arquivo e arraste o **LOL Coach** para **Aplicativos**.
+3. Na primeira vez, o Mac avisa que não conhece o desenvolvedor, porque o app não tem a assinatura paga da Apple. Abra **Ajustes > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
+
+### Já tenho o LOL Coach (0.1.3 ou mais novo)
+
+1. Baixe **Atualizacao-LOL-Coach-0.1.8.zip** e abra o zip.
+2. Dê dois cliques em **LOL-Coach-0.1.8.lolcoach**. O app se atualiza e reabre sozinho.
+
+### No LoL
+
+1. Em **Configurações > Vídeo**, escolha **Sem bordas**. Em tela cheia, o Mac esconde os painéis.
+2. No app, clique em **Permitir** para liberar a **Gravação de Tela**, usada só para achar o minimapa. Depois, reabra o app.
+3. Para testar antes de jogar, use a **partida simulada** na tela inicial.
+
 ## O que ele faz
 
 **Na seleção de campeões**
