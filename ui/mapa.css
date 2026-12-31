@@ -7,4 +7,3 @@ html,body{background:transparent;height:100%;overflow:hidden}
 .p.n2{box-shadow:0 0 0 2px rgba(8,18,23,.8),0 0 0 4px var(--coral)}
 .mover #m{outline:2px dashed var(--ap);outline-offset:-2px;background:rgba(110,195,255,.12);-webkit-app-region:drag}
 .mover .p{width:auto;height:auto;padding:3px 5px;border-radius:0;background:rgba(8,18,23,.86);color:#fff;box-shadow:none}
-#ctl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:4px;-webkit-app-region:no-drag}#ctl button{border:0;background:var(--ap);color:#0d1b22;font-weight:600;padding:7px 11px;white-space:nowrap}

@@ -12,3 +12,5 @@ button,input,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .ad{color:var(--ad)}.ap{color:var(--ap)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#cad{position:absolute;top:0;width:20px;height:20px;padding:3px;border:0;background:rgba(8,18,23,.8);color:#a9c0c4;cursor:pointer;z-index:9;-webkit-app-region:no-drag}#cad svg{display:block;width:14px;height:14px}#cad:hover{color:#fff}#cad.solto{background:var(--ap);color:#0d1b22}#cad.mapa{left:0}#cad.overlay{top:6px;right:10px}

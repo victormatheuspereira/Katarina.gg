@@ -33,3 +33,7 @@ main{overflow:auto;padding:14px 28px 18px}footer{display:flex;align-items:center
 .troca b{color:var(--texto)}
 #aviso{position:fixed;left:28px;bottom:48px;background:var(--texto);color:var(--fundo);padding:12px 18px;font-weight:600;max-width:560px}
 @media(max-width:1100px){.cam em{display:none}.jogo{grid-template-columns:minmax(0,1fr) 280px}}
+
+.vol{border-bottom:0;padding-top:0;margin-bottom:6px}.vol input{width:380px;height:26px}.vol output{font:800 30px/1 Titulo;min-width:74px;font-variant-numeric:tabular-nums}
+
+.perm{margin-top:18px;padding:14px 16px;background:rgba(27,51,61,.92);border-left:4px solid var(--ap);max-width:620px}.perm p{margin:0 0 10px;font-size:15px;line-height:1.4}

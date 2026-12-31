@@ -1,5 +1,12 @@
 # Versões
 
+## 0.1.2: Encaixe automático no minimapa
+
+- O relógio acha sozinho o tamanho, a posição e o lado do minimapa
+- Nada aparece por cima da tela fora de uma partida
+- Barra de volume da voz, de 0 a 100%
+- Um cadeado pequeno no lugar dos botões
+
 ## 0.1.0: Primeira versão
 
 Coach de voz para League of Legends no Mac.

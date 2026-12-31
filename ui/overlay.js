@@ -10,5 +10,5 @@ function desenha() {
   if (r && r.depois.length && x) h = h.replace(/<\/div>$/, `<div class="dps">${r.depois.slice(0, 4).map((d) => icItem(d.id, d.nome)).join('')}<span>depois</span></div></div>`);
   if (fala) h += `<div class="fala" role="status">${esc(fala)}</div>`; $('#ov').innerHTML = h; $('#ov').className = mv ? 'mover' : '';
 }
-app.ouvir('estado', (d) => { E = d; desenha(); }); app.ouvir('mover', (v) => { mv = v; desenha(); });
+porCadeado('overlay'); app.ouvir('estado', (d) => { E = d; desenha(); }); app.ouvir('mover', (v) => { mv = v; desenha(); });
 app.ouvir('fala', (f) => { fala = f.texto; clearTimeout(relo); relo = setTimeout(() => { fala = null; desenha(); }, 8000); desenha(); }); app.chamar('estado');
