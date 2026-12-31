@@ -79,6 +79,10 @@ test('torre, inibidor e ace: comenta o que o seu time faz', () => {
   const l = rodar(700, [{ EventID: 0, EventName: 'TurretKilled', TurretKilled: 'Turret_T2_L_03_A', EventTime: 400, KillerName: 'Teste' }, { EventID: 1, EventName: 'InhibKilled', InhibKilled: 'Barracks_T2_L1', EventTime: 500, KillerName: 'Teste' }, { EventID: 2, EventName: 'Ace', AcingTeam: 'ORDER', EventTime: 600 }]);
   ok.ok(l.some((f) => f.tipo === 'torre_nossa')); ok.ok(l.some((f) => /Inibidor no chão/.test(f.texto))); ok.ok(l.some((f) => /^Caíram todos!/.test(f.texto))); ok.ok(!l.some((f) => /torre sua/.test(f.texto)));
 });
+test('o abate que fecha o ace não ganha dois elogios, e um inimigo só não é ace', () => {
+  const ev = [{ EventID: 0, EventName: 'Ace', AcingTeam: 'ORDER', EventTime: 600 }], eu = (t) => ({ scores: placar(t >= 600 ? 1 : 0) }); const l = rodar(660, ev, eu).filter((f) => ['ace', 'abate'].includes(f.tipo)); ok.deepEqual(l.map((f) => f.tipo), ['ace']);
+  const c = new Coach(m, { tom: 'serio', voz: 'dora', modulos: {} }), f = []; for (let t = 1; t <= 660; t++) { const d = jogo(t, ev.filter((e) => e.EventTime <= t), eu(t)); d.inimigos.length = 1; f.push(...c.passo(d).falas); } ok.deepEqual(f.filter((x) => ['ace', 'abate'].includes(x.tipo)).map((x) => x.tipo), ['abate']);
+});
 const com = (t, ev, mortos, eu) => { const d = jogo(t, ev, eu); d.inimigos.forEach((j) => { j.morto = mortos.includes(j.campeao); }); return d; };
 test('rival caiu, vários caídos e ultimate: chama a jogada uma vez', () => {
   const c = new Coach(m, { tom: 'serio', voz: 'dora', modulos: {} }), f = []; for (let t = 1; t <= 700; t++) { const d = com(t, [], t >= 600 && t < 620 ? ['Zed'] : []); d.eu.hab = { Q: 1, W: 1, E: 1, R: t >= 400 ? 1 : 0 }; f.push(...c.passo(d).falas); }

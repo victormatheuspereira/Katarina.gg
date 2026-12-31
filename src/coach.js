@@ -51,7 +51,7 @@ class Coach {
       if (e.EventName === 'AtakhanKill') fala(deles ? 'O time inimigo fez o Atakhan. Joga junto e com calma.' : 'O Atakhan é nosso! Agora vai para cima, procura a luta!');
       if (e.EventName === 'TurretKilled') { const m = /T(1|2|Order|Chaos)_/i.exec(String(e.TurretKilled || '')), minha = m && (/1|order/i.test(m[1]) ? 'ORDER' : 'CHAOS') === p.eu.time; if (minha && novo) diz('objetivos', 'torre', 54, 'Opa, o time inimigo derrubou uma torre sua. Cuidado com esse lado do mapa!', 90); else if (m && novo) diz('objetivos', 'torre_nossa', 58, () => this.frase('torre'), 60); }
       if (e.EventName === 'InhibKilled' && novo) { const m = /T(1|2|Order|Chaos)_/i.exec(String(e.InhibKilled || '')); if (m && (/1|order/i.test(m[1]) ? 'ORDER' : 'CHAOS') !== p.eu.time) diz('objetivos', 'inib_nosso', 83, 'Inibidor no chão! Junta o time e vai fechar o jogo!', 20); }
-      if (e.EventName === 'Ace' && novo && e.AcingTeam) { const nosso = e.AcingTeam === p.eu.time; diz('objetivos', 'ace', 87, nosso ? 'Caíram todos! Não sobrou ninguém! Corre para as torres!' : 'Eles limpam o mapa agora. Segura a base e espera o time voltar.', 10); }
+      if (e.EventName === 'Ace' && novo && e.AcingTeam && p.inimigos.length >= 3) { const nosso = e.AcingTeam === p.eu.time; diz('objetivos', 'ace', 87, nosso ? 'Caíram todos! Não sobrou ninguém! Corre para as torres!' : 'Eles limpam o mapa agora. Segura a base e espera o time voltar.', 10); }
       if (e.EventName === 'HordeKill') { const l = this.larvas, n = ++l.total; if (dono) l[deles ? 'eles' : 'nos']++; if (n >= 3) this.obj.larvas = null; fala(deles ? (n >= 3 ? (l.eles >= 3 ? 'O time inimigo fez as três larvas. Eles vão bater forte nas torres, não deixa a sua sozinha.' : 'O time inimigo fez a última larva.') : n === 2 ? 'O time inimigo fez mais uma larva. Ainda falta uma, corre!' : 'O time inimigo fez a primeira larva. Corre que dá tempo de fazer as próximas!') : n >= 3 ? 'Larvas feitas! Agora aproveita e bate na torre!' : 'Boa! Larva nossa! Pega as próximas!'); }
     }
     if (this.obj.larvas && p.seg > 885) this.obj.larvas = null; if (this.obj.arauto && p.seg > 1185) this.obj.arauto = null;
@@ -64,6 +64,7 @@ class Coach {
   // Abates em seguida valem festa na hora. Vale o maior número: se vier o terceiro antes da fala, ela já sai com três.
   comemora(n, seg, diz) {
     const antes = this.seguidos; this.serie = Math.min(5, (seg - this.serieEm <= 10 && this.serie < 5 ? this.serie : 0) + n); this.serieEm = seg; this.seguidos += n; const marco = [3, 5, 8, 12, 16, 20, 25, 30].some((x) => antes < x && this.seguidos >= x), k = this.serie >= 2 ? 'multi' + this.serie : marco ? 'seguidos' : null;
+    if (!k && this.fila.some((f) => f.tipo === 'ace')) return; // o time inteiro caiu: a fala do ace já é a festa
     if (!k) return diz('abates', 'abate', 60, () => this.frase('abate'), 45); this.fila = this.fila.filter((f) => !['abate', 'multi'].includes(f.tipo)); diz('abates', 'multi', 88, () => this.frase(k), 0);
   }
   // Dica de cada morte: por que aconteceu e o que fazer na volta.
