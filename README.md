@@ -1,6 +1,6 @@
 # katarina.gg
 
-Coach de voz para League of Legends no Mac. Até a 0.1.9, o nome era LOL Coach. Lê os dois times, escolhe a build e muda os itens durante a partida conforme o outro time compra.
+Coach de voz para League of Legends, no Mac e no Windows. Até a 0.1.9, o nome era LOL Coach. Lê os dois times, escolhe a build e muda os itens durante a partida conforme o outro time compra.
 
 ![Partida](docs/versoes/0.1.9-partida.jpg)
 
@@ -8,17 +8,22 @@ Coach de voz para League of Legends no Mac. Até a 0.1.9, o nome era LOL Coach. 
 
 ### Já tenho o LOL Coach (0.1.3 ou mais novo)
 
-1. Baixe **Atualizacao-katarina.gg-0.2.1.zip**, na [página da versão 0.2.1](https://github.com/victormatheuspereira/lol-coach/releases/tag/v0.2.1), e abra o zip.
-2. Dê dois cliques em **katarina.gg-0.2.1.lolcoach**. O app se atualiza e reabre sozinho.
+1. Baixe **Atualizacao-katarina.gg-0.2.2.zip**, na [página da versão 0.2.2](https://github.com/victormatheuspereira/lol-coach/releases/tag/v0.2.2), e abra o zip.
+2. Dê dois cliques em **katarina.gg-0.2.2.lolcoach**. O app se atualiza e reabre sozinho.
 
 É a última vez que você precisa fazer isso à mão: as próximas chegam pelo botão. Por este caminho, o nome no Dock e em Aplicativos continua LOL Coach. Para trocar também esse nome, apague o app antigo e instale pelo arquivo do seu Mac, abaixo. Seus ajustes continuam, mas as chaves da Groq e da ElevenLabs podem precisar ser guardadas de novo.
+
+### Primeira vez, no Windows
+
+1. Baixe **katarina.gg-0.2.2-Windows.exe** (Windows 10 ou 11, 64 bits), abra e siga o instalador.
+2. Se aparecer "O Windows protegeu o computador", clique em **Mais informações > Executar assim mesmo**. O app não tem a assinatura paga.
 
 ### Primeira vez, no Mac
 
 | Seu Mac | Arquivo |
 | --- | --- |
-| Chip M1 ou mais novo | **katarina.gg-0.2.1-Apple-Silicon.dmg** |
-| Processador Intel | **katarina.gg-0.2.1-Intel.dmg** |
+| Chip M1 ou mais novo | **katarina.gg-0.2.2-Apple-Silicon.dmg** |
+| Processador Intel | **katarina.gg-0.2.2-Intel.dmg** |
 
 1. Baixe o arquivo do seu Mac. Na dúvida, veja em menu Apple > **Sobre Este Mac**.
 2. Abra o arquivo e arraste o **katarina.gg** para **Aplicativos**.
@@ -27,11 +32,11 @@ Coach de voz para League of Legends no Mac. Até a 0.1.9, o nome era LOL Coach. 
 ### No LoL
 
 1. Em **Configurações > Vídeo**, escolha **Sem bordas**.
-2. No app, clique em **Permitir** para liberar a **Gravação de Tela**, usada para achar o minimapa. Depois, reabra o app.
+2. No Mac, clique em **Permitir** no app para liberar a **Gravação de Tela**, usada para achar o minimapa. Depois, reabra o app.
 
 ## Versão do LoL
 
-Cada versão do katarina.gg vale para um patch do LoL. A 0.2.1 é do patch **16.24**. Quando o jogo atualiza, o app abre, avisa e só volta a funcionar com a versão nova.
+Cada versão do katarina.gg vale para um patch do LoL. A 0.2.2 é do patch **16.24**. Quando o jogo atualiza, o app abre, avisa e só volta a funcionar com a versão nova.
 
 ## O que ele faz
 
@@ -49,7 +54,8 @@ Cada versão do katarina.gg vale para um patch do LoL. A 0.2.1 é do patch **16.
 ![Times](docs/times.jpg)
 
 **Durante a partida**
-- Próximo item e o motivo, em voz e na tela
+- Próximo item, em voz e na tela
+- Comemora os seus abates e acalma na morte
 - Qual habilidade subir, valor dos itens e farm contra o rival
 - Relógio de dragão, barão e inibidores no minimapa; rota e campos para caçadores
 - Palpite de quando eles podem estar em um objetivo, com base no placar
