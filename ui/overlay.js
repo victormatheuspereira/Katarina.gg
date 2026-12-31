@@ -23,7 +23,12 @@ function desenha() {
 }
 const escala = (v) => { document.documentElement.style.zoom = v || 1; };
 // Solto: arraste o painel para mover, ou um canto para mudar o tamanho.
-document.addEventListener('pointerdown', (e) => { if (!mv || e.button || e.target.closest('#cad') || !e.target.closest('#ov')) return; e.preventDefault(); document.body.setPointerCapture(e.pointerId); app.chamar('arrasto', { tipo: e.target.dataset.canto || 'mover', alto: $('#ov').offsetHeight }); });
-for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, () => { if (mv) app.chamar('arrasto', { tipo: 'fim' }); });
+// Se o Windows não entregar o apertar do botão, o arrasto começa no primeiro movimento com o botão apertado, contado de onde o mouse estava.
+let antesDe = null; window.arrastando = false;
+function pega(e, alvo, falta) { if (!mv || window.arrastando || !alvo || !alvo.closest || alvo.closest('#cad') || !alvo.closest('#ov')) return; window.arrastando = true; try { document.body.setPointerCapture(e.pointerId); } catch { /* segue pela posição do mouse */ } app.chamar('arrasto', { tipo: alvo.dataset.canto || 'mover', alto: $('#ov').offsetHeight, falta }); }
+function larga() { if (!window.arrastando) return; app.chamar('arrasto', { tipo: 'fim' }); setTimeout(() => { window.arrastando = false; }); }
+document.addEventListener('pointerdown', (e) => { if (!e.button) { if (mv) e.preventDefault(); pega(e, e.target); } });
+document.addEventListener('pointermove', (e) => { if (e.buttons & 1) { if (antesDe) pega(e, antesDe.alvo, [e.screenX - antesDe.x, e.screenY - antesDe.y]); } else { larga(); antesDe = { alvo: e.target, x: e.screenX, y: e.screenY }; } });
+for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, larga);
 app.ouvir('escala', escala); porCadeado('overlay'); app.ouvir('estado', (d) => { if (!E.cfg) escala(d.cfg && d.cfg.escalaOverlay); E = d; desenha(); }); app.ouvir('mover', (v) => { mv = v; desenha(); });
 app.chamar('estado');

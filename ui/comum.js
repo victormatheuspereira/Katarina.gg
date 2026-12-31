@@ -10,7 +10,9 @@ const splash = (id) => `${DD}img/champion/splash/${id}_0.jpg`;
 const relogio = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
 const ouro = (n) => Math.round(n).toLocaleString('pt-BR');
 const cadeado = (solto) => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7.5V5a3.5 3.5 0 0 1 ${solto ? '6.6-1.6' : '7 0v2.5'}" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 7.5h10V14H3z" fill="currentColor"/></svg>`;
-function porCadeado(qual) { const b = document.createElement('button'); b.id = 'cad'; b.className = qual; const pinta = (s) => { b.innerHTML = cadeado(s); b.classList.toggle('solto', s); b.setAttribute('aria-label', s ? 'Travar aqui' : 'Destravar para mover'); }; pinta(false); b.onclick = () => app.chamar('cadeado', qual); document.body.append(b); app.ouvir('mover', pinta); }
+// No Windows, a janela que não pega o foco pode receber só o soltar do clique, sem o apertar: aí não existe 'click'. Por isso vale o soltar.
+const aoSoltar = (el, f) => { el.addEventListener('pointerup', (e) => { if (!e.button) f(e); }); el.addEventListener('click', (e) => { if (!e.detail) f(e); }); };
+function porCadeado(qual) { const b = document.createElement('button'); b.id = 'cad'; b.className = qual; const pinta = (s) => { b.innerHTML = cadeado(s); b.classList.toggle('solto', s); b.setAttribute('aria-label', s ? 'Travar aqui' : 'Destravar para mover'); }; pinta(false); aoSoltar(b, () => { if (!window.arrastando) app.chamar('cadeado', qual); }); document.body.append(b); app.ouvir('mover', pinta); }
 const maiusc = (t) => (t ? t[0].toUpperCase() + t.slice(1) : '');
 const ROTA = { TANQUE: 'Tanque', SUPORTE: 'Suporte', ASSASSINO: 'Assassino', LUTADOR: 'Lutador', LETAL: 'Letalidade' }; const nomeRota = (r) => ROTA[r] || r;
 /* Troca só o que mudou na tela, em vez de apagar e refazer tudo: imagens e animações que continuam iguais não piscam. */
