@@ -1,6 +1,6 @@
 'use strict';
 /* Acha o minimapa na tela comparando os cantos de baixo com o desenho do mapa. Serve só para saber ONDE desenhar:
- * não lê campeões, sentinelas nem nada do que aparece dentro dele, e a imagem não é guardada nem enviada. */
+ * a única coisa lida dentro dele são os ícones dos campos (campos.js), e a imagem não é guardada nem enviada. */
 const M = require('../dados/minimapa.json'), RGB = Buffer.from(M.rgb, 'base64'), N = 32;
 // Duas pistas por ponto: claridade e o quanto puxa para o azul (rio). Aguentam névoa, brilho e filtro de cor.
 const MODELO = (() => { const l = new Float32Array(N * N), a = new Float32Array(N * N), k = M.n / N; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let r = 0, g = 0, b = 0; for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) { const p = ((y * k + j) * M.n + x * k + i) * 3; r += RGB[p]; g += RGB[p + 1]; b += RGB[p + 2]; } l[y * N + x] = r + g + b; a[y * N + x] = b - r; } return [norma(l), norma(a)]; })();

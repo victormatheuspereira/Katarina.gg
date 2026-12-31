@@ -60,6 +60,8 @@ class Minhas {
   get dados() { const p = this.perfis.get(this.quem); return p ? p.dados : null; }
   velho() { const p = this.perfis.get(this.dono); if (p) { p.proxima = Math.min(p.proxima, Date.now() + 20000); p.rapidas = 4; } } // o PDL demora um pouco para mudar depois da partida
   atualizar() { if (!this.acesso()) throw new Error('Abra o LoL para atualizar. Enquanto isso, mostro a última leitura.'); const p = this.perfis.get(this.quem); if (p) p.proxima = 0; return this.passo(); }
+  // Meus números com um campeão, só com as partidas da minha conta que o app já leu.
+  comCampeao(id) { const p = this.perfis.get(this.dono), l = ((p && p.lista) || []).filter((x) => x.campeao === id && x.seg >= 300); return l.length ? { n: l.length, v: venc(l), kda: kdaMedio(l) } : null; }
   sair() { if (!this.dono) return; const u = this.dono; this.limpar(); this.ultima = u; this.abrir(u); this.mudou(); }
   ver(puuid) { const novo = puuid && puuid !== this.dono ? puuid : null; if (novo === this.alvo) return; if (novo && !this.perfis.has(novo) && !this.abrir(novo) && !this.acesso()) throw new Error('Abra o LoL para buscar este perfil.'); this.alvo = novo; if (novo && !this.perfis.has(novo)) this.perfis.set(novo, { proxima: 0, visiveis: PAG, dados: { conta: { nome: '', tag: '' }, minha: false, lendo: true, lista: [] } }); this.mudou(); return this.passo(); }
   async procurar(nome, tag) {

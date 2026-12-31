@@ -9,7 +9,12 @@ test('olhar o mapa: a cada 30 segundos, com 5 frases que se revezam', () => {
   const l = rodar(600, []).filter((f) => f.tipo === 'mapa'), d = l.slice(1).map((f, i) => f.seg - l[i].seg); ok.ok(l.length >= 15, 'vezes: ' + l.length); ok.ok(d.every((x) => x >= 30 && x <= 48), 'intervalos: ' + d); ok.equal(new Set(l.map((f) => f.texto)).size, 5); ok.ok(l.every((f, i) => !i || f.texto !== l[i - 1].texto));
 });
 test('larvas do outro time: avisa na hora, uma por uma', () => {
-  const l = rodar(560, [500, 512, 524].map((t, i) => ({ EventID: i, EventName: 'HordeKill', EventTime: t, KillerName: 'Vi Bot' }))).filter((f) => f.tipo === 'inimigo_obj'); ok.equal(l.length, 3); ok.match(l[0].texto, /primeira larva. Corre que dá tempo de fazer as próximas/); ok.ok(l[0].seg - 500 <= 4, 'demorou ' + (l[0].seg - 500)); ok.match(l[1].texto, /mais uma/); ok.match(l[2].texto, /três larvas/);
+  const l = rodar(560, [500, 512, 524].map((t, i) => ({ EventID: i, EventName: 'HordeKill', EventTime: t, KillerName: 'Vi Bot' }))).filter((f) => f.tipo === 'inimigo_obj'); ok.equal(l.length, 3); ok.match(l[0].texto, /primeira larva. Faltam duas, corre que dá tempo de fazer as próximas/); ok.ok(l[0].seg - 500 <= 4, 'demorou ' + (l[0].seg - 500)); ok.match(l[1].texto, /mais uma/); ok.match(l[2].texto, /três larvas/);
+});
+test('larvas nossas ou divididas: diz quantas faltam', () => {
+  const fala = (quem) => rodar(560, quem.map((k, i) => ({ EventID: i, EventName: 'HordeKill', EventTime: 500 + i * 12, KillerName: k }))).filter((f) => /larva/i.test(f.texto) && /_obj/.test(f.tipo)).map((f) => f.texto);
+  const n = fala(['Amigo', 'Amigo', 'Amigo']); ok.match(n[0], /primeira larva é nossa! Faltam duas/); ok.match(n[1], /Mais uma larva nossa! Falta só uma/); ok.match(n[2], /Larvas feitas/);
+  const m = fala(['Vi Bot', 'Amigo', 'Vi Bot']); ok.match(m[0], /Faltam duas/); ok.match(m[1], /Essa larva é nossa! Falta só uma/); ok.match(m[2], /última larva/);
 });
 test('dragão, Barão e torre: diz de quem foi, com qualquer forma do nome', () => {
   const l = rodar(1700, [{ EventID: 0, EventName: 'DragonKill', DragonType: 'Fire', EventTime: 400, KillerName: 'Vi Bot#BR1' }, { EventID: 1, EventName: 'DragonKill', DragonType: 'Air', EventTime: 800, KillerName: 'Amigo' }, { EventID: 2, EventName: 'TurretKilled', TurretKilled: 'Turret_T1_L_03_A', EventTime: 1000, KillerName: 'Minion_T2' }, { EventID: 3, EventName: 'BaronKill', EventTime: 1650, KillerName: 'Zed Bot' }]).map((f) => f.texto);

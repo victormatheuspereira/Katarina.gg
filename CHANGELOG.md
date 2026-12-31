@@ -1,5 +1,13 @@
 # Versões
 
+## 0.2.7: Relógio de todos os campos e seleção nova
+
+- Relógio de todos os campos do mapa, dos dois lados: assim que o campo é feito e o ícone some do minimapa, a contagem aparece no lugar
+- Larvas: a voz avisa desde a primeira e diz quantas faltam
+- Seleção de campeões nova, no estilo do Blitz: builds, runas, feitiços, itens em ordem de compra, ordem das habilidades e os dois times
+- Botão para confirmar o campeão pelo app
+- A aba Runas saiu do menu: tudo fica na seleção
+
 ## 0.2.6: PDL de 2 semanas, ajustes e aviso de versão
 
 - Histórico de PDL com o gráfico das últimas 2 semanas, mesmo quando o app acabou de conhecer a conta

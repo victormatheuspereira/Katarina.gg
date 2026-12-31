@@ -41,7 +41,8 @@ class Runas {
   limpar() { const v = this.t; this.ultimo = v && v.campeao && v.estilo && this.posta && !this.parou && igual(this.posta, ids(v.pagina)) ? { campeao: v.campeao, estilo: v.estilo } : null; this.ultimoAlvo = v && v.campeao && v.alvo ? { campeao: v.campeao, alvo: v.alvo } : null; this.t = { estilo: null, core: null, misto: false, jeitos: false, campeao: null, pos: null, alvo: null, provaveis: [], opcoes: [], opcao: 0, pagina: null, origem: null, carregando: false, noCliente: false, erro: null, cheio: null, emSelecao: false, fechado: false }; this.mao = {}; this.posta = null; this.parou = false; this.dito = null; }
   nome(id) { return (this.motor.campeao(id) || {}).nome || id; }
   chave() { return this.t.campeao + '|' + this.t.pos; }
-  publico() { const t = this.t; return { ...t, nome: t.campeao && this.nome(t.campeao), alvoNome: t.alvo && this.nome(t.alvo), provaveis: t.provaveis.map((x) => ({ ...x, nome: this.nome(x.id) })), alvoMao: !!this.mao.alvo, temMinha: !!(this.cfg.minhasRunas || {})[this.chave()], minha: this.pag.certa((this.cfg.minhasRunas || {})[this.chave()]), parou: this.parou }; }
+  itensDe(estilo) { const t = this.t, c = (this.guardadas().cores || {})[estilo], b = this.builds && this.builds.de(t.campeao, t.pos); return (((c || (b && b.core) || {}).ids) || []).slice(0, 2); }
+  publico() { const t = this.t; return { ...t, nome: t.campeao && this.nome(t.campeao), alvoNome: t.alvo && this.nome(t.alvo), provaveis: t.provaveis.map((x) => ({ ...x, nome: this.nome(x.id) })), opcoes: t.opcoes.map((x) => ({ ...x, itens: this.itensDe(x.estilo) })), alvoMao: !!this.mao.alvo, temMinha: !!(this.cfg.minhasRunas || {})[this.chave()], minha: this.pag.certa((this.cfg.minhasRunas || {})[this.chave()]), parou: this.parou }; }
 
   // Chamado a cada segundo com a seleção de campeões (ou null fora dela).
   async passo(sel) {

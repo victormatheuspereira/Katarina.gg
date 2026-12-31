@@ -1,6 +1,5 @@
 'use strict';
-/* Selva: rota de campos e relógio de volta. Só acompanha os campos do SEU lado que VOCÊ limpou (a regra da Riot proíbe
- * mostrar informação do outro time que o jogador não viu). Tempos do patch 26: menores 0:55 e 1:07, voltam em 2:15; azul e vermelho em 5:00. */
+/* Selva: rota de quem é caçador, com os campos do SEU lado. O relógio dos 14 campos do mapa fica em campos.js. Tempos do patch 26: menores 0:55 e 1:07, voltam em 2:15; azul e vermelho em 5:00. */
 const T = 14870, P = (x, y) => ({ x: x / T, y: 1 - y / T });
 const LADO = {
   ORDER: { azul: P(3821, 7901), gromp: P(2110, 8450), lobos: P(3780, 6443), raptores: P(6823, 5457), vermelho: P(7765, 4020), krugs: P(8482, 2705) },
@@ -15,6 +14,7 @@ const ORDEM = ['azul', 'gromp', 'lobos', 'raptores', 'vermelho', 'krugs', 'cima'
 const PET = new Set([1101, 1102, 1103, 1105, 1106, 1107]);
 const ehSelva = (eu) => eu.posicao === 'JUNGLE' || (!eu.posicao && eu.itens.some((i) => PET.has(i)));
 
+const icone = (id, time) => { const { ONDE } = require('./campos'); return ONDE[`${RIO[id] ? 'rio' : time}.${id}`]; };
 const noMapa = (l) => l.filter((o) => OBJ[o.id] && (o.vivo || o.em < 330)).map((o) => ({ ...o, ...OBJ[o.id] })).filter((o, k, t) => t.findIndex((z) => z.x === o.x) === k);
 class Selva {
   constructor() { this.campos = Object.fromEntries(ORDEM.map((id) => [id, { em: NASCE[id], feito: 0 }])); this.janela = []; this.ultima = -99; this.marcas = []; this.primeira = null; this.ant = null; }
@@ -52,7 +52,7 @@ class Selva {
       }
     }
     this.ant = { seg: p.seg, ouro: eu.ouro, kills: eu.kills, assist: eu.assist, ev: p.eventos.length };
-    const rota = this.caminho(p, objetivos); return { rota, nomes: rota.map((x) => NOMES[x]), pontos: ORDEM.map((id, k) => { const c = this.campos[id], em = Math.ceil(c.em - p.seg); return { id, nome: NOMES[id], n: k + 1, ...this.pos(id, eu.time), em, vivo: em <= 0, prox: rota.indexOf(id) + 1, rio: k > 5 }; }).filter((x) => !x.rio || p.seg > 120), novo: this.novo };
+    const rota = this.caminho(p, objetivos); return { rota, nomes: rota.map((x) => NOMES[x]), pontos: ORDEM.map((id, k) => { const c = this.campos[id], em = Math.ceil(c.em - p.seg); const q = icone(id, eu.time); return { id, nome: NOMES[id], n: k + 1, ...this.pos(id, eu.time), ix: q[0], iy: q[1], em, vivo: em <= 0, prox: rota.indexOf(id) + 1, rio: k > 5 }; }).filter((x) => !x.rio || p.seg > 120), novo: this.novo };
   }
 }
-module.exports = { P, noMapa, Selva, ehSelva, NOMES, FALADO, ORDEM, VOLTA };
+module.exports = { P, NASCE, noMapa, Selva, ehSelva, NOMES, FALADO, ORDEM, VOLTA };

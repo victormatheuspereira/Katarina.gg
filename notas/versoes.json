@@ -126,5 +126,14 @@
   "icone": "recursos/icone-adaga.icns",
   "windows": true,
   "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.6.zip"
+ },
+ {
+  "versao": "0.2.7",
+  "titulo": "Relógio de todos os campos e seleção nova",
+  "nome": "katarina.gg",
+  "instalador": "dmg",
+  "icone": "recursos/icone-adaga.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.7.zip"
  }
 ]
