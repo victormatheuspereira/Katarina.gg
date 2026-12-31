@@ -8,8 +8,8 @@ Coach de voz para League of Legends no Mac. Até a 0.1.9, o nome era LOL Coach. 
 
 ### Já tenho o LOL Coach (0.1.3 ou mais novo)
 
-1. Baixe **Atualizacao-katarina.gg-0.2.0.zip**, na [página da versão 0.2.0](https://github.com/victormatheuspereira/lol-coach/releases/tag/v0.2.0), e abra o zip.
-2. Dê dois cliques em **katarina.gg-0.2.0.lolcoach**. O app se atualiza e reabre sozinho.
+1. Baixe **Atualizacao-katarina.gg-0.2.1.zip**, na [página da versão 0.2.1](https://github.com/victormatheuspereira/lol-coach/releases/tag/v0.2.1), e abra o zip.
+2. Dê dois cliques em **katarina.gg-0.2.1.lolcoach**. O app se atualiza e reabre sozinho.
 
 É a última vez que você precisa fazer isso à mão: as próximas chegam pelo botão. Por este caminho, o nome no Dock e em Aplicativos continua LOL Coach. Para trocar também esse nome, apague o app antigo e instale pelo arquivo do seu Mac, abaixo. Seus ajustes continuam, mas as chaves da Groq e da ElevenLabs podem precisar ser guardadas de novo.
 
@@ -17,8 +17,8 @@ Coach de voz para League of Legends no Mac. Até a 0.1.9, o nome era LOL Coach. 
 
 | Seu Mac | Arquivo |
 | --- | --- |
-| Chip M1 ou mais novo | **katarina.gg-0.2.0-Apple-Silicon.dmg** |
-| Processador Intel | **katarina.gg-0.2.0-Intel.dmg** |
+| Chip M1 ou mais novo | **katarina.gg-0.2.1-Apple-Silicon.dmg** |
+| Processador Intel | **katarina.gg-0.2.1-Intel.dmg** |
 
 1. Baixe o arquivo do seu Mac. Na dúvida, veja em menu Apple > **Sobre Este Mac**.
 2. Abra o arquivo e arraste o **katarina.gg** para **Aplicativos**.
@@ -31,7 +31,7 @@ Coach de voz para League of Legends no Mac. Até a 0.1.9, o nome era LOL Coach. 
 
 ## Versão do LoL
 
-Cada versão do katarina.gg vale para um patch do LoL. A 0.2.0 é do patch **16.24**. Quando o jogo atualiza, o app abre, avisa e só volta a funcionar com a versão nova.
+Cada versão do katarina.gg vale para um patch do LoL. A 0.2.1 é do patch **16.24**. Quando o jogo atualiza, o app abre, avisa e só volta a funcionar com a versão nova.
 
 ## O que ele faz
 
@@ -52,13 +52,21 @@ Cada versão do katarina.gg vale para um patch do LoL. A 0.2.0 é do patch **16.
 - Próximo item e o motivo, em voz e na tela
 - Qual habilidade subir, valor dos itens e farm contra o rival
 - Relógio de dragão, barão e inibidores no minimapa; rota e campos para caçadores
+- Palpite de quando eles podem estar em um objetivo, com base no placar
 - Aviso na hora quando o outro time faz um objetivo, uma dica a cada morte e um lembrete para olhar o mapa a cada 30 segundos
 
 ![Painel](docs/painel.png)
 
 **Depois**
 - Perfil da conta aberta no LoL, com elo, PDL, até 100 partidas, gráfico de ouro e mapa das lutas de cada uma
+- Pool Lab: seu estilo em cada rota, campeões que valem a pena treinar e um roteiro para a seleção
 - Análise do coach, com a comparação contra o rival
+
+**A qualquer hora**
+- Números de cada campeão no patch, com filtro de Ferro a Mestre ou acima
+
+![Pool Lab](docs/versoes/0.2.1-adicionar.jpg)
+![Filtro por elo](docs/versoes/0.2.1-elo.jpg)
 
 ![Histórico](docs/versoes/0.2.0-perfil.jpg)
 
@@ -72,6 +80,8 @@ As telas acima usam partidas e jogadores simulados.
 | Build | `src/motor.js`, `src/builds.js` | Parte da build do patch (OP.GG) e ajusta contra tanques, cura e tipo de dano |
 | Coach | `src/coach.js`, `src/selva.js`, `src/comparar.js` | Decide o que falar, a rota da selva e as comparações |
 | Seleção | `src/runas.js`, `src/preparo.js`, `src/meta.js` | Rival provável, runas, feitiços, itens e sugestões |
+| Palpite | `src/palpite.js` | Junta sinais do placar para avisar de um objetivo antes de ele cair |
+| Pool Lab | `src/laboratorio.js`, `src/elos.js` | Compara o seu histórico com os campeões fortes de cada elo |
 | Minimapa | `src/minimapa.js` | Encontra o minimapa na tela para encaixar os relógios |
 | Voz | `src/voz.js`, `src/onze.js` | Vozes de IA no próprio computador ou pela sua conta da ElevenLabs |
 | Painéis | `src/camada.js` | Descobre a camada da janela do jogo para ficar na frente |

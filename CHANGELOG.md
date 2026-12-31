@@ -1,5 +1,12 @@
 # Versões
 
+## 0.2.1: Pool Lab, filtro por elo e palpite de objetivo
+
+- Pool Lab, no Perfil: mostra o seu estilo, seus campeões de cada rota e quais vale a pena treinar
+- Filtro por elo: os números dos campeões, de Ferro a Mestre ou acima
+- Palpite de objetivo: avisa quando o time inimigo pode estar no dragão, nas larvas, no Arauto ou no Barão
+- O menu de cima não fica mais aberto depois do clique
+
 ## 0.2.0: katarina.gg, vozes novas e atualização automática
 
 - O programa agora se chama katarina.gg, com menu, busca e telas novas

@@ -1,6 +1,6 @@
 'use strict';
 /* Regras do coach: decide o que falar, quando e com que prioridade. Tudo local, sem IA e sem internet. */
-const { Selva, ehSelva, FALADO, noMapa } = require('./selva'); const { habilidade, comparar, inibidores } = require('./comparar'); const { perfil, como } = require('./perfil'); const { VOZES } = require('./vozes');
+const { Selva, ehSelva, FALADO, noMapa } = require('./selva'); const { habilidade, comparar, inibidores } = require('./comparar'); const { perfil, como } = require('./perfil'); const { VOZES } = require('./vozes'); const { Palpite } = require('./palpite');
 const dezena = (s) => (s >= 56 && s <= 64 ? '1 minuto' : s >= 60 ? `${Math.floor(s / 60)} minuto${s >= 120 ? 's' : ''}${s % 60 >= 10 ? ` e ${Math.round((s % 60) / 10) * 10}` : ''}` : `${Math.max(5, Math.round(s / 5) * 5)} segundos`);
 const MODULOS = {
   time: ['Leitura do time', 'No começo da partida, conta o que eles têm e se você vai de AP ou AD.'],
@@ -10,6 +10,7 @@ const MODULOS = {
   ouro: ['Ouro para fechar', 'Avisa quando seu ouro já fecha o item.'],
   inimigo: ['Itens do inimigo', 'Avisa quando alguém do outro time fecha um item que muda sua partida.'],
   objetivos: ['Objetivos', 'Dragão, larvas, arauto, barão e ancião, um minuto antes. Avisa na hora quando o outro time leva um.'],
+  palpite: ['Palpite de objetivo', 'Avisa quando os inimigos podem estar fazendo um objetivo. É um palpite pelo placar, então às vezes erra.'],
   abates: ['Abates e mortes', 'Uma dica a cada morte, com o que fazer na volta, e um recado depois de matar.'],
   farm: ['Farm', 'Mostra seu CS por minuto e quando ele cai.'],
   mapa: ['Olhar o mapa', 'A cada 30 segundos, um lembrete para olhar o mapa.'],
@@ -21,7 +22,7 @@ const F = { // [sério, leve]
 };
 class Coach {
   constructor(motor, cfg) { this.motor = motor; this.cfg = cfg; this.zerar(); }
-  zerar() { this.vistos = new Set(); this.ant = null; this.ultimaFala = -99; this.quando = {}; this.itemDito = null; this.fechaDito = null; this.obj = { dragao: 300, larvas: 480, arauto: 900, barao: 1200, anciao: null }; this.dragoes = { ORDER: 0, CHAOS: 0 }; this.avisado = {}; this.itensInimigo = {}; this.rec = null; this.inicio = null; this.historicoItens = []; this.giro = {}; this.fila = []; this.selva = null; this.fortes = new Set(); this.larvas = { nos: 0, eles: 0, total: 0 }; this.algoz = {}; }
+  zerar() { this.vistos = new Set(); this.ant = null; this.ultimaFala = -99; this.quando = {}; this.itemDito = null; this.fechaDito = null; this.obj = { dragao: 300, larvas: 480, arauto: 900, barao: 1200, anciao: null }; this.dragoes = { ORDER: 0, CHAOS: 0 }; this.avisado = {}; this.itensInimigo = {}; this.rec = null; this.inicio = null; this.historicoItens = []; this.giro = {}; this.fila = []; this.selva = null; this.fortes = new Set(); this.larvas = { nos: 0, eles: 0, total: 0 }; this.algoz = {}; this.palpite = new Palpite(); }
   frase(k) { const v = this.cfg.onze && this.cfg.onze.ligado ? null : VOZES[this.cfg.voz]; if (v && v.frases && !((this.giroV = (this.giroV || 0) + 1) % 2)) { const o = [].concat(v.frases[k]), q = 'v' + k; this.giro[q] = ((this.giro[q] ?? -1) + 1) % o.length; return o[this.giro[q]]; } const l = F[k][this.cfg.tom === 'leve' ? 1 : 0]; this.giro[k] = ((this.giro[k] ?? -1) + 1) % l.length; return l[this.giro[k]]; }
   ligado(m) { return this.cfg.modulos[m] !== false; }
 
@@ -97,6 +98,7 @@ class Coach {
       for (const j of p.inimigos) if (j.kills - j.mortes >= 4 && !this.fortes.has(j.nome)) { this.fortes.add(j.nome); if (ant) diz('perfil', 'forte', 62, `Cuidado. ${J(j)}`, 60); }
     }
     if (classico) for (const o of obj) { const chave = o.id + Math.round((p.seg + o.em) / 30); if (o.em <= 60 && o.em > 20 && !this.avisado[chave]) { this.avisado[chave] = 1; diz('objetivos', 'obj' + o.id, 80, `${o.nome} em ${dezena(o.em)}. ${this.dica(o)}`, 0); } }
+    if (classico) { const g = this.palpite.passo(p, obj, (a, e) => this.quem(a, e)); if (g) diz('palpite', 'palpite', 82, g.texto, 0); }
     if (ant) {
       if (eu.morto && !ant.eu.morto) diz('abates', 'morte', 84, this.dicaMorte(p, rec, obj), 0);
       else if (eu.kills > ant.eu.kills) diz('abates', 'abate', 60, eu.kills - ant.eu.kills > 1 ? 'Dois de uma vez! Aproveita e pega um objetivo.' : this.frase('abate'), 45);

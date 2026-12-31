@@ -66,6 +66,15 @@
   "nome": "katarina.gg",
   "instalador": "dmg",
   "icone": "recursos/icone.icns",
-  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.0.zip"
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.0.zip",
+  "commit": "f133372c80d7750d12475bf6700da26d9c5cf618"
+ },
+ {
+  "versao": "0.2.1",
+  "titulo": "Pool Lab, filtro por elo e palpite de objetivo",
+  "nome": "katarina.gg",
+  "instalador": "dmg",
+  "icone": "recursos/icone.icns",
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.1.zip"
  }
 ]
