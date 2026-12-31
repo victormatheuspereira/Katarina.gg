@@ -2,7 +2,8 @@
 const { app, BrowserWindow, ipcMain, globalShortcut, screen, safeStorage, systemPreferences, session, desktopCapturer, shell } = require('electron');
 const fs = require('fs'), path = require('path'), { Worker } = require('worker_threads');
 const { NOME } = require('./marca'); const { Motor } = require('./motor'); const { Builds } = require('./builds'); const { lerItens } = require('./ler-itens');
-const { Coach, MODULOS } = require('./coach'); const { pegar, resumir } = require('./leitura'); const { Selecao } = require('./selecao'); const { Simulador } = require('./simulador'); const perguntas = require('./perguntas'); const { Voz } = require('./voz'); const { VOZES } = require('./vozes'); const { ORDEM } = require('./selva');
+const { Coach, MODULOS } = require('./coach'); const { pegar, resumir } = require('./leitura'); const { Selecao, acesso } = require('./selecao'); const { Runas, lerRunas, FRAG } = require('./runas'); const { Simulador } = require('./simulador'); const perguntas = require('./perguntas'); const { Voz } = require('./voz'); const { VOZES } = require('./vozes'); const { ORDEM } = require('./selva');
+const { Rivais } = require('./rivais');
 const API_JOGO = process.env.LOLCOACH_API || 'https://127.0.0.1:2999/liveclientdata/allgamedata';
 const VERSAO = (global.lolcoach || {}).versao || require('../package.json').version;
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -10,20 +11,27 @@ if (!app.requestSingleInstanceLock()) app.quit();
 const ler = (f, padrao) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return padrao; } };
 const gravar = (f, d) => { const t = f + '.tmp'; fs.writeFileSync(t, JSON.stringify(d)); fs.renameSync(t, f); };
 const dir = () => app.getPath('userData'), CFG = () => path.join(dir(), 'ajustes.json'), HIST = () => path.join(dir(), 'partidas.json');
-let painel, overlay, mapa, voz, cfg, motor, builds, coach, selecao, sim = null, hist = [], solto = { overlay: false, mapa: false }, escondido = false, saindo = false, falhas = 0, token = null, ocupado = false;
+let painel, overlay, mapa, carga, rivais, voz, cfg, motor, builds, coach, selecao, runas, sim = null, hist = [], solto = { overlay: false, mapa: false }, escondido = false, saindo = false, falhas = 0, token = null, ocupado = false;
 // Diário para acompanhar testes: ~/LOL Coach/diario.txt, sem nomes de jogadores.
 const PASTA = process.env.LOLCOACH_DADOS || path.join(app.getPath('home'), 'LOL Coach'), DIARIO = path.join(PASTA, 'diario.txt'); let ultimoRetrato = -99;
 function anotar(tipo, d) { try { fs.mkdirSync(PASTA, { recursive: true }); if (fs.existsSync(DIARIO) && fs.statSync(DIARIO).size > 8e6) fs.renameSync(DIARIO, DIARIO + '.antigo'); fs.appendFileSync(DIARIO, `${new Date().toISOString()} ${tipo} ${typeof d === 'string' ? d : JSON.stringify(d)}\n`); } catch { /* o diário nunca derruba o app */ } }
 process.on('uncaughtException', (e) => anotar('ERRO', e.stack || String(e))); process.on('unhandledRejection', (e) => anotar('ERRO', (e && e.stack) || String(e)));
 let estado = { fase: 'esperando' };
 
-function publicoCfg() { const { chave, ...r } = cfg; return { ...r, temChave: !!chave }; }
+function publicoCfg() { const { chave, minhasRunas, ...r } = cfg; return { ...r, temChave: !!chave }; }
 function chave() { if (!cfg.chave) return null; try { return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(Buffer.from(cfg.chave, 'base64')) : null; } catch { return null; } }
-function enviar() { const d = { ...estado, cfg: publicoCfg(), nome: NOME, versao: VERSAO, novidades: cfg.vistaVersao === VERSAO ? null : (global.lolcoach || {}).novidades || [], patch: motor.cat.versao, fonte: builds.base.data, demo: !!sim, hist: hist.slice(0, 40), voz: voz.estado, local: { permissao: permissaoTela(), nota: achado && achado.nota }, mac: process.platform === 'darwin' }; for (const w of [painel, overlay, mapa]) if (w && !w.isDestroyed()) w.webContents.send('estado', d); mostrarOverlay(); }
+function enviar() { const d = { ...estado, runas: runas && runas.publico(), rivais: estado.fase === 'carregando' && rivais ? rivais.lista.map((x) => ({ ...x, nomeCampeao: (motor.campeao(x.campeao) || {}).nome })) : null, cfg: publicoCfg(), nome: NOME, versao: VERSAO, novidades: cfg.vistaVersao === VERSAO ? null : (global.lolcoach || {}).novidades || [], patch: motor.cat.versao, fonte: builds.base.data, demo: !!sim, hist: hist.slice(0, 40), voz: voz.estado, local: { permissao: permissaoTela(), nota: achado && achado.nota }, mac: process.platform === 'darwin' }; for (const w of [painel, overlay, mapa, carga]) if (w && !w.isDestroyed()) w.webContents.send('estado', d); mostrarOverlay(); mostrarCarga(d.rivais && d.rivais.length); }
 function falar(f) { for (const w of [painel, overlay]) if (w && !w.isDestroyed()) w.webContents.send('fala', f); }
 // Só aparece com uma partida de verdade rodando. Na simulação, tudo fica dentro da janela do app.
 const NA_SIM = !!process.env.LOLCOACH_SIM_JANELAS;
 function mostrarOverlay() { const jogo = estado.fase === 'partida', tela = jogo && (!sim || NA_SIM) && !escondido; if (!tela && (solto.overlay || solto.mapa)) { soltar('overlay', false); soltar('mapa', false); } if (!jogo) escondido = false; vigiarCadeado(tela); for (const [w, deve] of [[overlay, cfg.overlay && tela], [mapa, cfg.mapa && tela && !!estado.selva]]) { if (!w || w.isDestroyed()) continue; if (deve && !w.isVisible()) w.showInactive(); if (!deve && w.isVisible()) w.hide(); } atalhosSelva(!!(jogo && estado.selva)); }
+// Tela de carregamento: um aviso à direita; Espaço (ou clique) abre e fecha a fileira dos times. Quando a partida começa, some e o Espaço volta a ser só do jogo.
+let cargaAberta = false, cargaModo = ''; function espaco() { cargaAberta = !cargaAberta; mostrarCarga(rivais.lista.length); if (carga && !carga.isDestroyed()) carga.webContents.send('mover', cargaAberta); }
+function mostrarCarga(n) {
+  if (!carga || carga.isDestroyed()) return; const deve = cfg.carga !== false && !sim && !!n && estado.fase === 'carregando', modo = deve ? (cargaAberta ? 'aberta' : 'aviso') : ''; if (modo === cargaModo) return; const antes = cargaModo; cargaModo = modo;
+  if (!deve) { globalShortcut.unregister('Space'); cargaAberta = false; carga.hide(); carga.webContents.send('mover', false); return; } if (!antes && !globalShortcut.register('Space', espaco)) anotar('ATALHO', 'ocupado Espaço');
+  const b = screen.getPrimaryDisplay().bounds, w = cargaAberta ? Math.min(1320, b.width - 40) : 232, h = cargaAberta ? Math.min(880, b.height - 60) : 68; carga.setResizable(true); carga.setBounds({ x: Math.round(cargaAberta ? b.x + (b.width - w) / 2 : b.x + b.width - w - 12), y: Math.round(b.y + (b.height - h) / 2), width: w, height: h }); carga.setResizable(false); if (!antes) carga.showInactive();
+}
 let comSelva = false; function atalhosSelva(v) { if (v === comSelva) return; comSelva = v; for (let k = 0; k <= 8; k++) { const t = 'Alt+Shift+' + k; if (!v) globalShortcut.unregister(t); else globalShortcut.register(t, () => marcarCampo(k)); } }
 function marcarCampo(k) { if (!coach.selva || !coach.ant) return; if (k === 0) coach.selva.desfazer(); else coach.selva.marcar(ORDEM[k - 1], coach.ant.seg); if (!sim) ciclo(); }
 // Travado, o painel deixa o clique passar para o jogo; só o cadeado (no canto de cima) recebe clique.
@@ -60,7 +68,9 @@ function criarJanelas() {
   const tela = screen.getPrimaryDisplay().bounds, n0 = tela.height * .239, pm = (cfg.mapaMao || cfg.mapaAuto || [tela.x + tela.width - n0 - tela.height * .009, tela.y + tela.height - n0 - tela.height * .009, n0]).map(Math.round), n = pm[2];
   mapa = new BrowserWindow({ width: n, height: n, x: pm[0], y: pm[1], transparent: true, frame: false, hasShadow: false, resizable: false, focusable: false, skipTaskbar: true, show: false, fullscreenable: false, enableLargerThanScreen: true, ...(process.platform === 'darwin' ? { type: 'panel' } : {}), webPreferences: web });
   mapa.setAlwaysOnTop(true, 'screen-saver'); mapa.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true }); mapa.setIgnoreMouseEvents(true); mapa.loadFile(path.join(__dirname, '../ui/mapa.html'));
-  for (const w of [painel, overlay, mapa]) { w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.webContents.on('console-message', (e) => { if (e.level === 'error') anotar('TELA', e.message); }); w.webContents.on('render-process-gone', (_e, d) => anotar('ERRO', d)); w.webContents.on('will-navigate', (e) => e.preventDefault()); w.webContents.on('did-finish-load', enviar); }
+  carga = new BrowserWindow({ width: 232, height: 68, transparent: true, frame: false, hasShadow: false, resizable: false, focusable: false, skipTaskbar: true, show: false, fullscreenable: false, ...(process.platform === 'darwin' ? { type: 'panel' } : {}), webPreferences: web });
+  carga.setAlwaysOnTop(true, 'screen-saver'); carga.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true }); carga.loadFile(path.join(__dirname, '../ui/carga.html'));
+  for (const w of [painel, overlay, mapa, carga]) { w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.webContents.on('console-message', (e) => { if (e.level === 'error') anotar('TELA', e.message); }); w.webContents.on('render-process-gone', (_e, d) => anotar('ERRO', d)); w.webContents.on('will-navigate', (e) => e.preventDefault()); w.webContents.on('did-finish-load', enviar); }
 }
 function moverTudo() { const v = !(solto.overlay || solto.mapa); for (const [n, w] of [['overlay', overlay], ['mapa', mapa]]) if (!v || w.isVisible()) soltar(n, v); }
 
@@ -77,9 +87,9 @@ async function ciclo() {
   try {
     let dados = null; if (sim) { sim.avancar(sim.passo); dados = sim.dados(); if (sim.seg >= sim.fim) { encerrar(); sim = null; estado = { fase: 'esperando' }; enviar(); return; } } else dados = await pegar(API_JOGO).catch(() => null);
     const p = resumir(dados);
-    if (p && p.carregando) { estado = { fase: 'carregando' }; falhas = 0; enviar(); return; }
+    if (p && (p.carregando || (!sim && p.seg <= 0))) { if (!sim) await rivais.passo(); estado = { fase: 'carregando' }; falhas = 0; enviar(); return; }
     if (p) {
-      falhas = 0; const t = p.eu.nome + p.eu.campeao; if (token && (token !== t || (coach.ant && p.seg < coach.ant.seg - 5))) encerrar();
+      if (!sim) rivais.comecou(); falhas = 0; const t = p.eu.nome + p.eu.campeao; if (token && (token !== t || (coach.ant && p.seg < coach.ant.seg - 5))) encerrar();
       if (!token) { token = t; if (!sim) await builds.atualizar(p.eu.campeao, p.eu.posicao).then((ok) => ok && gravar(path.join(dir(), 'builds.json'), builds.base)).catch(() => {}); }
       if (!sim || NA_SIM) encaixar(); const r = coach.passo(p); if (sim) sim.comprar(r.rec);
       estado = { fase: 'partida', seg: p.seg, modo: p.modo, eu: { ...p.eu, nome: undefined }, rec: r.rec, selva: r.selva, objetivos: r.objetivos, ultima: r.falas[0] || estado.ultima, classico: ['CLASSIC', 'PRACTICETOOL'].includes(p.modo) }; r.falas.forEach((f) => { falar(f); anotar('FALA', `${Math.round(p.seg)}s [${f.tipo}] ${f.texto}`); }); if (r.selva && r.selva.novo) anotar('CAMPO', `${Math.round(p.seg)}s ${r.selva.novo} rota ${r.selva.rota}`);
@@ -87,7 +97,8 @@ async function ciclo() {
     }
     if (token && ++falhas < 12) return; // queda curta da API não encerra a partida
     if (token) encerrar();
-    const s = await selecao.ler(); if (s.selecao) { const f = cfg.favoritos; estado = { fase: 'selecao', sel: s.selecao, analise: motor.selecao(s.selecao.aliados, s.selecao.inimigos, f) }; const k = s.selecao; if (k.meu) { const m = motor.escolherRota({ campeao: k.meu, posicao: k.posicao }, k.aliados.map((campeao) => ({ campeao, nivel: 11 })), k.inimigos.map((campeao) => ({ campeao, nivel: 11 }))); estado.meuPlano = { nome: motor.campeao(k.meu).nome, id: motor.campeao(k.meu).id, rota: m.escolhida.nome, motivos: m.motivos, itens: m.escolhida.core.map((id) => ({ id, nome: motor.item(id).nome })), runas: m.escolhida.build && m.escolhida.build.runas }; } }
+    if (await rivais.passo()) { runas.passo(null).catch(() => {}); estado = { fase: 'carregando' }; enviar(); return; }
+    const s = await selecao.ler(); runas.passo(s.selecao || null).catch((e) => anotar('ERRO', 'runas ' + (e.stack || e))); if (s.selecao) { const f = cfg.favoritos; estado = { fase: 'selecao', sel: s.selecao, analise: motor.selecao(s.selecao.aliados, s.selecao.inimigos, f) }; const k = s.selecao; if (k.meu) { const m = motor.escolherRota({ campeao: k.meu, posicao: k.posicao }, k.aliados.map((campeao) => ({ campeao, nivel: 11 })), k.inimigos.map((campeao) => ({ campeao, nivel: 11 }))); estado.meuPlano = { nome: motor.campeao(k.meu).nome, id: motor.campeao(k.meu).id, rota: m.escolhida.nome, motivos: m.motivos, itens: m.escolhida.core.map((id) => ({ id, nome: motor.item(id).nome })), runas: m.escolhida.build && m.escolhida.build.runas }; } }
     else estado = { fase: 'esperando', cliente: s.cliente };
     enviar();
   } catch (e) { console.error('ciclo:', e); anotar('ERRO', 'ciclo ' + (e.stack || e)); } finally { ocupado = false; }
@@ -100,13 +111,15 @@ const ACOES = {
   estado: () => enviar(), modulos: () => MODULOS,
   campeoes: () => Object.values(motor.cat.campeoes).map((c) => ({ id: c.id, nome: c.nome })).sort((a, b) => a.nome.localeCompare(b.nome)),
   itens: () => Object.fromEntries(Object.values(motor.cat.itens).map((i) => [i.id, i.nome])),
-  ajustar: (d) => { for (const [k, v] of Object.entries(d || {})) { if (k === 'modulos') Object.assign(cfg.modulos, v); else if (['tom', 'voz', 'velocidade', 'volume', 'overlay', 'mapa', 'favoritos', 'mudo'].includes(k)) cfg[k] = v; } gravar(CFG(), cfg); enviar(); },
+  ajustar: (d) => { for (const [k, v] of Object.entries(d || {})) { if (k === 'modulos') Object.assign(cfg.modulos, v); else if (['tom', 'voz', 'velocidade', 'volume', 'overlay', 'mapa', 'favoritos', 'mudo', 'runasAuto', 'carga'].includes(k)) cfg[k] = v; } gravar(CFG(), cfg); enviar(); },
   chave: (v) => { if (!v) delete cfg.chave; else { if (!safeStorage.isEncryptionAvailable()) throw new Error('Não consegui guardar a chave com segurança neste computador.'); cfg.chave = safeStorage.encryptString(String(v).trim()).toString('base64'); } gravar(CFG(), cfg); enviar(); },
   demo: (tipo) => { if (token && !sim) return false; if (sim) { encerrar(); sim = null; estado = { fase: 'esperando' }; enviar(); return false; } sim = new Simulador(motor, tipo === 'selva'); sim.passo = tipo === 'selva' ? 3 : Number(process.env.LOLCOACH_PASSO) || 7; ciclo(); return true; },
   rota: (n) => { coach.rotaFixa = n; coach.itemDito = null; ciclo(); }, cadeado: (n) => soltar(n), automatico: () => { delete cfg.mapaMao; gravar(CFG(), cfg); proxima = 0; if (cfg.mapaAuto) porMapa(...cfg.mapaAuto); enviar(); }, permitirTela: () => pedirTela(), reabrir: () => { app.relaunch(); app.quit(); }, perguntar: (t) => perguntar(String(t).slice(0, 300)),
   audio: async (som) => { const t = await voz.ouvir(som); if (t) await perguntar(t); else falar({ texto: 'Não entendi. Pergunta de novo?', tipo: 'resposta' }); return t; },
   viNovidades: () => { cfg.vistaVersao = VERSAO; gravar(CFG(), cfg); enviar(); },
   diario: () => { anotar('ABRIU', 'pasta'); return shell.openPath(PASTA); },
+  runasCat: () => ({ estilos: runas.dados.estilos, frag: FRAG }), runas: (d) => runas.agir(d || {}),
+  espaco: () => { if (cargaModo) espaco(); },
   vozes: () => VOZES, baixarVoz: (q) => { if (q === 'fala' || q === 'ouvido') voz.baixar(q); }, sintetizar: ({ texto, voz: v }) => voz.falar(texto, v || cfg.voz, cfg.velocidade), campo: (n) => marcarCampo(Number(n)),
   microfone: () => (process.platform === 'darwin' ? systemPreferences.askForMediaAccess('microphone') : true),
   limparHistorico: () => { hist = []; gravar(HIST(), hist); enviar(); },
@@ -116,17 +129,20 @@ async function atualizarItens() { // patch novo: baixa itens e nomes direto da R
     const D = 'https://ddragon.leagueoflegends.com'; const j = (u) => fetch(u, { signal: AbortSignal.timeout(15000) }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
     const v = (await j(D + '/api/versions.json'))[0]; if (v === motor.cat.versao) return; const [en, pt] = await Promise.all(['en_US', 'pt_BR'].map((l) => j(`${D}/cdn/${v}/data/${l}/item.json`)));
     const g = Object.fromEntries(Object.values(motor.cat.itens).map((i) => [i.id, i.grupos])), itens = lerItens(en.data, pt.data, g); if (Object.values(itens).filter((i) => i.final).length < 70) return;
+    const rn = lerRunas(await j(`${D}/cdn/${v}/data/pt_BR/runesReforged.json`)), rotas = await builds.rotas(motor.cat.campeoes); if (rn.length >= 5 && Object.keys(rotas).length > 120) { Object.assign(runas.dados, { versao: v, estilos: rn, rotas }); runas.pag.estilos = rn; gravar(path.join(dir(), 'runas.json'), runas.dados); }
     motor.cat.itens = itens; motor.cat.versao = v; gravar(path.join(dir(), 'itens.json'), { versao: v, itens }); enviar();
   } catch { /* sem internet: segue com a base embutida */ }
 }
 app.whenReady().then(() => {
   const cat = require('../dados/catalogo.json'), novo = ler(path.join(dir(), 'itens.json'), null); const num = (v) => v.split('.').reduce((a, x) => a * 1000 + Number(x), 0); if (novo && num(novo.versao) > num(cat.versao)) Object.assign(cat, novo);
   const bEmb = require('../dados/builds.json'), bLoc = ler(path.join(dir(), 'builds.json'), null); builds = new Builds(bLoc && bLoc.data >= bEmb.data ? bLoc : bEmb); motor = new Motor(cat, builds);
-  cfg = { tom: 'serio', voz: 'dora', mapa: true, velocidade: 1.05, volume: 1, overlay: true, favoritos: [], mudo: false, ...ler(CFG(), {}) }; cfg.modulos = { ...Object.fromEntries(Object.keys(MODULOS).map((k) => [k, true])), ...cfg.modulos }; hist = ler(HIST(), []);
+  cfg = { tom: 'serio', voz: 'dora', mapa: true, velocidade: 1.05, volume: 1, overlay: true, favoritos: [], mudo: false, runasAuto: true, ...ler(CFG(), {}) }; cfg.modulos = { ...Object.fromEntries(Object.keys(MODULOS).map((k) => [k, true])), ...cfg.modulos }; hist = ler(HIST(), []);
   // 0.1.2: as posições antigas foram marcadas fora do jogo e o painel pode ter sido desligado só para sumir da tela.
   if (cfg.v !== 2) { delete cfg.posMapa; delete cfg.tamMapa; cfg.overlay = true; cfg.mapa = true; cfg.v = 2; gravar(CFG(), cfg); }
   if (!VOZES[cfg.voz]) cfg.voz = 'dora'; voz = new Voz(process.env.LOLCOACH_VOZ || path.join(dir(), 'vozes'), () => enviar()); if (!process.env.LOLCOACH_SEM_BAIXAR) voz.baixar('fala');
-  coach = new Coach(motor, cfg); selecao = new Selecao(process.env.LOLCOACH_LOCKFILE);
+  coach = new Coach(motor, cfg); selecao = new Selecao(process.env.LOLCOACH_LOCKFILE); const rEmb = require('../dados/runas.json'), rLoc = ler(path.join(dir(), 'runas.json'), null);
+  runas = new Runas({ motor, builds, cfg, dados: rLoc && num(rLoc.versao) > num(rEmb.versao) ? rLoc : rEmb, salvar: () => gravar(CFG(), cfg), mudou: () => enviar(), anotar, falar, acesso: () => acesso(process.env.LOLCOACH_LOCKFILE) });
+  rivais = new Rivais({ acesso: () => acesso(process.env.LOLCOACH_LOCKFILE), builds, rotas: () => runas.dados.rotas, nomeDe: (a, o) => selecao.nomes(a, o), mudou: () => enviar(), anotar });
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(perm === 'media' && wc === painel.webContents));
   ipcMain.handle('acao', async (e, a, d) => { if (!Object.hasOwn(ACOES, a)) throw new Error('ação desconhecida'); return ACOES[a](d); });
   anotar('INICIO', { versao: VERSAO, sistema: process.getSystemVersion(), arch: process.arch, telas: screen.getAllDisplays().map((d) => [d.bounds, d.scaleFactor]) });

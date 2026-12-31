@@ -26,4 +26,12 @@ function resumir(d) {
   const seg = d.gameData.gameTime || 0; eu.minuto = seg / 60;
   return { seg, modo: d.gameData.gameMode, mapa: d.gameData.mapNumber, eu, aliados: jog.filter((p) => p !== eu && p.time === eu.time), inimigos: jog.filter((p) => p.time !== eu.time), eventos: ((d.events || {}).Events || []) };
 }
-module.exports = { pegar, resumir };
+// Escreve no cliente do LoL (só usado para a página de runas). Mesma regra: apenas 127.0.0.1.
+function mandar(url, metodo, corpo, opc = {}) {
+  return new Promise((ok, erro) => {
+    const u = new URL(url); if (u.hostname !== '127.0.0.1') return erro(new Error('só endereços locais')); const t = corpo === null ? '' : JSON.stringify(corpo);
+    const r = (u.protocol === 'https:' ? https : http).request(u, { method: metodo, rejectUnauthorized: false, timeout: 3000, ...opc, headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(t) } }, (res) => { let d = ''; res.setEncoding('utf8'); res.on('data', (x) => (d += x)); res.on('end', () => { if (res.statusCode >= 300) return erro(new Error(`HTTP ${res.statusCode} ${metodo}`)); try { ok(d ? JSON.parse(d) : {}); } catch { ok({}); } }); });
+    r.on('timeout', () => r.destroy(new Error('tempo esgotado'))); r.on('error', erro); r.end(t);
+  });
+}
+module.exports = { pegar, mandar, resumir };

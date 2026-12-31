@@ -1,0 +1,4 @@
+'use strict'; // baixa a árvore de runas (Riot) e em que rota cada campeão costuma jogar (OP.GG) para dados/runas.json
+const fs = require('fs'), path = require('path'); const { lerRunas } = require('../src/runas'), { Builds } = require('../src/builds'); const cat = require('../dados/catalogo.json');
+(async () => { const r = await fetch(`https://ddragon.leagueoflegends.com/cdn/${cat.versao}/data/pt_BR/runesReforged.json`).then((x) => x.json()); const b = new Builds(); const d = { versao: cat.versao, estilos: lerRunas(r), rotas: await b.rotas(cat.campeoes) };
+  fs.writeFileSync(path.join(__dirname, '../dados/runas.json'), JSON.stringify(d)); console.log(d.estilos.map((e) => e.nome).join(', '), Object.keys(d.rotas).length, 'campeões com rota; sem rota:', Object.keys(cat.campeoes).filter((c) => !d.rotas[c]).join(' ') || 'nenhum', JSON.stringify(d.rotas.Zed), JSON.stringify(d.rotas.Vladimir)); })();

@@ -1,6 +1,6 @@
 {
   "name": "lol-coach",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Coach de voz para League of Legends",
   "main": "src/inicio.js",
   "scripts": {

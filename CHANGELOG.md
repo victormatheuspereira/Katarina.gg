@@ -1,5 +1,11 @@
 # Versões
 
+## 0.1.7: Runas e detalhes dos times
+
+- Aba Runas: monta a página contra o rival de rota e coloca no cliente
+- Dá para trocar o rival, editar as runas e salvar a sua
+- Tela de carregamento: Espaço abre e fecha elo, maestria e últimas partidas dos dois times
+
 ## 0.1.6: Logo animada
 
 - Lâminas douradas em volta de um cristal que gira
