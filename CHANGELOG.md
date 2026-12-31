@@ -1,5 +1,12 @@
 # Versões
 
+## 0.2.3: Carregamento certo, Alt Tab e fim do pisca-pisca
+
+- Os elos dos times ficam na tela até o jogo aparecer de verdade: nada de item durante o carregamento
+- Com Alt Tab, os painéis e os relógios somem, e voltam quando o LoL está na frente
+- Fora do jogo, a tecla Espaço fica livre durante o carregamento
+- As páginas e os painéis não piscam mais: o app troca só o que mudou
+
 ## 0.2.2: Coach com mais vida, a adaga e o Windows
 
 - Agora também no Windows, com instalador .exe

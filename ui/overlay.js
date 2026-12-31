@@ -17,7 +17,7 @@ function desenha() {
   else if (r && o.length) h = `<div class="cx pe so">${o.slice(0, 2).map(tempo).join('')}</div>`; // build completa: só o tempo dos objetivos
   else if (mv) h = '<div class="cx"><h1 style="font-size:19px">Seu próximo item aparece aqui</h1></div>';
   if (r && r.depois.length && x) h = h.replace(/<\/div>$/, `<div class="dps">${r.depois.slice(0, 4).map((d) => icItem(d.id, d.nome)).join('')}<span>depois</span></div></div>`);
-  h += extras(); $('#ov').innerHTML = h; $('#ov').className = mv ? 'mover' : '';
+  h += extras(); remendar($('#ov'), h); $('#ov').className = mv ? 'mover' : '';
 }
 porCadeado('overlay'); app.ouvir('estado', (d) => { E = d; desenha(); }); app.ouvir('mover', (v) => { mv = v; desenha(); });
 app.chamar('estado');

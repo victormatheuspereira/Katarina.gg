@@ -1,6 +1,6 @@
 {
   "name": "katarina-gg",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Coach de voz para League of Legends",
   "main": "src/inicio.js",
   "scripts": {

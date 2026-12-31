@@ -13,3 +13,22 @@ const cadeado = (solto) => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d=
 function porCadeado(qual) { const b = document.createElement('button'); b.id = 'cad'; b.className = qual; const pinta = (s) => { b.innerHTML = cadeado(s); b.classList.toggle('solto', s); b.setAttribute('aria-label', s ? 'Travar aqui' : 'Destravar para mover'); }; pinta(false); b.onclick = () => app.chamar('cadeado', qual); document.body.append(b); app.ouvir('mover', pinta); }
 const maiusc = (t) => (t ? t[0].toUpperCase() + t.slice(1) : '');
 const ROTA = { TANQUE: 'Tanque', SUPORTE: 'Suporte', ASSASSINO: 'Assassino', LUTADOR: 'Lutador', LETAL: 'Letalidade' }; const nomeRota = (r) => ROTA[r] || r;
+/* Troca só o que mudou na tela, em vez de apagar e refazer tudo: imagens e animações que continuam iguais não piscam. */
+function remendar(el, html) {
+  const t = document.createElement('template'); t.innerHTML = html; const casa = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName && (a.nodeType !== 1 || (a.id === b.id && (a.nodeName !== 'IMG' || a.getAttribute('src') === b.getAttribute('src'))));
+  (function filhos(de, para) {
+    const novos = [...para.childNodes]; let a = de.firstChild;
+    for (const n of novos) {
+      if (a && !casa(a, n)) { let k = a.nextSibling, p = 0; while (k && p < 6 && !casa(k, n)) { k = k.nextSibling; p++; } if (k && p < 6) while (a !== k) { const x = a.nextSibling; a.remove(); a = x; } }
+      if (!a || !casa(a, n)) { de.insertBefore(n, a); continue; }
+      if (a.nodeType !== 1) { if (a.nodeValue !== n.nodeValue) a.nodeValue = n.nodeValue; } else {
+        for (const { name } of [...a.attributes]) if (!n.hasAttribute(name) && !(name === 'open' && a.nodeName === 'DETAILS') && !(name === 'style' && a.matches('.abas > i'))) a.removeAttribute(name);
+        for (const { name, value } of n.attributes) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+        filhos(a, n);
+        if (a.nodeName === 'INPUT') { a.checked = n.hasAttribute('checked'); const v = n.getAttribute('value') || ''; if (a.type !== 'file' && a.value !== v) a.value = v; } else if (a.nodeName === 'SELECT') a.value = n.value;
+      }
+      a = a.nextSibling;
+    }
+    while (a) { const x = a.nextSibling; a.remove(); a = x; }
+  })(el, t.content);
+}

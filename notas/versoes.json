@@ -85,6 +85,16 @@
   "instalador": "dmg",
   "icone": "recursos/icone-adaga.icns",
   "windows": true,
-  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.2.zip"
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.2.zip",
+  "commit": "91b8a85138e47f138832febbac7b046fe931ffeb"
+ },
+ {
+  "versao": "0.2.3",
+  "titulo": "Carregamento certo, Alt Tab e fim do pisca-pisca",
+  "nome": "katarina.gg",
+  "instalador": "dmg",
+  "icone": "recursos/icone-adaga.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.3.zip"
  }
 ]

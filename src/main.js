@@ -2,7 +2,7 @@
 const { app, BrowserWindow, ipcMain, globalShortcut, screen, safeStorage, systemPreferences, session, desktopCapturer, shell, Notification, Tray, Menu, nativeImage } = require('electron');
 const fs = require('fs'), path = require('path'), { Worker } = require('worker_threads');
 const { NOME, ANTIGO } = require('./marca'); const { Motor } = require('./motor'); const { Builds } = require('./builds'); const { lerItens } = require('./ler-itens');
-const { Coach, MODULOS } = require('./coach'); const { pegar, resumir } = require('./leitura'); const { Selecao, acesso } = require('./selecao'); const { Runas, lerRunas, FRAG, provaveis } = require('./runas'); const { Simulador } = require('./simulador'); const perguntas = require('./perguntas'); const { Draft } = require('./draft'); const { Voz, pastaDaVoz } = require('./voz'); const { VOZES, ANTIGAS } = require('./vozes'); const { ORDEM } = require('./selva');
+const { Coach, MODULOS } = require('./coach'); const { pegar, resumir } = require('./leitura'); const { Selecao, acesso } = require('./selecao'); const { Runas, lerRunas, FRAG, provaveis } = require('./runas'); const { Simulador } = require('./simulador'); const perguntas = require('./perguntas'); const { Comeco } = require('./comeco'); const { Frente } = require('./frente'); const { Draft } = require('./draft'); const { Voz, pastaDaVoz } = require('./voz'); const { VOZES, ANTIGAS } = require('./vozes'); const { ORDEM } = require('./selva');
 const { Rivais } = require('./rivais'); const { Meta } = require('./meta'), { analisar } = require('./laboratorio'), { Preparo } = require('./preparo'), { Minhas } = require('./minhas'), { Pdl } = require('./pdl'), discord = require('./discord'), { Onze } = require('./onze'), versoes = require('./versoes'), camada = require('./camada'), { execFile } = require('child_process'), { POS } = require('./builds'), { Patch, patchDe } = require('./patch');
 const API_JOGO = process.env.LOLCOACH_API || 'https://127.0.0.1:2999/liveclientdata/allgamedata';
 const VERSAO = (global.lolcoach || {}).versao || require('../package.json').version;
@@ -60,12 +60,16 @@ let onze; let estadoLogin = null; const noInicio = () => (app.isPackaged || proc
 const semSelecao = () => { if (estado.fase !== 'esperando') throw new Error('Abro outros perfis quando você não estiver em seleção ou partida.'); };
 // Só aparece com uma partida de verdade rodando. Na simulação, tudo fica dentro da janela do app.
 const NA_SIM = !!process.env.LOLCOACH_SIM_JANELAS;
-function mostrarOverlay() { const jogo = estado.fase === 'partida', tela = jogo && (!sim || NA_SIM) && !escondido; if (!tela && (solto.overlay || solto.mapa)) { soltar('overlay', false); soltar('mapa', false); } if (!jogo) escondido = false; vigiarCadeado(tela); for (const [w, deve] of [[overlay, cfg.overlay && tela], [mapa, cfg.mapa && tela && !!estado.mapa]]) { if (!w || w.isDestroyed()) continue; if (deve && !w.isVisible()) w.showInactive(); if (!deve && w.isVisible()) w.hide(); } atalhosSelva(!!(jogo && estado.selva)); }
+// Alt Tab: os painéis só ficam na tela com o LoL na frente. Enquanto ele destrava e arrasta um painel, não somem.
+const frente = new Frente(() => { mostrarOverlay(); mostrarCarga(rivais ? rivais.lista.length : 0); }, (a, b) => anotar(a, b));
+function noJogo() { return !!sim || solto.overlay || solto.mapa || frente.visivel(); }
+function mostrarOverlay() { if (!sim && ['partida', 'carregando'].includes(estado.fase)) frente.ligar(); else frente.desligar();
+  const jogo = estado.fase === 'partida', tela = jogo && (!sim || NA_SIM) && !escondido; if (!tela && (solto.overlay || solto.mapa)) { soltar('overlay', false); soltar('mapa', false); } if (!jogo) escondido = false; vigiarCadeado(tela && noJogo()); for (const [w, deve] of [[overlay, cfg.overlay && tela && noJogo()], [mapa, cfg.mapa && tela && !!estado.mapa && noJogo()]]) { if (!w || w.isDestroyed()) continue; if (deve && !w.isVisible()) w.showInactive(); if (!deve && w.isVisible()) w.hide(); } atalhosSelva(!!(jogo && estado.selva)); }
 // Tela de carregamento: um aviso à direita; Espaço (ou clique) abre e fecha a fileira dos times. Quando a partida começa, some e o Espaço volta a ser só do jogo.
 let cargaAberta = false, cargaModo = ''; function espaco() { cargaAberta = !cargaAberta; mostrarCarga(rivais.lista.length); if (carga && !carga.isDestroyed()) carga.webContents.send('mover', cargaAberta); }
 function mostrarCarga(n) {
-  if (!carga || carga.isDestroyed()) return; const deve = cfg.carga !== false && !sim && !!n && estado.fase === 'carregando', modo = deve ? (cargaAberta ? 'aberta' : 'aviso') : ''; if (modo === cargaModo) return; const antes = cargaModo; cargaModo = modo;
-  if (!deve) { globalShortcut.unregister('Space'); cargaAberta = false; carga.hide(); carga.webContents.send('mover', false); return; } if (!antes && !globalShortcut.register('Space', espaco)) anotar('ATALHO', 'ocupado Espaço');
+  if (!carga || carga.isDestroyed()) return; const deve = cfg.carga !== false && !sim && !!n && estado.fase === 'carregando' && noJogo(), modo = deve ? (cargaAberta ? 'aberta' : 'aviso') : ''; if (modo === cargaModo) return; const antes = cargaModo; cargaModo = modo;
+  if (!deve) { globalShortcut.unregister('Space'); carga.hide(); if (estado.fase !== 'carregando') { cargaAberta = false; carga.webContents.send('mover', false); } return; } if (!antes && !globalShortcut.register('Space', espaco)) anotar('ATALHO', 'ocupado Espaço');
   const b = screen.getPrimaryDisplay().bounds, w = cargaAberta ? Math.min(1320, b.width - 40) : 232, h = cargaAberta ? Math.min(880, b.height - 60) : 68; carga.setResizable(true); carga.setBounds({ x: Math.round(cargaAberta ? b.x + (b.width - w) / 2 : b.x + b.width - w - 12), y: Math.round(b.y + (b.height - h) / 2), width: w, height: h }); carga.setResizable(false); if (!antes) carga.showInactive();
 }
 let comSelva = false; function atalhosSelva(v) { if (v === comSelva) return; comSelva = v; for (let k = 0; k <= 8; k++) { const t = 'Alt+Shift+' + k; if (!v) globalShortcut.unregister(t); else globalShortcut.register(t, () => marcarCampo(k)); } }
@@ -115,7 +119,11 @@ function criarJanelas() {
 }
 function moverTudo() { const v = !(solto.overlay || solto.mapa); for (const [n, w] of [['overlay', overlay], ['mapa', mapa]]) if (!v || w.isVisible()) soltar(n, v); }
 
+// Enquanto o jogo carrega, anota o relógio no diário (sem nomes) a cada mudança ou 20 leituras.
+const comeco = new Comeco(); let lidas = 0, relogioAnt = null;
+function jaComecou(p) { const antes = comeco.foi, foi = comeco.passo(p.seg, p.eventos); if (!foi && (relogioAnt !== p.seg || ++lidas % 20 === 0)) anotar('CARREGANDO', { relogio: +p.seg.toFixed(3), eventos: p.eventos.length }); if (foi && !antes) anotar('COMECOU', { relogio: +p.seg.toFixed(1) }); relogioAnt = p.seg; return foi; }
 function encerrar() {
+  comeco.zerar();
   const p = coach.ant; if (p && p.seg - (coach.inicio || 0) >= 180) {
     const e = p.eventos.find((x) => x.EventName === 'GameEnd'), min = p.seg / 60;
     hist.unshift({ quando: Date.now(), demo: !!sim, campeao: p.eu.campeao, nome: (motor.campeao(p.eu.campeao) || {}).nome, rota: coach.rec && coach.rec.rota, seg: Math.round(p.seg), kda: [p.eu.kills, p.eu.mortes, p.eu.assist], cs: p.eu.cs, csMin: +(p.eu.cs / min).toFixed(1), visao: p.eu.visao, resultado: e ? (e.Result === 'Win' ? 'Vitória' : 'Derrota') : null, itens: p.eu.itens.filter((i) => { const x = motor.item(i); return x && (x.final || x.bota); }), plano: coach.historicoItens, inimigos: p.inimigos.map((x) => x.campeao), comp: coach.comp });
@@ -129,7 +137,7 @@ async function ciclo() {
     await lol.passo(); if (lol.travado) { if (token) encerrar(); if (sim) sim = null; minhas.sair(); if (estado.fase !== 'travado') { runas.passo(null).catch(() => {}); preparo.passo(null).catch(() => {}); anotar('PATCH', `LoL ${lol.lol}, app ${lol.meu}: parado até atualizar`); } estado = { fase: 'travado', cliente: true, lol: lol.lol, meu: lol.meu }; enviar(); return; }
     let dados = null; if (sim) { sim.avancar(sim.passo); dados = sim.dados(); if (sim.seg >= sim.fim) { encerrar(); sim = null; estado = { fase: 'esperando' }; enviar(); return; } } else dados = await pegar(API_JOGO).catch(() => null);
     const p = resumir(dados);
-    if (p && (p.carregando || (!sim && p.seg <= 0))) { if (!sim) await rivais.passo(); estado = { fase: 'carregando' }; falhas = 0; enviar(); return; }
+    if (p && (p.carregando || (!sim && !jaComecou(p)))) { if (!sim) await rivais.passo(); estado = { fase: 'carregando' }; falhas = 0; enviar(); return; }
     if (p) {
       if (!sim) rivais.comecou(); falhas = 0; const t = p.eu.nome + p.eu.campeao; if (token && (token !== t || (coach.ant && p.seg < coach.ant.seg - 5))) encerrar();
       if (!token) { token = t; if (!sim && cfg.chaveOnze && cfg.onze && cfg.onze.ligado) onze.preparar(coach.fixas(), cfg.onze.voz, cfg.velocidade); const u = runas.ultimo; if (!sim && u && u.campeao === p.eu.campeao) coach.rotaFixa = u.estilo; if (!sim) await builds.atualizar(p.eu.campeao, p.eu.posicao).then((ok) => ok && gravar(path.join(dir(), 'builds.json'), builds.base)).catch(() => {}); }
@@ -215,4 +223,4 @@ app.whenReady().then(() => {
   onze = new Onze({ pasta: path.join(dir(), 'falas11'), chave: () => segredo('chaveOnze'), anotar }); criarJanelas(); atualizarItens(); if (!process.env.LOLCOACH_SEM_VERSAO) { setTimeout(() => procurarVersao().catch(() => {}), 5000); setInterval(() => procurarVersao().catch(() => {}), 20 * 60000).unref(); } setInterval(ciclo, 1000);
   for (const [t, f] of [['Alt+Shift+O', () => { if (estado.fase === 'partida') { escondido = !escondido; mostrarOverlay(); } }], ['Alt+Shift+M', () => moverTudo()], ['Alt+Shift+F', () => painel.webContents.send('gravar')]]) if (!globalShortcut.register(t, f)) anotar('ATALHO', 'ocupado ' + t);
 });
-app.on('second-instance', () => painel && painel.show()); app.on('activate', () => painel && painel.show()); app.on('before-quit', () => { saindo = true; if (coach) encerrar(); if (voz) voz.fim(); }); app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('second-instance', () => painel && painel.show()); app.on('activate', () => painel && painel.show()); app.on('before-quit', () => { saindo = true; if (coach) encerrar(); if (voz) voz.fim(); }); app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => { frente.desligar(); globalShortcut.unregisterAll(); });

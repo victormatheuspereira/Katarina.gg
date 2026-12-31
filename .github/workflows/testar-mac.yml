@@ -22,6 +22,7 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm test
+      - run: node ferramentas/ver-frente-mac.js
       - run: node node_modules/electron/install.js
       - name: Versão anterior, para comparar
         run: |
