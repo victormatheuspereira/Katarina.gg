@@ -10,6 +10,7 @@ const fs = require('fs'), path = require('path'); const { Builds } = require('..
     out[c.id] = { principal: Object.keys(rotas)[0], rotas };
   } catch (e) { erros.push(c.id + ': ' + e.message); } } };
   await Promise.all(Array.from({ length: 5 }, trabalho));
-  fs.writeFileSync(arq, JSON.stringify({ versao: cat.versao, fonte: 'OP.GG', data: new Date().toISOString().slice(0, 10), builds: out }));
+  fs.writeFileSync(arq, JSON.stringify({ v: 2, versao: cat.versao, fonte: 'OP.GG', data: new Date().toISOString().slice(0, 10), builds: out }));
+  fs.writeFileSync(path.join(__dirname, '../dados/forca.json'), JSON.stringify({ data: new Date().toISOString().slice(0, 10), lista: await b.forca(cat.campeoes) }));
   console.log(Object.keys(out).length, 'campeões', Object.values(out).reduce((s, x) => s + Object.keys(x.rotas).length, 0), 'builds; erros:', erros.join(' | ') || 'nenhum');
 })();

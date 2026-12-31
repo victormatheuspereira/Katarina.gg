@@ -1,6 +1,6 @@
 'use strict';
 /* Regras do coach: decide o que falar, quando e com que prioridade. Tudo local, sem IA e sem internet. */
-const { Selva, ehSelva, FALADO } = require('./selva'); const { perfil } = require('./perfil'); const { VOZES } = require('./vozes');
+const { Selva, ehSelva, FALADO, noMapa } = require('./selva'); const { habilidade, comparar, inibidores } = require('./comparar'); const { perfil } = require('./perfil'); const { VOZES } = require('./vozes');
 const dezena = (s) => (s >= 56 && s <= 64 ? '1 minuto' : s >= 60 ? `${Math.floor(s / 60)} minuto${s >= 120 ? 's' : ''}${s % 60 >= 10 ? ` e ${Math.round((s % 60) / 10) * 10}` : ''}` : `${Math.max(5, Math.round(s / 5) * 5)} segundos`);
 const MODULOS = {
   time: ['Leitura do time', 'No começo da partida, conta o que eles têm e se você vai de AP ou AD.'],
@@ -88,11 +88,13 @@ class Coach {
       const sup = eu.posicao === 'UTILITY'; if (!sup && min >= 6 && eu.cs / min < 4.9 && classico) diz('farm', 'farm', 35, `Você está com ${(eu.cs / min).toFixed(1).replace('.', ',')} de farm por minuto. Tenta não perder a próxima leva.`, 300);
       if (min > 2.5 && min < 30) diz('mapa', 'mapa', 10, this.frase('mapa'), 110);
     }
+    const inib = classico ? inibidores(p) : [], build = this.motor.builds && this.motor.builds.de(eu.campeao, eu.posicao), comp = comparar(p, this.motor, this.normal && this.normal(eu.posicao)); this.comp = comp;
+    if (classico) for (const x of inib) { const k = 'ib' + x.id + x.volta; if (x.em <= 30 && x.em > 10 && !this.avisado[k]) { this.avisado[k] = 1; diz('objetivos', 'inib' + x.id, 66, x.meu ? `O inibidor ${ONDE[x.rota]} de vocês volta em ${dezena(x.em)}.` : `O inibidor ${ONDE[x.rota]} deles volta em ${dezena(x.em)}. Aproveita agora.`, 0); } }
     this.ant = p; this.rec = rec; this.obj_ = obj;
     this.fila = this.fila.filter((f) => f.ate >= p.seg).sort((a, b) => b.pri - a.pri);
     const f = this.fila[0]; const pausa = f && f.pri >= 80 ? 7 : f && f.pri >= 50 ? 14 : 30;
     if (f && p.seg - this.ultimaFala >= pausa) { this.fila.shift(); this.ultimaFala = p.seg; this.quando[f.tipo] = p.seg; novas.push({ texto: f.texto, tipo: f.tipo, mod: f.mod, seg: Math.round(p.seg) }); }
-    return { rec, objetivos: obj, selva, falas: novas };
+    return { rec, objetivos: obj, selva, falas: novas, comp, hab: habilidade(build && build.ordem, eu.hab, eu.nivel, eu.campeao), mapa: classico ? { objetivos: noMapa(obj), inib } : null };
   }
   dica(o) { return { dragao: 'Arruma a rota e já chega com visão.', larvas: 'Se a rota de cima estiver na frente, vai junto.', arauto: 'Bom para abrir a primeira torre.', barao: 'Limpa a visão deles antes.', anciao: 'Esse decide o jogo, não chega atrasado.' }[o.id]; }
   abertura() { const v = VOZES[this.cfg.voz]; return v && v.frases ? v.frases.time[Math.floor(Math.random() * v.frases.time.length)] + ' ' : ''; }
@@ -103,5 +105,6 @@ class Coach {
     const x = rec.proximo; return `Eles têm ${tipo}${mais.length ? ', com ' + mais.slice(0, 2).join(' e ') : ''}. ${rota}${x ? ` Primeiro item, ${x.nome}.` : ''}`;
   }
 }
+const ONDE = { L: 'de cima', C: 'do meio', R: 'de baixo' };
 const falado = (r) => ({ TANQUE: 'tanque', SUPORTE: 'suporte', ASSASSINO: 'assassino', LUTADOR: 'lutador', LETAL: 'letalidade' }[r] || r);
 module.exports = { Coach, MODULOS, falado, dezena };

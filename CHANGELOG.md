@@ -1,5 +1,14 @@
 # Versões
 
+## 0.1.8: Seleção completa e comparação na partida
+
+- Feitiços e itens da loja entram no cliente ao confirmar o campeão
+- Boas escolhas e banimentos na seleção
+- Aba Campeões com os mais fortes de cada rota
+- Próxima habilidade, valor dos itens e farm contra o rival
+- Relógio de dragão, barão e inibidores para todas as rotas
+- Histórico com elo, últimas partidas e comparação com o rival
+
 ## 0.1.7: Runas e detalhes dos times
 
 - Aba Runas: monta a página contra o rival de rota e coloca no cliente

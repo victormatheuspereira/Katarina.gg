@@ -15,7 +15,7 @@ class Selecao {
       const s = await pegar(a.base + '/lol-champ-select/v1/session', { auth: a.auth }); const nome = (id) => ({ FiddleSticks: 'Fiddlesticks' }[this.chaves[id]] || this.chaves[id]);
       const eu = s.myTeam.find((p) => p.cellId === s.localPlayerCellId) || {};
       const fechado = (s.actions || []).flat().some((x) => x.actorCellId === s.localPlayerCellId && x.type === 'pick' && x.completed) || (s.timer || {}).phase === 'FINALIZATION';
-      return { cliente: true, selecao: { fechado: fechado && eu.championId > 0, aram: !!s.benchEnabled, meu: eu.championId > 0 ? nome(eu.championId) : null, posicao: eu.assignedPosition || '', aliados: s.myTeam.filter((p) => p !== eu && p.championId > 0).map((p) => nome(p.championId)), inimigos: s.theirTeam.filter((p) => p.championId > 0).map((p) => nome(p.championId)) } };
+      return { cliente: true, selecao: { fechado: fechado && eu.championId > 0, aram: !!s.benchEnabled, meuId: eu.championId || 0, feiticos: [eu.spell1Id || 0, eu.spell2Id || 0], banindo: (s.actions || []).flat().some((x) => x.actorCellId === s.localPlayerCellId && x.type === 'ban' && x.isInProgress), banidos: [...((s.bans || {}).myTeamBans || []), ...((s.bans || {}).theirTeamBans || [])].filter((x) => x > 0).map(nome).filter(Boolean), meu: eu.championId > 0 ? nome(eu.championId) : null, posicao: eu.assignedPosition || '', aliados: s.myTeam.filter((p) => p !== eu && p.championId > 0).map((p) => nome(p.championId)), inimigos: s.theirTeam.filter((p) => p.championId > 0).map((p) => nome(p.championId)) } };
     } catch { return { cliente: true }; }
   }
 }

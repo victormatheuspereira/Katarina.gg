@@ -23,6 +23,7 @@ function resumir(d) {
   const c = ap.championStats || {}; eu.ouro = Math.floor(ap.currentGold || 0); eu.vidaPct = c.maxHealth ? c.currentHealth / c.maxHealth : 1;
   if (c.maxHealth) eu.stats = { ad: c.attackDamage || 0, ap: c.abilityPower || 0, as: c.attackSpeed || .65, crit: (c.critChance || 0) * (c.critChance > 1 ? 1 : 100), haste: c.abilityHaste || 0, letalidade: c.physicalLethality || c.armorPenetrationFlat || 0,
     penA: 100 * (1 - (c.armorPenetrationPercent ?? 1)), penMF: c.magicPenetrationFlat || 0, penM: 100 * (1 - (c.magicPenetrationPercent ?? 1)), vida: c.maxHealth, armadura: c.armor || 0, rm: c.magicResist || 0 };
+  const ab = ap.abilities; if (ab && ab.Q && ab.R) eu.hab = Object.fromEntries(['Q', 'W', 'E', 'R'].map((k) => [k, (ab[k] || {}).abilityLevel || 0]));
   const seg = d.gameData.gameTime || 0; eu.minuto = seg / 60;
   return { seg, modo: d.gameData.gameMode, mapa: d.gameData.mapNumber, eu, aliados: jog.filter((p) => p !== eu && p.time === eu.time), inimigos: jog.filter((p) => p.time !== eu.time), eventos: ((d.events || {}).Events || []) };
 }

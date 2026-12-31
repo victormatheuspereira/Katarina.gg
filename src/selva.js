@@ -15,6 +15,7 @@ const ORDEM = ['azul', 'gromp', 'lobos', 'raptores', 'vermelho', 'krugs', 'cima'
 const PET = new Set([1101, 1102, 1103, 1105, 1106, 1107]);
 const ehSelva = (eu) => eu.posicao === 'JUNGLE' || (!eu.posicao && eu.itens.some((i) => PET.has(i)));
 
+const noMapa = (l) => l.filter((o) => OBJ[o.id] && (o.vivo || o.em < 330)).map((o) => ({ ...o, ...OBJ[o.id] })).filter((o, k, t) => t.findIndex((z) => z.x === o.x) === k);
 class Selva {
   constructor() { this.campos = Object.fromEntries(ORDEM.map((id) => [id, { em: NASCE[id], feito: 0 }])); this.janela = []; this.ultima = -99; this.marcas = []; this.primeira = null; this.ant = null; }
   // Começa do lado oposto à rota mais fácil de ajudar, para terminar perto dela.
@@ -51,7 +52,7 @@ class Selva {
       }
     }
     this.ant = { seg: p.seg, ouro: eu.ouro, kills: eu.kills, assist: eu.assist, ev: p.eventos.length };
-    const rota = this.caminho(p, objetivos); return { rota, nomes: rota.map((x) => NOMES[x]), pontos: ORDEM.map((id, k) => { const c = this.campos[id], em = Math.ceil(c.em - p.seg); return { id, nome: NOMES[id], n: k + 1, ...this.pos(id, eu.time), em, vivo: em <= 0, prox: rota.indexOf(id) + 1, rio: k > 5 }; }).filter((x) => !x.rio || p.seg > 120), objetivos: objetivos.filter((o) => OBJ[o.id] && (o.vivo || o.em < 330)).map((o) => ({ ...o, ...OBJ[o.id] })).filter((o, k, l) => l.findIndex((z) => z.x === o.x) === k), novo: this.novo };
+    const rota = this.caminho(p, objetivos); return { rota, nomes: rota.map((x) => NOMES[x]), pontos: ORDEM.map((id, k) => { const c = this.campos[id], em = Math.ceil(c.em - p.seg); return { id, nome: NOMES[id], n: k + 1, ...this.pos(id, eu.time), em, vivo: em <= 0, prox: rota.indexOf(id) + 1, rio: k > 5 }; }).filter((x) => !x.rio || p.seg > 120), novo: this.novo };
   }
 }
-module.exports = { Selva, ehSelva, NOMES, FALADO, ORDEM, VOLTA };
+module.exports = { P, noMapa, Selva, ehSelva, NOMES, FALADO, ORDEM, VOLTA };

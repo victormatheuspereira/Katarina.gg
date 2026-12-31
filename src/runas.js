@@ -74,7 +74,7 @@ class Runas {
   // Pedidos da tela
   async agir(d) {
     const t = this.t;
-    if (d.campeao !== undefined && !t.emSelecao) { this.mao = {}; const c = this.motor.campeao(d.campeao); if (!c) return; const r = this.dados.rotas[c.id] || {}, pos = POSICOES.slice().sort((a, b) => (r[b] || 0) - (r[a] || 0))[0]; await this.montar(c.id, pos, null); }
+    if (d.campeao !== undefined && !t.emSelecao) { this.mao = {}; const c = this.motor.campeao(d.campeao); if (!c) return; const r = this.dados.rotas[c.id] || {}, pos = POSICOES.slice().sort((a, b) => (r[b] || 0) - (r[a] || 0))[0]; if (POSICOES.includes(d.posLivre)) return this.montar(c.id, d.posLivre, null); await this.montar(c.id, pos, null); }
     else if (POSICOES.includes(d.pos)) { this.mao.pos = d.pos; if (!t.emSelecao) await this.montar(t.campeao, d.pos, t.alvo); }
     else if (d.alvo !== undefined) { const c = d.alvo && this.motor.campeao(d.alvo); if (d.alvo && !c) return; this.mao.alvo = c ? c.id : null; this.mao.pagina = false; const id = c ? c.id : (t.provaveis[0] || {}).id || null; await this.montar(t.campeao, t.pos, id); }
     else if (d.usar !== undefined) { this.mao.pagina = d.usar !== 0; this.usar(d.usar); }

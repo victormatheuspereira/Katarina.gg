@@ -4,7 +4,7 @@ const { NOME } = require('./marca');
 const URL_MCP = 'https://mcp-api.op.gg/mcp';
 const POS = { TOP: 'top', JUNGLE: 'jungle', MIDDLE: 'mid', MID: 'mid', BOTTOM: 'adc', ADC: 'adc', UTILITY: 'support', SUPPORT: 'support' };
 const I = '{ids[],pick_rate,play,win}';
-const CAMPOS = ['champion', 'position', 'data.damage_type', 'data.starter_items.' + I, 'data.boots.' + I, 'data.core_items.' + I, 'data.fourth_items[].' + I, 'data.fifth_items[].' + I, 'data.last_items[].' + I, 'data.summary.positions[].name', 'data.summary.positions[].stats.{role_rate,win_rate,play}', 'data.runes.{primary_page_id,primary_rune_ids[],secondary_page_id,secondary_rune_ids[],stat_mod_ids[],pick_rate}'];
+const CAMPOS = ['champion', 'position', 'data.damage_type', 'data.starter_items.' + I, 'data.boots.' + I, 'data.core_items.' + I, 'data.fourth_items[].' + I, 'data.fifth_items[].' + I, 'data.last_items[].' + I, 'data.summary.positions[].name', 'data.summary.positions[].stats.{role_rate,win_rate,play}', 'data.runes.{primary_page_id,primary_rune_ids[],secondary_page_id,secondary_rune_ids[],stat_mod_ids[],pick_rate}', 'data.skills.{order[],play}', 'data.summoner_spells.{ids[],play}', 'data.weak_counters[].{champion_name,my_win_rate,play}'];
 
 // A resposta vem como texto: "class X: a,b" seguido de X(valor,valor). Isto lê sem executar nada.
 function lerTexto(t) {
@@ -24,6 +24,7 @@ function lerTexto(t) {
 // O guia de confronto usa outro formato de nome: LEE_SIN, DR_MUNDO.
 const GUIA = { KogMaw: 'KOGMAW', RekSai: 'REKSAI', KSante: 'KSANTE', MonkeyKing: 'WUKONG', Renata: 'RENATA_GLASC', Nunu: 'NUNU_WILLUMP' }; const noGuia = (id) => GUIA[id] || id.replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase();
 const simples = (t) => t.normalize('NFD').toLowerCase().replace(/[^a-z]/g, '');
+function porNome(campeoes) { const n = { nunuwillump: 'Nunu' }; for (const c of Object.values(campeoes)) { n[simples(c.nome)] = c.id; n[simples(c.id)] = c.id; } return (x) => n[simples(x)]; }
 class Builds {
   constructor(base, fetchFn = fetch) { this.base = base || { builds: {} }; this.fetch = fetchFn; this.sessao = null; }
   async rpc(method, params, id = 1) {
@@ -38,17 +39,22 @@ class Builds {
     if (r.isError) throw new Error(r.content[0].text.slice(0, 200));
     const d = lerTexto(r.content[0].text).data; const l = (x) => x && { ids: x.ids, taxa: x.pick_rate, vit: x.play ? x.win / x.play : 0, jogos: x.play };
     const posicoes = d.summary.positions.map((p) => ({ pos: p.name.toLowerCase(), taxa: p.stats.role_rate, vit: p.stats.win_rate, jogos: p.stats.play }));
-    return { posicoes, build: { core: l(d.core_items), bota: l(d.boots), inicio: l(d.starter_items), quarto: (d.fourth_items || []).map(l), quinto: (d.fifth_items || []).map(l), sexto: (d.last_items || []).map(l), runas: d.runes && { p: d.runes.primary_page_id, pr: d.runes.primary_rune_ids, s: d.runes.secondary_page_id, sr: d.runes.secondary_rune_ids, mod: d.runes.stat_mod_ids } } };
+    return { posicoes, build: { core: l(d.core_items), bota: l(d.boots), inicio: l(d.starter_items), quarto: (d.fourth_items || []).map(l), quinto: (d.fifth_items || []).map(l), sexto: (d.last_items || []).map(l), runas: d.runes && { p: d.runes.primary_page_id, pr: d.runes.primary_rune_ids, s: d.runes.secondary_page_id, sr: d.runes.secondary_rune_ids, mod: d.runes.stat_mod_ids }, ordem: d.skills && d.skills.order ? d.skills.order.join('') : null, feiticos: (d.summoner_spells && d.summoner_spells.ids) || null, dificeis: (d.weak_counters || []).filter((x) => x.play >= 200).map((x) => [x.champion_name, x.my_win_rate]) } };
   }
   async ligar() { if (!this.pronto) { await this.rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: NOME, version: '0.1.0' } }); this.pronto = true; } }
   async confronto(eu, pos, alvo) { // páginas de runas usadas neste confronto, com partidas e vitórias
     await this.ligar(); const r = await this.rpc('tools/call', { name: 'lol_get_lane_matchup_guide', arguments: { position: pos, my_champion: noGuia(eu), opponent_champion: noGuia(alvo), client_app: NOME + '/0.1.0' } }, 3); if (r.isError) throw new Error(r.content[0].text.slice(0, 200));
     return (JSON.parse(r.content[0].text).data.runes || []).map((x) => ({ jogos: x.play, ganhas: x.win, pag: { p: x.primary_page_id, pr: x.primary_rune_ids, s: x.secondary_page_id, sr: x.secondary_rune_ids, mod: x.stat_mod_ids } }));
   }
+  // Lista de força por rota (tier list) do patch: posição, vitória, escolha e banimento.
+  async forca(campeoes) {
+    await this.ligar(); const P = ['top', 'jungle', 'mid', 'adc', 'support'], r = await this.rpc('tools/call', { name: 'lol_list_lane_meta_champions', arguments: { position: 'all', desired_output_fields: P.map((p) => `data.positions.${p}[].{champion,tier,rank,win_rate,pick_rate,ban_rate,play}`), client_app: NOME + '/0.1.0' } }, 5); if (r.isError) throw new Error(r.content[0].text.slice(0, 200));
+    const id = porNome(campeoes), d = lerTexto(r.content[0].text).data.positions; return Object.fromEntries(P.map((p) => [p, (d[p] || []).map((x) => ({ id: id(x.champion), faixa: x.tier, ordem: x.rank, vit: x.win_rate, esc: x.pick_rate, ban: x.ban_rate, jogos: x.play })).filter((x) => x.id).sort((a, b) => a.ordem - b.ordem)]));
+  }
   async rotas(campeoes) { // fração das partidas de cada campeão em cada rota
     await this.ligar(); const P = ['top', 'jungle', 'mid', 'adc', 'support'], r = await this.rpc('tools/call', { name: 'lol_list_lane_meta_champions', arguments: { position: 'all', desired_output_fields: P.map((p) => `data.positions.${p}[].{champion,role_rate}`), client_app: NOME + '/0.1.0' } }, 4); if (r.isError) throw new Error(r.content[0].text.slice(0, 200));
-    const nomes = { nunuwillump: 'Nunu' }; for (const c of Object.values(campeoes)) { nomes[simples(c.nome)] = c.id; nomes[simples(c.id)] = c.id; } const o = {}, d = lerTexto(r.content[0].text).data.positions;
-    for (const p of P) for (const x of d[p] || []) { const id = nomes[simples(x.champion)]; if (id) (o[id] = o[id] || {})[p] = x.role_rate; } return o;
+    const achar = porNome(campeoes), o = {}, d = lerTexto(r.content[0].text).data.positions;
+    for (const p of P) for (const x of d[p] || []) { const id = achar(x.champion); if (id) (o[id] = o[id] || {})[p] = x.role_rate; } return o;
   }
   de(id, posJogo) { const c = this.base.builds[id]; if (!c) return null; const p = POS[String(posJogo || '').toUpperCase()]; const k = c.rotas[p] ? p : c.principal; return c.rotas[k] ? { ...c.rotas[k], pos: k } : null; }
   async atualizar(id, posJogo) { // chamado no começo da partida; se falhar, vale a base embutida
@@ -57,4 +63,4 @@ class Builds {
     this.base.builds[id] = this.base.builds[id] || { principal: pos, rotas: {} }; this.base.builds[id].rotas[pos] = r.build; return true;
   }
 }
-module.exports = { Builds, lerTexto, POS };
+module.exports = { Builds, lerTexto, POS, porNome };
