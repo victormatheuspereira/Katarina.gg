@@ -21,6 +21,8 @@
 - Voz na seleção: sugere o banimento, diz o rival de rota provável e o tipo de dano do outro time
 - Calendário no perfil, com vitórias, derrotas e PDL de cada dia
 - O relógio do objetivo pisca nos últimos 10 segundos
+- A barra de ouro da tela ao vivo voltou a encher conforme você junta para o item
+- Com a janela pequena, as vitórias não passam mais da borda do cartão do elo
 
 ## 0.2.1: Pool Lab, filtro por elo e palpite de objetivo
 
