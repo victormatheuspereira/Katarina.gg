@@ -77,7 +77,7 @@ test('na morte, acalma e manda focar no farm até fechar o item', () => {
 });
 test('torre, inibidor e ace: comenta o que o seu time faz', () => {
   const l = rodar(700, [{ EventID: 0, EventName: 'TurretKilled', TurretKilled: 'Turret_T2_L_03_A', EventTime: 400, KillerName: 'Teste' }, { EventID: 1, EventName: 'InhibKilled', InhibKilled: 'Barracks_T2_L1', EventTime: 500, KillerName: 'Teste' }, { EventID: 2, EventName: 'Ace', AcingTeam: 'ORDER', EventTime: 600 }]);
-  ok.ok(l.some((f) => f.tipo === 'torre_nossa')); ok.ok(l.some((f) => /Inibidor no chão/.test(f.texto))); ok.ok(l.some((f) => /^Ace!/.test(f.texto))); ok.ok(!l.some((f) => /torre sua/.test(f.texto)));
+  ok.ok(l.some((f) => f.tipo === 'torre_nossa')); ok.ok(l.some((f) => /Inibidor no chão/.test(f.texto))); ok.ok(l.some((f) => /^Caíram todos!/.test(f.texto))); ok.ok(!l.some((f) => /torre sua/.test(f.texto)));
 });
 const com = (t, ev, mortos, eu) => { const d = jogo(t, ev, eu); d.inimigos.forEach((j) => { j.morto = mortos.includes(j.campeao); }); return d; };
 test('rival caiu, vários caídos e ultimate: chama a jogada uma vez', () => {

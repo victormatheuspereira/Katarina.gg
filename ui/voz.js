@@ -3,7 +3,9 @@
 const Voz = { cfg: {}, vozes: [], estado: {}, lista: {}, vez: 0, espera: 0, fila: Promise.resolve(), cache: new Map(),
   carregar() { this.vozes = speechSynthesis.getVoices().filter((v) => /^pt/i.test(v.lang)).sort((a, b) => this.nota(b) - this.nota(a)); },
   nota: (v) => (/pt[-_]BR/i.test(v.lang) ? 4 : 0) + (/premium/i.test(v.name + v.voiceURI) ? 3 : 0) + (/enhanced|aprimorad/i.test(v.name + v.voiceURI) ? 2 : 0) + (/luciana|fernanda/i.test(v.name) ? 1 : 0),
-  dizer: (t, onze) => (onze ? String(t).replace(/\bAP\b/g, 'A P').replace(/\bAD\b/g, 'A D') : String(t)).replace(/\bAP\b/g, 'a pê').replace(/\bAD\b/g, 'a dê').replace(/\bCS\b/g, 'cê ésse').replace(/\bLoL\b/g, 'lól').replace(/(\d),(\d)/g, '$1 vírgula $2'),
+  // A voz local lê em português: as palavras do jogo em inglês vão escritas do jeito que se fala.
+  SONS: { smite: 'ismáiti', ultimate: 'últimeiti', pentakill: 'pentaquíu', ace: 'êici', gank: 'guénk', farm: 'fármi', build: 'bíudi', gg: 'gê gê', mvp: 'ême vê pê' },
+  dizer: (t, onze) => (onze ? String(t).replace(/\bAP\b/g, 'A P').replace(/\bAD\b/g, 'A D') : String(t).replace(/\b[a-z]+\b/gi, (p) => (Object.hasOwn(Voz.SONS, p.toLowerCase()) ? Voz.SONS[p.toLowerCase()] : p))).replace(/\bAP\b/g, 'a pê').replace(/\bAD\b/g, 'a dê').replace(/\bCS\b/g, 'cê ésse').replace(/\bLoL\b/g, 'lól').replace(/(\d),(\d)/g, '$1 vírgula $2'),
   parar() { this.vez++; this.espera = 0; speechSynthesis.cancel(); if (this.src) try { this.src.stop(); } catch { /* já parou */ } this.fila = Promise.resolve(); },
   falar(texto, urgente, voz, { tipo = '', fura = false } = {}) {
     if (this.cfg.mudo && !voz) return; if (urgente) this.parar(); const o = this.cfg.onze, onze = voz ? /^11:/.test(voz) : !!(o && o.ligado && this.cfg.temOnze), v = onze ? voz || '11:' + o.voz : voz || this.cfg.voz, t = this.dizer(texto, onze); if (onze) return this.onze(t, v, tipo, urgente || fura); if (!this.lista[v] || this.estado.fala !== 'pronta') return this.sistema(t, v);
