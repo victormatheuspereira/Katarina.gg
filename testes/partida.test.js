@@ -29,6 +29,15 @@ test('ElevenLabs: gera uma vez, guarda, e volta ao modelo antigo se o v3 não se
   modo = 'semv3'; await o.falar('Outra.', v, 'mapa'); ok.equal(p.at(-1).b.model_id, 'eleven_multilingual_v2'); ok.equal(p.at(-1).b.text, 'Outra.');
   modo = 'cota'; await ok.rejects(o.falar('Mais uma.', v, 'mapa'), /créditos/); const n = p.length; await ok.rejects(o.falar('Outra ainda.', v, 'mapa')); ok.equal(p.length, n); await ok.rejects(o.falar('x', '../fora', 'mapa')); s.close(); fs.rmSync(pasta, { recursive: true });
 });
+test('ElevenLabs: no v3 vai só a estabilidade, e um erro 400 tenta mais simples antes de desistir', async () => {
+  const p = [], notas = []; let regra = (b) => (b.model_id === 'eleven_v3' && Object.keys(b.voice_settings || {}).some((x) => x !== 'stability') ? 'invalid_voice_settings' : null);
+  const s = await servir((q, a, b) => { const c = b && JSON.parse(b); p.push({ u: q.url, b: c }); const e = c ? regra(c) : /v1\/voices/.test(q.url) ? 'bad_request' : null; if (e) { a.writeHead(400, { 'content-type': 'application/json' }); return a.end(JSON.stringify({ detail: { type: 'validation_error', code: e, status: e, message: 'A voice setting is not supported' } })); } a.end(c ? Buffer.alloc(900, 7) : '{"voices":[{"voice_id":"abcDEF1234567890","name":"Voz"}]}'); });
+  const { Onze } = novo('../src/onze', 'LOLCOACH_ONZE', 'http://127.0.0.1:' + s.address().port), pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'onze-')), chave = 'sk_' + 'a1'.repeat(24), o = new Onze({ pasta, chave: () => chave, anotar: (t, x) => notas.push(x) }), v = 'abcDEF1234567890';
+  await o.falar('Rápido.', v, 'mapa', 1.15); ok.equal(p.length, 1); ok.deepEqual(p[0].b.voice_settings, { stability: .5 }); ok.ok(!('language_code' in p[0].b));
+  regra = (b) => (b.voice_settings ? 'invalid_voice_settings' : null); p.length = 0; await o.falar('Mais simples.', v, 'mapa'); ok.equal(p.length, 3); ok.equal(p[2].b.voice_settings, undefined);
+  regra = () => 'algo_novo'; await ok.rejects(o.falar('Sem jeito.', v, 'mapa'), /erro 400: A voice setting/); ok.ok(notas.some((x) => /algo_novo/.test(x)));
+  p.length = 0; ok.equal((await o.vozes(` "${chave}"\n`)).length, 1); ok.match(p[1].u, /v2\/voices/); await ok.rejects(o.vozes('sk_...a1b2'), /incompleta/); await ok.rejects(o.vozes('••••••••••••••••••••a1b2'), /incompleta/); s.close(); fs.rmSync(pasta, { recursive: true });
+});
 // zip mínimo com um arquivo, para testar o leitor
 function zipar(nome, d, met) { const c = met ? zlib.deflateRawSync(d) : d, n = Buffer.from(nome), l = Buffer.alloc(30), k = Buffer.alloc(46), e = Buffer.alloc(22); l.writeUInt32LE(0x04034b50); l.writeUInt16LE(met, 8); l.writeUInt16LE(n.length, 26); k.writeUInt32LE(0x02014b50); k.writeUInt16LE(met, 10); k.writeUInt32LE(c.length, 20); k.writeUInt16LE(n.length, 28); e.writeUInt32LE(0x06054b50); e.writeUInt16LE(1, 10); e.writeUInt32LE(30 + n.length + c.length, 16); return Buffer.concat([l, n, c, k, n, e]); }
 test('versão nova: acha no GitHub, baixa e abre o zip', async () => {
