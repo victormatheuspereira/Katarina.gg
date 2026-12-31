@@ -3,7 +3,7 @@
 body{grid-template-rows:48px 42px 1fr 28px}#splash{inset:90px 0 28px 0}button{transition:background var(--t),color var(--t),transform var(--t),outline-color var(--t)}
 svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#logo svg,.emb,.icr,.mv,.lol{stroke:none}.icr,.mv{fill:currentColor}
 /* barra */
-#barra{gap:4px;padding:0 14px 0 16px;background:var(--barra)}.mac #barra{padding-left:86px}.mola{flex:1}#barra .gr{display:flex;gap:2px}
+#barra{gap:4px;padding:0 14px 0 16px;background:var(--barra)}.mac #barra{padding-left:86px}.win #barra{padding-right:150px}.mola{flex:1}#barra .gr{display:flex;gap:2px}
 #barra #marca{display:flex;align-items:center;gap:8px;width:auto;height:36px;padding:0 6px;background:none}#logo{width:30px;height:30px}.nome{font-size:16px;letter-spacing:-.01em;color:#fff;background:none;animation:none}.nome em{font-style:normal;color:var(--rubi)}
 #barra #versao{width:auto;padding:0 7px;height:22px;font-size:11.5px;font-weight:600;color:var(--suave);border-radius:5px}
 #barra button{width:32px;height:32px;border-radius:5px}#barra .gr svg{width:18px;height:18px;transition:transform var(--t)}#barra .gr button:hover svg{transform:scale(1.1) rotate(-6deg)}#barra .gr [data-janela=app]:hover svg{transform:rotate(45deg)}#barra #recarrega:active svg{transform:rotate(180deg)}

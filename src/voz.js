@@ -1,5 +1,5 @@
 'use strict';
-const { utilityProcess } = require('electron'); const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawn } = require('child_process'); const { VOZES, jeito } = require('./vozes');
+const { utilityProcess } = require('electron'); const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawn } = require('child_process'); const { descompactar } = require('./descompactar'); const { VOZES, jeito } = require('./vozes');
 const G = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/';
 const PACOTES = {
   fala: { url: G + 'tts-models/kokoro-int8-multi-lang-v1_0.tar.bz2', dir: 'kokoro-int8-multi-lang-v1_0', prova: 'voices.bin', sha: '986f8279096a8feeba7debbb229c9d878cb52caed46ad53279b2a0557bf121d7', so: null },
@@ -14,7 +14,7 @@ class Voz {
       fs.mkdirSync(this.pasta, { recursive: true }); const r = await fetch(p.url); if (!r.ok) throw new Error('HTTP ' + r.status); const total = Number(r.headers.get('content-length')) || 1, h = crypto.createHash('sha256'), f = fs.createWriteStream(arq); let n = 0;
       for await (const c of r.body) { h.update(c); n += c.length; if (!f.write(c)) await new Promise((ok) => f.once('drain', ok)); const pct = Math.floor((n / total) * 100); if (pct !== this.estado.pct) { this.estado.pct = pct; if (pct % 2 === 0) this.avisar(); } } await new Promise((ok, no) => f.end((e) => (e ? no(e) : ok())));
       if (h.digest('hex') !== p.sha) throw new Error('arquivo diferente do esperado'); const dst = path.join(this.pasta, p.dir); fs.rmSync(dst, { recursive: true, force: true });
-      await new Promise((ok, no) => { const t = spawn('tar', ['xjf', arq, '-C', this.pasta, ...(p.so || []).map((x) => `${p.dir}/${x}`)]); t.on('error', no); t.on('close', (c) => (c ? no(new Error('tar ' + c)) : ok())); }); if (!fs.existsSync(path.join(dst, p.prova))) throw new Error('pacote incompleto'); fs.writeFileSync(path.join(dst, '.completo'), p.sha); this.estado[q] = 'pronta';
+      const so = (p.so || []).map((x) => `${p.dir}/${x}`); if (process.platform === 'win32') await descompactar(arq, this.pasta, so); else await new Promise((ok, no) => { const t = spawn('tar', ['xjf', arq, '-C', this.pasta, ...so]); t.on('error', no); t.on('close', (c) => (c ? no(new Error('tar ' + c)) : ok())); }); if (!fs.existsSync(path.join(dst, p.prova))) throw new Error('pacote incompleto'); fs.writeFileSync(path.join(dst, '.completo'), p.sha); this.estado[q] = 'pronta';
     } catch (e) { console.error('voz:', e.message); if (this.erro) this.erro(e); this.estado[q] = 'erro'; } finally { fs.rmSync(arq, { force: true }); this.avisar(); }
   }
   pedir(acao, dado) {
@@ -25,4 +25,6 @@ class Voz {
   ouvir(samples) { return this.pedir('ouvir', { pasta: this.pasta, samples }); }
   fim() { if (this.p) this.p.kill(); }
 }
-module.exports = { Voz };
+// No Windows, o motor de voz não abre pastas com acento (C:\Users\João). Nesse caso as vozes ficam na pasta comum do computador.
+function pastaDaVoz(p, sistema, comum) { return sistema === 'win32' && /[^\x20-\x7e]/.test(p) ? path.join(comum || 'C:\\ProgramData', 'katarina.gg', 'vozes') : p; }
+module.exports = { Voz, pastaDaVoz };

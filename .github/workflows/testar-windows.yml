@@ -1,0 +1,37 @@
+# Monta o instalador do Windows, instala, abre o app instalado e confere janelas, vozes e atualização em um Windows de verdade.
+name: Testar no Windows
+
+on:
+  push:
+    branches: ["preparo-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: node ferramentas/montar-windows.js teste
+      - uses: actions/upload-artifact@v7
+        with:
+          name: instalador-windows
+          path: build/arquivos/*.exe
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - run: node ferramentas/ver-windows.js
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fotos-windows
+          path: fotos
+          retention-days: 7

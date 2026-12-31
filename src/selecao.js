@@ -4,7 +4,9 @@ const fs = require('fs'), path = require('path'), os = require('os'); const { pe
 const LOCAIS = process.platform === 'darwin'
   ? ['/Applications/League of Legends.app/Contents/LoL/lockfile', path.join(os.homedir(), 'Applications/League of Legends.app/Contents/LoL/lockfile')]
   : ['C:/Riot Games/League of Legends/lockfile'];
-function acesso(extra) { for (const f of [extra, ...LOCAIS].filter(Boolean)) { try { const [, , porta, senha, proto] = fs.readFileSync(f, 'utf8').split(':'); return { base: `${proto || 'https'}://127.0.0.1:${porta}`, auth: 'riot:' + senha }; } catch { /* cliente fechado */ } } return null; }
+// No Windows o LoL pode estar em outro disco: o próprio cliente da Riot anota as pastas dos jogos aqui.
+function doRiot(arquivo = path.join(process.env.ProgramData || 'C:/ProgramData', 'Riot Games/RiotClientInstalls.json')) { try { return Object.keys(JSON.parse(fs.readFileSync(arquivo, 'utf8')).associated_client || {}).filter((x) => /league of legends/i.test(x)).map((x) => path.join(x, 'lockfile')); } catch { return []; } }
+function acesso(extra) { for (const f of [extra, ...LOCAIS, ...(process.platform === 'win32' ? doRiot() : [])].filter(Boolean)) { try { const [, , porta, senha, proto] = fs.readFileSync(f, 'utf8').split(':'); return { base: `${proto || 'https'}://127.0.0.1:${porta}`, auth: 'riot:' + senha }; } catch { /* cliente fechado */ } } return null; }
 class Selecao {
   async nomes(a, o) { if (!this.chaves) { const l = await pegar(a.base + '/lol-game-data/assets/v1/champion-summary.json', o); this.chaves = Object.fromEntries(l.map((c) => [c.id, c.alias])); } return (id) => ({ FiddleSticks: 'Fiddlesticks' }[this.chaves[id]] || this.chaves[id]); }
   constructor(arquivo) { this.arquivo = arquivo; this.chaves = null; }
@@ -19,4 +21,4 @@ class Selecao {
     } catch { return { cliente: true }; }
   }
 }
-module.exports = { Selecao, acesso };
+module.exports = { Selecao, acesso, doRiot };

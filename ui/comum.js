@@ -1,6 +1,7 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PC = () => (E.mac === false ? 'computador' : 'Mac'); // o nome da máquina nos textos
 const DD = 'https://ddragon.leagueoflegends.com/cdn/'; let PATCH = '16.24.1';
 const icItem = (id, n = '') => `<img class="ic" alt="${esc(n)}" title="${esc(n)}" src="${DD}${PATCH}/img/item/${id}.png">`;
 const icCamp = (id, n = '') => `<img class="ic" alt="${esc(n)}" title="${esc(n)}" src="${DD}${PATCH}/img/champion/${id}.png">`;
