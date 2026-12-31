@@ -48,6 +48,7 @@ function lerLinha(tl, times) {
   const pontos = fr.map((f) => { let d = 0; for (const p of Object.values(f.participantFrames || {})) if (de[p.participantId]) d += (de[p.participantId].meu ? 1 : -1) * (p.totalGold || 0); const m = eu && Object.values(f.participantFrames || {}).find((p) => p.participantId === eu.n); return { s: Math.round((f.timestamp || 0) / 1000), d, cs: m ? (m.minionsKilled || 0) + (m.jungleMinionsKilled || 0) : null }; });
   const ev = fr.flatMap((f) => f.events || []).filter((e) => e.type === 'CHAMPION_KILL' && eu && (e.victimId === eu.n || e.killerId === eu.n)).map((e) => ({ s: Math.round(e.timestamp / 1000), morte: e.victimId === eu.n, outro: (de[e.victimId === eu.n ? e.killerId : e.victimId] || {}).campeao || null, x: (e.position || {}).x, y: (e.position || {}).y })); return { pontos, lutas: ev };
 }
+const { curva } = require('./pdl');
 class Minhas {
   constructor({ acesso, nomeDe, mudou, anotar, pdl = null, conta = () => {}, cofre = null, pico = null }) { Object.assign(this, { acesso, nomeDe, anotar, pdl, cofre, pico, guardar: conta, avisar: mudou }); this.limpar(); this.ultima = cofre && cofre.ultima(); if (this.ultima) this.abrir(this.ultima); }
   limpar() { this.dono = null; this.alvo = null; this.perfis = new Map(); this.vistas = new Map(); }
@@ -87,7 +88,7 @@ class Minhas {
   traduz(h, puuid, nome) { return lerMinhas(h, puuid).map((x) => ({ ...x, campeao: nome(x.campeao) })); }
   montar(p, puuid, novas) {
     const m = new Map([...(p.lista || []), ...novas].map((x) => [x.id || x.quando, x])); p.lista = [...m.values()].sort((a, b) => b.quando - a.quando).slice(0, MAXIMO); const l = p.lista, g = this.pdl ? this.pdl.ganhos(puuid, l) : {};
-    const f = { todas: l, solo: l.filter((x) => x.fila === 'Ranqueada solo'), flex: l.filter((x) => x.fila === 'Ranqueada flex'), normal: l.filter((x) => /^(Normal|Partida rápida)/.test(x.fila)) }; p.dados = { ...p.dados, lista: l, resumo: resumir(l), ganhos: g, pdl: this.pdl ? this.pdl.de(puuid) : { solo: [], flex: [] }, rotas: Object.fromEntries(Object.entries(f).map(([k, x]) => [k, porRota(x, g)])) };
+    const f = { todas: l, solo: l.filter((x) => x.fila === 'Ranqueada solo'), flex: l.filter((x) => x.fila === 'Ranqueada flex'), normal: l.filter((x) => /^(Normal|Partida rápida)/.test(x.fila)) }; p.dados = { ...p.dados, lista: l, resumo: resumir(l), ganhos: g, pdl: this.pdl ? this.pdl.de(puuid) : { solo: [], flex: [] }, curva: Object.fromEntries(['solo', 'flex'].map((k) => [k, curva(l, k, p.dados[k], this.pdl ? this.pdl.de(puuid)[k] : [], g)])), rotas: Object.fromEntries(Object.entries(f).map(([k, x]) => [k, porRota(x, g)])) };
   }
   // Depois da primeira página, busca com calma as partidas mais antigas e os detalhes das que estão na tela.
   async resto(a, o, puuid, p, vale) {

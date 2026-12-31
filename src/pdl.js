@@ -5,6 +5,22 @@ const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMO
 // Elo em uma escala só: cada divisão vale 100. De Mestre para cima não há divisão.
 function total(q) { const t = q ? TIERS.indexOf(q.tier) : -1; if (t < 0) return null; return (t >= 7 ? 2800 : t * 400 + (DIV[(/ (IV|III|II|I)$/.exec(q.texto) || [])[1]] || 0) * 100) + (q.pdl || 0); }
 const FILA = { solo: 'Ranqueada solo', flex: 'Ranqueada flex' };
+// O contrário de total(): o elo que vale aquele número.
+const NOMES = ['Ferro', 'Bronze', 'Prata', 'Ouro', 'Platina', 'Esmeralda', 'Diamante'];
+function eloDoTotal(n) { n = Math.max(0, Math.round(n)); if (n >= 2800) return { tier: 'MASTER', texto: 'Mestre', pdl: n - 2800 }; const t = Math.floor(n / 400); return { tier: TIERS[t], texto: `${NOMES[t]} ${['IV', 'III', 'II', 'I'][Math.floor((n % 400) / 100)]}`, pdl: n % 100 }; }
+const DIAS = 14, MEDIA = 20;
+/* A curva das últimas duas semanas, uma marca por ranqueada. O LoL só diz o PDL de agora, então a conta volta no tempo a partir dele:
+ * onde o app anotou o PDL, vale o anotado; no resto, vitórias e derrotas pela média de PDL da própria conta (ou 20), marcadas com 'aprox'. */
+function curva(lista, fila, q, anotados = [], ganhos = {}, agora = Date.now()) {
+  const n0 = total(q); if (n0 == null) return null; const nome = FILA[fila], j = lista.filter((x) => x.fila === nome && x.quando >= agora - DIAS * 864e5 && x.seg >= 300).sort((a, b) => b.quando - a.quando), fim = (x) => x.quando + x.seg * 1000;
+  const g = lista.filter((x) => x.fila === nome && ganhos[x.id]).map((x) => Math.abs(ganhos[x.id])), media = g.length >= 3 ? Math.round(g.reduce((a, b) => a + b, 0) / g.length) : MEDIA, l = []; let t = n0, certo = true;
+  j.forEach((x, k) => {
+    const ate = k ? fim(j[k - 1]) : Infinity, a = k ? anotados.filter((y) => y.t >= fim(x) && y.t < ate).pop() : null; if (a) { t = a.total; certo = true; }
+    l.push({ t: fim(x), ...(a ? { tier: a.tier, texto: a.texto, pdl: a.pdl } : k ? eloDoTotal(t) : { tier: q.tier, texto: q.texto, pdl: q.pdl }), total: t, venceu: !!x.venceu, aprox: !certo, exato: ganhos[x.id] != null });
+    const d = ganhos[x.id]; if (d == null) certo = false; t = Math.max(0, t - (d ?? (x.venceu ? media : -media)));
+  });
+  if (j.length) l.push({ t: j[j.length - 1].quando, ...eloDoTotal(t), total: t, aprox: !certo, inicio: true }); const v = j.filter((x) => x.venceu).length; return { dias: DIAS, n: j.length, v, d: j.length - v, pontos: l.reverse(), aprox: l.some((x) => x.aprox) };
+}
 class Pdl {
   constructor(dados, salvar) { this.d = dados && typeof dados === 'object' ? dados : {}; this.salvar = salvar; }
   anotar(puuid, fila, q, quando = Date.now()) {
@@ -18,4 +34,4 @@ class Pdl {
   }
   esquecer(puuid) { delete this.d[puuid]; this.salvar(this.d); }
 }
-module.exports = { Pdl, total, TIERS };
+module.exports = { Pdl, total, curva, eloDoTotal, TIERS };

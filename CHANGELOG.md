@@ -1,7 +1,9 @@
 # Versões
 
-## 0.2.6: O aviso de versão nova chega sozinho
+## 0.2.6: PDL de 2 semanas, ajustes e aviso de versão
 
+- Histórico de PDL com o gráfico das últimas 2 semanas, mesmo quando o app acabou de conhecer a conta
+- Ajustes só no ícone ao lado do recarregar, com barra de rolagem: nada mais fica cortado
 - Com o app aberto, o aviso não espera mais a lista do GitHub, que podia vir atrasada
 - No Mac, a procura continua mesmo com a janela escondida, e o ícone pula no Dock quando chega uma versão
 
