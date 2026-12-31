@@ -10,4 +10,4 @@ button,input,select{font:inherit;color:inherit}
 .ad{color:var(--ad)}.ap{color:var(--ap)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-#cad{position:absolute;top:0;width:20px;height:20px;padding:3px;border:0;border-radius:6px;background:rgba(14,17,24,.88);color:#d0d0d0;cursor:pointer;z-index:9;-webkit-app-region:no-drag}#cad svg{display:block;width:14px;height:14px}#cad:hover{color:#fff}#cad.solto{background:var(--ouro);color:#111}#cad.mapa{left:0}#cad.overlay{top:10px;right:14px}
+#cad{position:absolute;top:0;width:20px;height:20px;padding:3px;border:0;border-radius:6px;background:rgba(14,17,24,.88);color:#d0d0d0;cursor:pointer;z-index:9;-webkit-app-region:no-drag}#cad svg{display:block;width:14px;height:14px}#cad:hover{color:#fff}#cad.solto{background:var(--ouro);color:#111}#cad.overlay{top:13px;right:18px;width:22px;height:22px;padding:4px}

@@ -19,11 +19,11 @@ class Preparo {
   async passo(sel, t) {
     if (!sel) { if (this.f || this.i || this.falhas) { this.zerar(); this.mudou(); } return; }
     if (sel.aram || !sel.fechado || !sel.meu || t.campeao !== sel.meu || !t.pos || this.indo || this.falhas > 3 || Date.now() < this.espera) return;
-    const kf = sel.meu + t.pos, ki = [sel.meu, t.pos, t.estilo, ...sel.inimigos].join(), querF = this.cfg.feiticosAuto !== false && this.feito.f !== kf, querI = this.cfg.itensAuto !== false && this.feito.i !== ki; if (!querF && !querI) return;
+    const kf = sel.meu + t.pos, ki = [sel.meu, t.pos, t.estilo, t.alvo, ...sel.inimigos].join(), querF = this.cfg.feiticosAuto !== false && this.feito.f !== kf, querI = this.cfg.itensAuto !== false && this.feito.i !== ki; if (!querF && !querI) return;
     const a = this.acesso(); if (!a) return; this.indo = true;
     try {
       if (this.feito.b !== kf) { this.feito.b = kf; await this.builds.atualizar(sel.meu, JOGO[t.pos]).catch(() => {}); } const build = this.builds.de(sel.meu, JOGO[t.pos]); if (!build) { this.feito.f = kf; this.feito.i = ki; return; }
-      if (querF) { await this.feiticos(a, sel, build); this.feito.f = kf; } if (querI) { await this.itens(a, sel, t.pos, build, t.estilo, t.core); this.feito.i = ki; } this.falhas = 0;
+      if (querF) { await this.feiticos(a, sel, build); this.feito.f = kf; } if (querI) { if (t.alvo && this.builds.rival) await this.builds.rival(sel.meu, JOGO[t.pos], t.alvo, (i) => this.motor.item(i)).catch((e) => this.anotar('PREPARO', 'sem dados do confronto: ' + e.message)); await this.itens(a, sel, t.pos, build, t.estilo, t.core, t.alvo); this.feito.i = ki; } this.falhas = 0;
     } catch (e) { this.falhas++; this.espera = Date.now() + 3000; this.anotar('ERRO', 'preparo ' + e.message); if (this.falhas > 3) { const x = { erro: 'O cliente do LoL não aceitou.' }; if (this.feito.f !== kf) this.f = { ...this.f, ...x }; if (this.feito.i !== ki) this.i = x; } } finally { this.indo = false; this.mudou(); }
   }
   async feiticos(a, sel, build) {
@@ -31,9 +31,9 @@ class Preparo {
     if (!mesmos(q, atual)) { const [spell1Id, spell2Id] = ordenar(q, atual); await mandar(a.base + '/lol-champ-select/v1/session/my-selection', 'PATCH', { spell1Id, spell2Id }, { auth: a.auth }); this.anotar('PREPARO', { feiticos: [spell1Id, spell2Id] }); }
     this.posto = q; this.f = { ids: q };
   }
-  async itens(a, sel, pos, build, estilo, core) {
+  async itens(a, sel, pos, build, estilo, core, alvo) {
     const o = { auth: a.auth, timeout: 6000 }, eu = await pegar(a.base + '/lol-summoner/v1/current-summoner', o); if (!eu.summonerId) throw new Error('sem identificação da conta'); const url = `${a.base}/lol-item-sets/v1/item-sets/${eu.summonerId}/sets`, j = (campeao) => ({ campeao, nivel: 11, itens: [], kills: 0, mortes: 0, assist: 0, cs: 0, posicao: '' });
-    let rec = null; if (sel.inimigos.length >= 3) try { rec = this.motor.recomendar({ ...j(sel.meu), posicao: JOGO[pos], nivel: 1, ouro: 500, minuto: 0 }, sel.aliados.map(j), sel.inimigos.map(j), estilo); } catch (e) { this.anotar('ERRO', 'preparo build ' + e.message); }
+    let rec = null; if (sel.inimigos.length >= 3) try { rec = this.motor.recomendar({ ...j(sel.meu), posicao: JOGO[pos], nivel: 1, ouro: 500, minuto: 0, rival: alvo }, sel.aliados.map(j), sel.inimigos.map(j), estilo); } catch (e) { this.anotar('ERRO', 'preparo build ' + e.message); }
     const antes = await pegar(url, o); if (!antes || !Array.isArray(antes.itemSets)) throw new Error('lista de itens ilegível'); // sem ler os conjuntos dele, não grava nada
     const nosso = (x) => nossoNome(x.title), seus = antes.itemSets.filter((x) => !nosso(x)), velho = antes.itemSets.find(nosso);
     const novo = { uid: (velho && velho.uid) || require('crypto').randomUUID(), title: `${NOME} ${(this.motor.campeao(sel.meu) || {}).nome} ${LUGAR[pos]}`, type: 'custom', mode: 'any', map: 'any', startedFrom: 'blank', sortrank: 0, associatedChampions: [sel.meuId], associatedMaps: [11], preferredItemSlots: [], blocks: blocos(this.motor, build, rec, estilo, core) };

@@ -1,5 +1,22 @@
 [
  {
+  "versao": "0.2.4",
+  "titulo": "Perfil novo, Ao vivo e painéis no estilo Blitz",
+  "itens": [
+   "Perfil redesenhado: emblemas de elo da Riot, barra e curva de PDL, melhor elo e partidas em dourado e azul",
+   "A aba Ao vivo só aparece em partida, com os dez jogadores ao lado dos campeões. Clique em um para abrir o perfil",
+   "Na seleção, basta alguém mostrar um campeão: runas, feitiços e itens já mudam, antes de confirmar",
+   "Com o LoL fechado, o app continua na sua última conta, e dá para alternar entre as suas contas",
+   "Painel de itens novo, com transparência",
+   "Destrave o painel de itens dentro do jogo: arraste para mover e puxe um canto para mudar o tamanho",
+   "Os relógios acompanham sozinhos o tamanho do seu minimapa, sem cadeado",
+   "O aviso de versão nova chega sozinho, até um minuto depois de ela sair no GitHub",
+   "As builds seguem o que cada campeão compra no OP.GG, separando AP de AD, e usam os números contra o seu rival de rota",
+   "Um botão abre a página da ElevenLabs para criar a sua chave",
+   "No carregamento, os cartões cabem inteiros em telas pequenas"
+  ]
+ },
+ {
   "versao": "0.2.3",
   "titulo": "Carregamento certo, Alt Tab e fim do pisca-pisca",
   "itens": [

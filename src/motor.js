@@ -3,7 +3,7 @@
  * Para cada item possível, simula a compra e mede quanto o dano no time inimigo e a resistência ao dano deles mudam,
  * com os atributos reais da partida. Depois ajusta por campeão (itens centrais) e por situação (cura, escudo, CC...).
  * Os efeitos passivos são aproximações: servem para ordenar opções, não para prever dano exato. */
-const S = require('./siglas');
+const S = require('./siglas'), { tipoDe } = require('./padrao');
 const G = Object.fromEntries(Object.entries(S).map(([k, v]) => [v, k]));
 
 // atk/def: quanto o papel liga para dano e resistência. auto: fatia do dano que vem de ataques básicos.
@@ -65,6 +65,7 @@ const FX = {
 const CURA = { Aatrox: 1, Briar: 1, DrMundo: 1, Fiddlesticks: .7, Soraka: 1.2, Sona: .7, Nami: .6, Yuumi: .8, Vladimir: 1, Swain: .9, Sylas: .8, Warwick: .9, Olaf: .7, Samira: .5, Trundle: .5, Zac: .7, Illaoi: .7, Fiora: .5, Taric: .6, Milio: .6, Seraphine: .5, Senna: .5, Kayn: .5, Viego: .4, Gwen: .4, Belveth: .4, Maokai: .4, Nilah: .4, Darius: .5, Nasus: .4, Irelia: .4, Renekton: .4, MasterYi: .4, Volibear: .4, Udyr: .4 };
 const ESCUDO = { Karma: 1, Lulu: 1, Janna: 1, Seraphine: .8, Milio: .8, Ivern: .8, Sett: .7, Mordekaiser: .5, Orianna: .5, Lux: .5, Shen: .5, TahmKench: .7, Riven: .4, Udyr: .4, Yasuo: .3, Yone: .3, Diana: .4, Rumble: .3, Renata: .4, Skarner: .4, Nautilus: .4 };
 const ITEM_CURA = new Set([S.BTH, S.RAV, S.BOT, S.SPI, S.RED, S.MOO, S.HGB, S.WAR, S.SUN]);
+const ITEM_ESCUDO = new Set([S.STE, S.SHB, S.MAW, S.LOC].filter(Boolean));
 const ANTICURA = { F: S.LEM, M: S.MOR, T: S.THO };
 const TEM_ANTICURA = new Set([S.LEM, S.MOR, S.THO, S.CHE, 3916, 3123, 3076]);
 
@@ -86,12 +87,22 @@ class Motor {
     const b = this.builds && this.builds.de(c.id, posicao); if (!b || !b.core) return c.rotas.map((r) => ({ ...r, base: {} }));
     const base = {}, poe = (l, f) => (l || []).forEach((x) => x.ids.forEach((id) => { const n = TRANSFORMA[id] || id, i = this.item(n); if (i && i.final) base[n] = Math.max(base[n] || 0, f * Math.min(1, x.taxa * 1.6) + Math.max(-.1, Math.min(.2, (x.vit - .56) * 1.5))); }));
     poe(b.quarto, .5); poe(b.quinto, .55); poe(b.sexto, .55);
+    // Quem joga de AP e de AD tem duas listas: item de um jeito nunca entra na conta do outro.
+    const pd = this.builds.padrao && this.builds.padrao(c.id, b.pos), misto = !!(pd && pd.itens.AP && pd.itens.AD), estilo = misto ? tipoDe(this.item(b.core.ids[0])) : null;
+    const votar = (o, l) => { for (const [id, x] of Object.entries(l || {})) if (this.item(id)) o[id] = Math.max(o[id] === undefined ? -9 : o[id], .55 * Math.min(1, x.t * 1.6) + Math.max(-.1, Math.min(.15, x.v * 1.5))); return o; };
+    if (estilo) for (const id of Object.keys(base)) { const t = tipoDe(this.item(id)); if (t && t !== estilo) delete base[id]; }
+    if (pd) votar(base, pd.itens[estilo] || pd.itens.G);
     const core = b.core.ids.map((x) => TRANSFORMA[x] || x).filter((x) => this.item(x) && this.item(x).final);
     const encaixe = (r) => { const pool = POOL[r.arq], a = ARQ[r.arq]; return soma(core, (id) => (pool[id] !== undefined ? 1 : -1) + this.aproveita(this.item(id), a) + (r.core.includes(id) ? .5 : 0)) + soma(Object.keys(base), (id) => (pool[id] !== undefined ? .15 : -.1)); };
     const l = c.rotas.map((r) => ({ r, e: encaixe(r) })).sort((x, y) => y.e - x.e); let principal = l[0].r;
     // a build do patch pode ser de um tipo que a tabela não previa (ex.: campeão que virou AD)
     if (l[0].e < core.length * .9) { const [arq] = Object.keys(POOL).map((arq) => [arq, encaixe({ arq, core: [] })]).sort((x, y) => y[1] - x[1])[0]; principal = { nome: ARQ[arq].atk < .2 ? (ARQ[arq].sup ? 'SUPORTE' : 'TANQUE') : ARQ[arq].tipo === 'M' ? 'AP' : 'AD', arq }; }
-    return [{ ...principal, core, base, build: b }, ...c.rotas.filter((r) => r.nome !== principal.nome).map((r) => ({ ...r, base: {} }))];
+    const outro = estilo && { AP: 'AD', AD: 'AP' }[estilo], cd = outro && pd.cores[outro];
+    return [{ ...principal, core, base, build: b, estilo }, ...c.rotas.filter((r) => r.nome !== principal.nome).map((r) => {
+      if (!cd || cd.jogos < 60 || ARQ[r.arq].atk < .5 || (ARQ[r.arq].tipo === 'M' ? 'AP' : 'AD') !== outro) return { ...r, base: {} };
+      const ini = b.inicio && !b.inicio.ids.some((x) => { const t = tipoDe(this.item(x)); return t && t !== outro; }) ? b.inicio : null;
+      return { ...r, core: cd.ids.map((x) => TRANSFORMA[x] || x), base: votar({}, pd.itens[outro]), estilo: outro, build: { pos: b.pos, core: { ids: cd.ids, jogos: cd.jogos, vit: cd.ganhas / cd.jogos }, bota: null, inicio: ini, runas: null } };
+    })];
   }
 
   // Retrato de um jogador: resistências estimadas, tipo de dano e peso da ameaça.
@@ -123,7 +134,7 @@ class Motor {
       .filter((x) => (x.nato && x.atq < 700 + x.d) || (x.d >= 700 && x.d > x.atq * 1.3)).sort((a, b) => b.d - a.d);
     return {
       jogadores: t, magico: soma(t, (x) => x.mag * x.peso) / p, arm: media('arm'), rm: media('rm'), vida: media('vida'), vidaBonus: media('vidaBonus'),
-      cura, curandeiros: t.filter((x) => (CURA[x.c.id] || 0) >= .6).map((x) => x.c.nome), escudo: soma(t, (x) => ESCUDO[x.c.id] || 0), escudeiros: t.filter((x) => (ESCUDO[x.c.id] || 0) >= .5).map((x) => x.c.nome),
+      cura, curandeiros: t.filter((x) => (CURA[x.c.id] || 0) >= .6).map((x) => x.c.nome), escudo: soma(t, (x) => (ESCUDO[x.c.id] || 0) + ((x.itens || []).some((i) => ITEM_ESCUDO.has(i)) ? .35 : 0)), anticura: t.filter((x) => (x.itens || []).some((i) => TEM_ANTICURA.has(i))).map((x) => x.c.nome), escudeiros: t.filter((x) => (ESCUDO[x.c.id] || 0) >= .5).map((x) => x.c.nome),
       cc: soma(t, (x) => (x.c.cc >= 3 ? 1 : x.c.cc === 2 ? .35 : 0)), controladores: t.filter((x) => x.c.cc >= 3).map((x) => x.c.nome),
       tanques: duros.map((x) => x.r.c.nome), duros: duros.map((x) => ({ nome: x.r.c.nome, comprou: x.d >= 700, arm: x.r.arm, rm: x.r.rm, vida: x.r.vidaBonus })), dureza: soma(duros, (x) => clamp(x.d / 1300, .3, 1.5)),
       assassinos: t.filter((x) => x.c.papeis.includes('assassin') && x.c.papeis[0] !== 'marksman').map((x) => ({ nome: x.c.nome, mag: x.mag, peso: x.peso })),
@@ -179,7 +190,7 @@ class Motor {
     const nomes = (l) => l.slice(0, 2).join(' e ');
     if (Object.values(ANTICURA).concat(S.CHE).includes(id) && !meusItens.some((x) => TEM_ANTICURA.has(x) && x > 4000 || [S.LEM, S.MOR, S.THO, S.CHE].includes(x)) && time.cura >= .9 && min >= 8)
       p(clamp(.55 * time.cura, .35, 1.9), time.curandeiros.length ? `corta a cura de ${nomes(time.curandeiros)}` : 'corta a cura do time deles');
-    if (id === S.SPF && time.escudo >= 1.2) p(.5, `quebra os escudos de ${nomes(time.escudeiros)}`);
+    if (id === S.SPF && time.escudo >= 1.2) p(.5, time.escudeiros.length ? `quebra os escudos de ${nomes(time.escudeiros)}` : 'quebra os escudos dos itens deles');
     if (a.tipo === 'F' && [S.LDR, S.LEM, S.SER, S.TER, S.CLE].includes(id) && time.arm >= 85) p(clamp((time.arm - 70) / 80, .1, .6), `fura a armadura deles, que já está em ${Math.round(time.arm)} em média`);
     if (a.tipo === 'M' && [S.VOI, S.CRY, S.BLC].includes(id) && time.rm >= 60) p(clamp((time.rm - 50) / 60, .1, .7), `fura a resistência mágica deles, que já está em ${Math.round(time.rm)} em média`);
     if (a.atk > .5 && (id === S.LIA || id === S.TER || id === S.KRA || id === S.BOT || id === S.LDR) && time.vidaBonus >= 700) p(time.tanques.length >= 2 ? .9 : .35, time.tanques.length ? `derrete a vida de ${nomes(time.tanques)}` : 'derrete quem empilhou vida');
@@ -202,6 +213,9 @@ class Motor {
     if (id === S.MIK && time.cc >= 2.3) p(.35, `solta o aliado do controle de ${nomes(time.controladores)}`);
     return m;
   }
+
+  // Rival direto: na mesma rota ou o que a seleção de campeões apontou.
+  rivalDireto(eu, inimigos) { const j = eu.posicao && inimigos.find((x) => x.posicao === eu.posicao), c = j ? this.campeao(j.campeao) : eu.rival && inimigos.some((x) => (this.campeao(x.campeao) || {}).id === eu.rival) ? this.campeao(eu.rival) : null; return c && this.builds && this.builds.deRival ? this.builds.deRival(eu.c.id, eu.posicao, c.id) : null; }
 
   permitido(i, eu, a, arq) {
     if (!i.final || (POOL[arq][i.id] === undefined && !eu.core.includes(i.id) && eu.base[i.id] === undefined)) return false; const meus = eu.itens.map((x) => this.item(x)).filter(Boolean), ids = new Set(meus.map((x) => x.id));
@@ -249,6 +263,7 @@ class Motor {
   avaliar(eu, time, rota) {
     const a = ARQ[rota.arq], st = this.meus(eu), fx0 = this.somaFx(eu.itens), nivel = eu.nivel || 1;
     const d0 = this.dano(st, fx0, a, time.jogadores, nivel), r0 = this.resist(st, fx0, time), eu2 = { ...eu, core: rota.core, base: rota.base || {} };
+    const riv = eu.contra && (eu.contra.itens[rota.estilo] || eu.contra.itens.G), rn = riv && (this.campeao(eu.contra.alvo) || {}).nome, padrao = Object.keys(eu2.base).length >= 7;
     const prontos = eu.itens.filter((x) => (this.item(x) || {}).final).length, res = [];
     for (const i of Object.values(this.cat.itens)) {
       if (!this.permitido(i, eu2, a, rota.arq)) continue;
@@ -263,7 +278,12 @@ class Motor {
       if (a.sup) nota = 12 + nota * .35; // valor de suporte quase não aparece em dano ou vida própria
       if (i.stats.penA >= 30 || i.stats.penM >= 30) bonus += prontos >= 2 ? .3 : -.35;
       if (i.id === S.RAB) bonus += prontos >= 2 ? .1 : -.25; if ((i.id === S.GA || i.id === S.BAN) && prontos < 2) bonus -= .3;
+      if (i.stats.roubo && time.anticura.length && !eu.itens.includes(i.id)) bonus -= Math.min(.3, .12 * time.anticura.length); // eles já cortam a sua cura
       const sit = this.situacao(i, eu2, a, time); if (real && votos === undefined && sit.length) bonus += .3; bonus += soma(sit, (x) => x.peso) * (a.atk < .2 ? 1.3 : 1);
+      // Contra o rival da rota: vale o que mais vence neste confronto, com o peso do tamanho da amostra.
+      const cr = riv && riv[i.id]; if (cr && cr.n >= 40) { const g = clamp(cr.v * 4, -.25, .3) + (votos === undefined ? 0 : clamp((cr.t - .25) * .3, 0, .15)); bonus += g; if (cr.v >= .02 && cr.t >= .08) sit.push({ peso: .1, texto: `vence mais contra ${rn} nas partidas do OP.GG` }); }
+      // Fora do padrão do campeão, só entra com um motivo forte desta partida.
+      if (real && padrao && k < 0 && !(votos > 0)) { const f = Math.max(0, ...sit.map((x) => x.peso)); if (f < .3) bonus -= .45; }
       nota = (Math.max(nota, 4) + (k >= 0 && real ? 6 : 0)) * Math.max(.1, 1 + bonus);
       res.push({ id: i.id, nome: i.nome, preco: i.preco, nota, dDano, dRes, central: k >= 0, motivos: sit.sort((x, y) => y.peso - x.peso).map((x) => x.texto) });
     }
@@ -306,7 +326,7 @@ class Motor {
         } else { const temTanque = al.some((x) => x.c.papeis[0] === 'tank'); if (!temTanque && al.length >= 3) { nota += .15; por.push('seu time não tem linha de frente'); } else if (temTanque) nota -= .06; }
       }
       // ADC com build do patch só troca de tipo de dano com motivo forte.
-      if (k > 0 && !rota.build && /BOTTOM|adc/i.test(eu.posicao || '')) nota -= .3;
+      if (k > 0 && /BOTTOM|adc/i.test(eu.posicao || '')) nota -= .3;
       return { rota, nota, por };
     }).sort((x, y) => y.nota - x.nota);
     return { rotas: r.map((x) => x.rota), escolhida: r[0].rota, motivos: r[0].por, opcoes: r.map((x) => x.rota.nome), flexivel: c.rotas.length > 1, time, magAliado };
@@ -315,7 +335,7 @@ class Motor {
   // Recomendação completa para o momento atual.
   recomendar(eu, aliados, inimigos, rotaFixa) {
     if (!inimigos.length) inimigos = ['Renekton', 'Vi', 'Orianna', 'Ashe', 'Nami'].map((campeao) => ({ campeao, nivel: eu.nivel, itens: [] })); // modo treino: compara com um time comum
-    const c = eu.c || this.campeao(eu.campeao); if (!c) return null; eu = { ...eu, c, itens: eu.itens || [], ouro: eu.ouro || 0 };
+    const c = eu.c || this.campeao(eu.campeao); if (!c) return null; eu = { ...eu, c, itens: eu.itens || [], ouro: eu.ouro || 0 }; eu.contra = this.rivalDireto(eu, inimigos);
     const esc = this.escolherRota(eu, aliados, inimigos), rota = esc.rotas.find((r) => r.nome === rotaFixa) || esc.escolhida, time = esc.time;
     if (!time.jogadores.length) return null;
     const caminho = []; let sim = { ...eu, itens: [...eu.itens] }; if (eu.stats) sim.stats = { ...eu.stats };
@@ -330,12 +350,12 @@ class Motor {
       const usa = this.pecasUsadas(i, sim.itens); let base = sim.stats; if (base) base = this.comItem(base, i);
       sim = { ...sim, stats: base, itens: [...sim.itens.filter((x) => !usa.has(TRANSFORMA[x] || x)), i.id], minuto: (sim.minuto || 0) + 5, nivel: Math.min(18, (sim.nivel || 1) + 2) };
     }
-    const bota = this.botas(eu, time, rota), alvo = caminho[0] || null; let proximo = null;
+    const bota = this.botas(eu, time, rota), cBota = bota && this.compra(this.item(bota.id), eu.itens, eu.ouro), alvo = caminho[0] || null; let proximo = null;
     if (alvo) proximo = { ...alvo, compra: this.compra(this.item(alvo.id), eu.itens, eu.ouro), alternativa: topo[1] && topo[1].nota > alvo.nota * .8 ? topo[1] : null };
     const planoIds = [...fechados.map((i) => i.id), ...caminho.map((x) => x.id)].slice(0, Math.max(4, fechados.length + 2)), sairam = rota.build ? rota.core.filter((x) => !planoIds.slice(0, 4).includes(x)) : [];
     const trocas = sairam.length ? caminho.filter((x) => !rota.core.includes(x.id) && x.motivos.length).slice(0, sairam.length).map((x, k) => ({ sai: { id: sairam[k], nome: this.item(sairam[k]).nome }, entra: { id: x.id, nome: x.nome }, motivo: x.motivos[0] })) : [];
     const anticura = alvo && [...Object.values(ANTICURA), S.CHE].includes(alvo.id) ? null : this.pecaAnticura(eu, time, rota);
-    return { campeao: c.nome, idCampeao: c.id, anticura, trocas, base: rota.build ? { itens: rota.core.map((x) => ({ id: x, nome: this.item(x).nome })), jogos: rota.build.core.jogos, vit: rota.build.core.vit, pos: rota.build.pos, inicio: rota.build.inicio && rota.build.inicio.ids, runas: rota.build.runas } : null, rota: rota.nome, flexivel: esc.flexivel, motivosRota: esc.motivos, sugerida: esc.escolhida.nome, opcoes: esc.opcoes, fechados: fechados.map((i) => ({ id: i.id, nome: i.nome })), proximo, depois: caminho.slice(1), bota: bota && { ...bota, compra: this.compra(this.item(bota.id), eu.itens, eu.ouro), agora: fechados.length >= 1 || eu.ouro >= bota.preco && !temBota && (eu.minuto || 0) > 4 }, time: { magico: time.magico, arm: time.arm, rm: time.rm, cura: time.cura, curandeiros: time.curandeiros, tanques: time.tanques, controladores: time.controladores, assassinos: time.assassinos.map((x) => x.nome), maior: time.maior && { nome: time.maior.c.nome, id: time.maior.c.id, mag: time.maior.mag, peso: time.maior.peso }, jogadores: time.jogadores.map((x) => ({ id: x.c.id, nome: x.c.nome, mag: x.mag, peso: x.peso, arm: Math.round(x.arm), rm: Math.round(x.rm), itens: x.itens || [], kda: [x.kills || 0, x.mortes || 0, x.assist || 0], nivel: x.nivel, cs: x.cs || 0 })) } };
+    return { campeao: c.nome, idCampeao: c.id, anticura, trocas, base: rota.build ? { itens: rota.core.map((x) => ({ id: x, nome: this.item(x).nome })), jogos: rota.build.core.jogos, vit: rota.build.core.vit, pos: rota.build.pos, inicio: rota.build.inicio && rota.build.inicio.ids, runas: rota.build.runas } : null, rota: rota.nome, flexivel: esc.flexivel, motivosRota: esc.motivos, sugerida: esc.escolhida.nome, opcoes: esc.opcoes, fechados: fechados.map((i) => ({ id: i.id, nome: i.nome })), proximo, depois: caminho.slice(1), bota: bota && { ...bota, compra: cBota, agora: !cBota.vender && (fechados.length >= 1 || eu.ouro >= bota.preco && !temBota && (eu.minuto || 0) > 4) }, time: { magico: time.magico, arm: time.arm, rm: time.rm, cura: time.cura, curandeiros: time.curandeiros, tanques: time.tanques, controladores: time.controladores, assassinos: time.assassinos.map((x) => x.nome), maior: time.maior && { nome: time.maior.c.nome, id: time.maior.c.id, mag: time.maior.mag, peso: time.maior.peso }, jogadores: time.jogadores.map((x) => ({ id: x.c.id, nome: x.c.nome, mag: x.mag, peso: x.peso, arm: Math.round(x.arm), rm: Math.round(x.rm), itens: x.itens || [], kda: [x.kills || 0, x.mortes || 0, x.assist || 0], nivel: x.nivel, cs: x.cs || 0 })) } };
   }
 
   // Seleção de campeões: o time precisa de AP ou de AD?

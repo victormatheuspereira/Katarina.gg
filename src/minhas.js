@@ -49,15 +49,18 @@ function lerLinha(tl, times) {
   const ev = fr.flatMap((f) => f.events || []).filter((e) => e.type === 'CHAMPION_KILL' && eu && (e.victimId === eu.n || e.killerId === eu.n)).map((e) => ({ s: Math.round(e.timestamp / 1000), morte: e.victimId === eu.n, outro: (de[e.victimId === eu.n ? e.killerId : e.victimId] || {}).campeao || null, x: (e.position || {}).x, y: (e.position || {}).y })); return { pontos, lutas: ev };
 }
 class Minhas {
-  constructor({ acesso, nomeDe, mudou, anotar, pdl = null, conta = () => {} }) { Object.assign(this, { acesso, nomeDe, anotar, pdl, guardar: conta, avisar: mudou }); this.limpar(); }
+  constructor({ acesso, nomeDe, mudou, anotar, pdl = null, conta = () => {}, cofre = null, pico = null }) { Object.assign(this, { acesso, nomeDe, anotar, pdl, cofre, pico, guardar: conta, avisar: mudou }); this.limpar(); this.ultima = cofre && cofre.ultima(); if (this.ultima) this.abrir(this.ultima); }
   limpar() { this.dono = null; this.alvo = null; this.perfis = new Map(); this.vistas = new Map(); }
   mudou() { this.avisar(); }
-  get quem() { return this.alvo || this.dono; }
+  get quem() { return this.alvo || this.dono || this.ultima || null; }
+  // Contas dele que o app já leu: ficam neste computador para abrir com o LoL fechado. Só as partidas dele, sem os outros jogadores.
+  abrir(puuid) { const d = this.cofre && this.cofre.ler(puuid); if (!d || this.perfis.has(puuid)) return !!d; const p = { proxima: 0, visiveis: PAG, nome: null, lista: [], dados: { ...d.dados, extra: {}, minha: true, lendo: false, erro: false, buscando: false, salva: d.quando } }; this.perfis.set(puuid, p); this.montar(p, puuid, d.lista); return true; }
+  salvar(puuid, p) { if (this.cofre && this.cofre.minha(puuid)) { const { conta, elo, solo, flex, semElo, pico } = p.dados; this.cofre.gravar(puuid, { quando: Date.now(), dados: { conta, elo, solo, flex, semElo, pico }, lista: p.lista }); } }
   get dados() { const p = this.perfis.get(this.quem); return p ? p.dados : null; }
   velho() { const p = this.perfis.get(this.dono); if (p) { p.proxima = Math.min(p.proxima, Date.now() + 20000); p.rapidas = 4; } } // o PDL demora um pouco para mudar depois da partida
-  atualizar() { const p = this.perfis.get(this.quem); if (p) p.proxima = 0; return this.passo(); }
-  sair() { if (!this.dono) return; this.limpar(); this.mudou(); }
-  ver(puuid) { const novo = puuid && puuid !== this.dono ? puuid : null; if (novo === this.alvo) return; this.alvo = novo; if (novo && !this.perfis.has(novo)) this.perfis.set(novo, { proxima: 0, visiveis: PAG, dados: { conta: { nome: '', tag: '' }, minha: false, lendo: true, lista: [] } }); this.mudou(); return this.passo(); }
+  atualizar() { if (!this.acesso()) throw new Error('Abra o LoL para atualizar. Enquanto isso, mostro a última leitura.'); const p = this.perfis.get(this.quem); if (p) p.proxima = 0; return this.passo(); }
+  sair() { if (!this.dono) return; const u = this.dono; this.limpar(); this.ultima = u; this.abrir(u); this.mudou(); }
+  ver(puuid) { const novo = puuid && puuid !== this.dono ? puuid : null; if (novo === this.alvo) return; if (novo && !this.perfis.has(novo) && !this.abrir(novo) && !this.acesso()) throw new Error('Abra o LoL para buscar este perfil.'); this.alvo = novo; if (novo && !this.perfis.has(novo)) this.perfis.set(novo, { proxima: 0, visiveis: PAG, dados: { conta: { nome: '', tag: '' }, minha: false, lendo: true, lista: [] } }); this.mudou(); return this.passo(); }
   async procurar(nome, tag) {
     const a = this.acesso(); if (!a) throw new Error('Abra o cliente do LoL para procurar um jogador.'); const o = { auth: a.auth, timeout: 9000 }, q = `gameName=${encodeURIComponent(nome)}&tagLine=${encodeURIComponent(tag)}`;
     const s = await pegar(`${a.base}/lol-summoner/v1/alias/lookup?${q}`, o).catch(() => pegar(`${a.base}/lol-summoner/v1/summoners?name=${encodeURIComponent(nome + '#' + tag)}`, o)).catch(() => null); if (!s || !s.puuid) throw new Error(`Não encontrei ${nome}#${tag} neste servidor.`); return this.ver(s.puuid);
@@ -66,7 +69,7 @@ class Minhas {
     if (this.indo) return; const a = this.acesso(); if (!a) return this.sair(); this.indo = true;
     try {
       const o = { auth: a.auth, timeout: 9000 }, eu = await pegar(a.base + '/lol-summoner/v1/current-summoner', o).catch((e) => { this.anotar('PERFIL', 'não li agora: ' + e.message); return null; }); if (!eu || !eu.puuid) return;
-      if (eu.puuid !== this.dono) { if (this.dono) this.anotar('PERFIL', 'outra conta aberta no cliente'); this.limpar(); this.dono = eu.puuid; this.perfis.set(eu.puuid, { proxima: 0, visiveis: PAG, dados: { conta: this.conta(eu), minha: true, lendo: true, lista: [] } }); this.mudou(); }
+      if (eu.puuid !== this.dono) { if (this.dono) this.anotar('PERFIL', 'outra conta aberta no cliente'); this.limpar(); this.dono = this.ultima = eu.puuid; if (this.cofre) this.cofre.abriu(eu.puuid); if (!this.abrir(eu.puuid)) this.perfis.set(eu.puuid, { proxima: 0, visiveis: PAG, dados: { conta: this.conta(eu), minha: true, lendo: true, lista: [] } }); this.mudou(); }
       for (const u of new Set([this.quem, this.dono])) await this.ler(a, o, u, u === eu.puuid ? eu : null);
     } finally { this.indo = false; }
   }
@@ -75,7 +78,8 @@ class Minhas {
     try {
       const [rk, h, nome, s] = await Promise.all([pegar(`${a.base}/lol-ranked/v1/ranked-stats/${u}`, o).catch(() => null), this.pagina(a, o, u, 0), this.nomeDe(a, o), eu || pegar(`${a.base}/lol-summoner/v2/summoners/puuid/${u}`, o)]); if (!vale()) return;
       const q = (rk && rk.queueMap) || {}, solo = lerElo(q.RANKED_SOLO_5x5, 'Solo'), flex = lerElo(q.RANKED_FLEX_SR, 'Flex'), conta = this.conta(s), novas = this.traduz(h, puuid, nome); if (eu && this.pdl) { this.pdl.anotar(puuid, 'solo', solo); this.pdl.anotar(puuid, 'flex', flex); } if (eu) this.guardar({ puuid, ...conta, elo: solo || flex });
-      p.nome = nome; p.dados = { conta, minha: puuid === this.dono, elo: eloDe(rk), solo, flex, semElo: !rk, extra: p.dados.extra || {}, buscando: !p.fim }; this.montar(p, puuid, novas); p.proxima = Date.now() + (p.rapidas > 0 ? (p.rapidas--, 40000) : 600000); if (((h.games || {}).games || []).length < PAG) p.fim = true; this.anotar('PERFIL', `${p.lista.length} partidas lidas`); this.mudou();
+      p.nome = nome; p.dados = { conta, minha: puuid === this.dono, elo: eloDe(rk), solo, flex, semElo: !rk, pico: p.dados.pico || null, extra: p.dados.extra || {}, buscando: !p.fim }; this.montar(p, puuid, novas); this.salvar(puuid, p); p.proxima = Date.now() + (p.rapidas > 0 ? (p.rapidas--, 40000) : 600000); if (((h.games || {}).games || []).length < PAG) p.fim = true; this.anotar('PERFIL', `${p.lista.length} partidas lidas`); this.mudou();
+      if (this.pico && !p.picoLido && (solo || flex) && conta.nome && conta.tag) { p.picoLido = true; this.pico(a, o, conta).then((x) => { if (x && vale()) { p.dados = { ...p.dados, pico: x }; this.salvar(puuid, p); this.mudou(); } }).catch((e) => this.anotar('PERFIL', 'melhor elo: ' + e.message)); }
       if (!p.fundo) p.fundo = this.resto(a, o, puuid, p, vale).catch((e) => this.anotar('PERFIL', 'histórico: ' + e.message)).finally(() => { p.fundo = null; if (vale() && p.dados.buscando) { p.dados = { ...p.dados, buscando: false }; this.mudou(); } });
     } catch (e) { p.proxima = Date.now() + 30000; if (vale() && p.dados.lendo) { p.dados = { ...p.dados, lendo: false, erro: true }; this.mudou(); } this.anotar('PERFIL', 'não li agora: ' + e.message); }
   }
@@ -88,7 +92,7 @@ class Minhas {
   // Depois da primeira página, busca com calma as partidas mais antigas e os detalhes das que estão na tela.
   async resto(a, o, puuid, p, vale) {
     await this.detalhar(a, o, puuid, p, vale); const u = encodeURIComponent(puuid);
-    for (let de = PAG; de < MAXIMO && !p.fim && vale(); de += PAG) { const h = await this.pagina(a, o, u, de), n = ((h.games || {}).games || []).length; if (!vale()) return; if (n < PAG || de + PAG >= MAXIMO) p.fim = true; this.montar(p, puuid, this.traduz(h, puuid, p.nome)); this.mudou(); }
+    for (let de = PAG; de < MAXIMO && !p.fim && vale(); de += PAG) { const h = await this.pagina(a, o, u, de), n = ((h.games || {}).games || []).length; if (!vale()) return; if (n < PAG || de + PAG >= MAXIMO) p.fim = true; this.montar(p, puuid, this.traduz(h, puuid, p.nome)); this.mudou(); } if (vale()) this.salvar(puuid, p);
     if (vale()) await this.detalhar(a, o, puuid, p, vale);
   }
   async detalhar(a, o, puuid, p, vale) {

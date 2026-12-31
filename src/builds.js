@@ -1,6 +1,6 @@
 'use strict';
 // Builds mais usadas e vitoriosas por campeão e rota, pelo servidor MCP público e oficial do OP.GG.
-const { NOME } = require('./marca');
+const { NOME } = require('./marca'), { resumirItens, trios } = require('./padrao'); let PAGINAS = {}; try { PAGINAS = require('../dados/paginas.json').campeoes || {}; } catch {}
 const URL_MCP = 'https://mcp-api.op.gg/mcp';
 const POS = { TOP: 'top', JUNGLE: 'jungle', MIDDLE: 'mid', MID: 'mid', BOTTOM: 'adc', ADC: 'adc', UTILITY: 'support', SUPPORT: 'support' };
 const I = '{ids[],pick_rate,play,win}';
@@ -26,7 +26,7 @@ const GUIA = { KogMaw: 'KOGMAW', RekSai: 'REKSAI', KSante: 'KSANTE', MonkeyKing:
 const simples = (t) => t.normalize('NFD').toLowerCase().replace(/[^a-z]/g, '');
 function porNome(campeoes) { const n = { nunuwillump: 'Nunu' }; for (const c of Object.values(campeoes)) { n[simples(c.nome)] = c.id; n[simples(c.id)] = c.id; } return (x) => n[simples(x)]; }
 class Builds {
-  constructor(base, fetchFn = fetch) { this.base = base || { builds: {} }; this.fetch = fetchFn; this.sessao = null; }
+  constructor(base, fetchFn = fetch) { this.base = base || { builds: {} }; this.fetch = fetchFn; this.sessao = null; this.contra = new Map(); this.pedindo = new Map(); }
   async rpc(method, params, id = 1) {
     const h = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }; if (this.sessao) h['mcp-session-id'] = this.sessao;
     const r = await this.fetch(URL_MCP, { method: 'POST', headers: h, body: JSON.stringify({ jsonrpc: '2.0', id, method, params }), signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -60,6 +60,15 @@ class Builds {
     for (const p of P) for (const x of d[p] || []) { const id = achar(x.champion); if (id) (o[id] = o[id] || {})[p] = x.role_rate; } return o;
   }
   de(id, posJogo) { const c = this.base.builds[id]; if (!c) return null; const p = POS[String(posJogo || '').toUpperCase()]; const k = c.rotas[p] ? p : c.principal; return c.rotas[k] ? { ...c.rotas[k], pos: k } : null; }
+  posDe(id, posJogo) { return POS[String(posJogo || '').toUpperCase()] || (this.base.builds[id] || {}).principal || null; }
+  // O que este campeão costuma comprar na rota, por jeito de jogar: { itens: { G | AP, AD }, cores: { AP, AD } }.
+  padrao(id, pos) { const x = (PAGINAS[id] || {})[pos]; return x && x.itens ? { itens: x.itens, cores: x.cores || {}, ap: x.ap } : null; }
+  // O mesmo, só com as partidas contra este rival. Fica guardado até o app fechar.
+  async rival(id, posJogo, alvo, pega) {
+    const pos = this.posDe(id, posJogo); if (!pos || !alvo || alvo === id) return null; const k = [id, pos, alvo].join('|'); if (this.contra.has(k)) return this.contra.get(k); if (this.pedindo.has(k)) return this.pedindo.get(k);
+    const p = this.guia(id, pos, alvo).then((d) => { const r = resumirItens([d], pega), x = { alvo, jogos: r.jogos, itens: r.itens, cores: trios([d], pega) }; this.contra.set(k, x); return x; }).finally(() => this.pedindo.delete(k)); this.pedindo.set(k, p); return p;
+  }
+  deRival(id, posJogo, alvo) { return this.contra.get([id, this.posDe(id, posJogo), alvo].join('|')) || null; }
   async atualizar(id, posJogo) { // chamado no começo da partida; se falhar, vale a base embutida
     const c = this.base.builds[id]; const pos = POS[String(posJogo || '').toUpperCase()] || (c && c.principal); if (!pos) return false;
     const r = await this.buscar(id, pos); if (!r.build.core || r.build.core.jogos < 30) return false;

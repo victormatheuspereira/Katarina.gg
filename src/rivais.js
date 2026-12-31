@@ -16,7 +16,9 @@ function encaixe(ids, rotas) { const c = chances(ids, rotas); let melhor = null;
 
 class Rivais {
   constructor({ acesso, builds, rotas, nomeDe, mudou, anotar }) { Object.assign(this, { acesso, builds, rotas, nomeDe, mudou, anotar }); this.lista = []; this.jogo = null; this.visto = null; this.desde = 0; }
-  comecou() { if (this.jogo) this.visto = this.jogo; this.lista = []; }
+  comecou() { if (this.jogo) this.visto = this.jogo; }
+  // Durante a partida os times continuam na aba Ao vivo. Se o app abriu com o jogo rodando, busca agora.
+  async naPartida() { if (!this.jogo && Date.now() > (this.proxima || 0)) { this.proxima = Date.now() + 5000; await this.passo(); } this.comecou(); }
   async passo() { // true enquanto a tela de carregamento estiver aberta
     const a = this.acesso(); if (!a) return false; const o = { auth: a.auth }, fase = await pegar(a.base + '/lol-gameflow/v1/gameflow-phase', o).catch(() => null);
     if (fase !== 'GameStart' && fase !== 'InProgress') { if (this.lista.length) this.lista = []; if (fase === 'ChampSelect' || fase === 'Lobby' || fase === 'None') this.jogo = null; return false; }
@@ -27,11 +29,11 @@ class Rivais {
     const jogo = this.jogo, eu = await pegar(a.base + '/lol-summoner/v1/current-summoner', o), chave = await this.nomeDe(a, o), escolhas = Object.fromEntries((d.playerChampionSelections || []).map((x) => [x.puuid, x.championId])), posDe = (x) => POS[String(x.selectedPosition || '').toUpperCase()] || null; if (jogo !== this.jogo) return;
     const monta = (time, azul) => { const cid = time.map((x) => x.championId || escolhas[x.puuid]), nomes = cid.map((id) => chave(id)), onde = encaixe(nomes.map((x) => x || '?'), this.rotas()); return time.map((x, k) => ({ bruto: { ...x, championId: cid[k] }, r: { campeao: nomes[k], azul, pos: posDe(x) || onde[k] || null, eu: x.puuid === eu.puuid, oculto: x.puuid !== eu.puuid && x.nameVisibilityType === 'HIDDEN', bot: !x.puuid || /^0{8}-/.test(x.puuid), carregando: true } })).sort((p, q) => POSICOES.indexOf(p.r.pos) - POSICOES.indexOf(q.r.pos)); };
     const um = monta(d.teamOne || [], true), dois = monta(d.teamTwo || [], false), souUm = !dois.some((x) => x.r.eu), meu = [...um, ...dois].find((x) => x.r.eu), todos = [...um, ...dois];
-    for (const { r } of todos) { r.lado = r.azul === souUm ? 'meu' : 'deles'; r.meuRival = r.lado === 'deles' && !!meu && r.pos === meu.r.pos; if (r.bot || r.oculto) r.carregando = false; }
+    for (const { r } of todos) { r.lado = r.azul === souUm ? 'meu' : 'deles'; r.meuRival = r.lado === 'deles' && !!meu && r.pos === meu.r.pos; if (r.bot || r.oculto) r.carregando = false; } for (const x of todos) if (!x.r.bot && !x.r.oculto) x.r.puuid = x.bruto.puuid;
     this.lista = todos.map((x) => x.r); this.mudou();
     // O outro time primeiro, quatro pessoas de cada vez para não pesar no cliente.
     const fila = todos.filter((x) => x.r.carregando).sort((p, q) => (p.r.lado === 'deles' ? 0 : 1) - (q.r.lado === 'deles' ? 0 : 1));
-    await Promise.all([0, 1, 2, 3].map(async () => { for (let x; (x = fila.shift());) { if (jogo !== this.jogo || this.jogo === this.visto) return; try { Object.assign(x.r, await this.jogador(a, o, x.bruto, x.r)); } catch (e) { this.anotar('ERRO', 'rival ' + e.message); } x.r.carregando = false; if (jogo === this.jogo) this.mudou(); } }));
+    await Promise.all([0, 1, 2, 3].map(async () => { for (let x; (x = fila.shift());) { if (jogo !== this.jogo) return; try { Object.assign(x.r, await this.jogador(a, o, x.bruto, x.r)); } catch (e) { this.anotar('ERRO', 'rival ' + e.message); } x.r.carregando = false; if (jogo === this.jogo) this.mudou(); } }));
     if (jogo === this.jogo) this.anotar('RIVAIS', todos.map(({ r: x }) => ({ c: x.campeao, lado: x.lado, pos: x.pos, elo: !!x.elo, maestria: !!x.maestria, partidas: (x.ultimas || []).length, fonte: x.fonte })));
   }
   async jogador(a, o, x, r) {
@@ -42,6 +44,11 @@ class Rivais {
     if (m) s.maestria = i < 0 ? { pontos: 0, nivel: 0, lugar: null } : { pontos: m[i].championPoints, nivel: m[i].championLevel, lugar: i + 1 };
     s.elo = elo; s.semElo = !!rk && !elo; s.ultimas = jogos.slice(0, 5).map((j) => j.venceu); s.comEle = jogos.filter((j) => j.campeao === x.championId).length; s.vistas = jogos.length; s.rota = rotaPrincipal(jogos); s.naRota = s.rota && r.pos ? s.rota.pos === r.pos : null;
     s.main = s.maestria && s.maestria.lugar ? (s.maestria.lugar === 1 && s.maestria.pontos >= 20000 ? 'main' : s.maestria.lugar <= 5 && s.maestria.pontos >= 20000 ? 'conhece' : 'fora') : s.maestria ? 'fora' : null; s.fonte = fonte; return s;
+  }
+  // O melhor elo da temporada, que o cliente do LoL não mostra.
+  async pico(a, o, su) {
+    this.regiao = this.regiao || (await pegar(a.base + '/riotclient/region-locale', o)).region; await this.builds.ligar(); const r = await this.builds.rpc('tools/call', { name: 'lol_get_summoner_profile', arguments: { game_name: su.nome, tag_line: su.tag, region: this.regiao, desired_output_fields: ['data.summoner.current_season_high_tiers.rank_entries[].game_type', 'data.summoner.current_season_high_tiers.rank_entries[].high_rank_info.{division,lp,tier}'] } }, 13); if (r.isError) return null;
+    const d = lerTexto(r.content[0].text).data, l = ((d && d.summoner && d.summoner.current_season_high_tiers) || {}).rank_entries || [], de = (t) => { const x = l.find((y) => y.game_type === t), h = x && x.high_rank_info; return h && h.tier ? lerElo({ tier: h.tier, division: h.division, leaguePoints: h.lp }, '') : null; }; return { solo: de('SOLORANKED'), flex: de('FLEXRANKED') };
   }
   async opgg(a, o, su) {
     this.regiao = this.regiao || (await pegar(a.base + '/riotclient/region-locale', o)).region; const q = { game_name: su.gameName, tag_line: su.tagLine, region: this.regiao }; await this.builds.ligar(); const pede = (name, c, n) => this.builds.rpc('tools/call', { name, arguments: { ...q, ...c } }, n).then((r) => { if (r.isError) throw new Error(r.content[0].text); return lerTexto(r.content[0].text).data; });

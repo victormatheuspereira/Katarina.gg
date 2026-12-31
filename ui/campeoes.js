@@ -4,7 +4,7 @@ const FEIT = { 1: ['Purificar', 'SummonerBoost'], 3: ['Exaustão', 'SummonerExha
 const icFeit = (id) => (FEIT[id] ? `<img alt="" src="${DD}${PATCH}/img/spell/${FEIT[id][1]}.png">` : '');
 // O que já foi colocado no cliente além das runas.
 function faixaPreparo() {
-  const p = E.preparo; if (!p || !(p.feiticos || p.itens)) return ''; const f = p.feiticos, i = p.itens;
+  const p = E.preparo, m = E.fase === 'selecao' && E.meuPlano && E.meuPlano.feiticos; if (!p || !(p.feiticos || p.itens)) return m ? `<div class="jun prep"><span class="op">${m.map(icFeit).join('')}<span><b>${m.map((x) => (FEIT[x] || ['Feitiço'])[0]).join(' e ')}</b><small>feitiços sugeridos</small></span></span></div>` : ''; const f = p.feiticos, i = p.itens;
   return `<div class="jun prep">${f ? `<span class="op ${f.erro ? '' : 'on'}">${(f.ids || []).map(icFeit).join('')}<span><b>${(f.ids || []).map((x) => (FEIT[x] || ['Feitiço'])[0]).join(' e ') || 'Feitiços'}</b><small>${f.erro ? esc(f.erro) : f.seu ? 'sua escolha' : 'já no cliente'}</small></span></span>` : ''}${i ? `<span class="op ${i.erro ? '' : 'on'}"><span><b>Itens na loja</b><small>${i.erro ? esc(i.erro) : i.contra ? 'montados contra este time' : 'build do patch'}</small></span></span>` : ''}</div>`;
 }
 function dicasSelecao() {

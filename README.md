@@ -2,28 +2,28 @@
 
 Coach de voz para League of Legends, no Mac e no Windows. Até a 0.1.9, o nome era LOL Coach. Lê os dois times, escolhe a build e muda os itens durante a partida conforme o outro time compra.
 
-![Partida](docs/versoes/0.1.9-partida.jpg)
+![Partida](docs/versoes/0.2.4-partida.jpg)
 
 ## Instalar
 
 ### Já tenho o LOL Coach (0.1.3 ou mais novo)
 
-1. Baixe **Atualizacao-katarina.gg-0.2.3.zip**, na [página da versão 0.2.3](https://github.com/victormatheuspereira/lol-coach/releases/tag/v0.2.3), e abra o zip.
-2. Dê dois cliques em **katarina.gg-0.2.3.lolcoach**. O app se atualiza e reabre sozinho.
+1. Baixe **Atualizacao-katarina.gg-0.2.4.zip**, na [página da versão 0.2.4](https://github.com/victormatheuspereira/lol-coach/releases/tag/v0.2.4), e abra o zip.
+2. Dê dois cliques em **katarina.gg-0.2.4.lolcoach**. O app se atualiza e reabre sozinho.
 
 É a última vez que você precisa fazer isso à mão: as próximas chegam pelo botão. Por este caminho, o nome no Dock e em Aplicativos continua LOL Coach. Para trocar também esse nome, apague o app antigo e instale pelo arquivo do seu Mac, abaixo. Seus ajustes continuam, mas as chaves da Groq e da ElevenLabs podem precisar ser guardadas de novo.
 
 ### Primeira vez, no Windows
 
-1. Baixe **katarina.gg-0.2.3-Windows.exe** (Windows 10 ou 11, 64 bits), abra e siga o instalador.
+1. Baixe **katarina.gg-0.2.4-Windows.exe** (Windows 10 ou 11, 64 bits), abra e siga o instalador.
 2. Se aparecer "O Windows protegeu o computador", clique em **Mais informações > Executar assim mesmo**. O app não tem a assinatura paga.
 
 ### Primeira vez, no Mac
 
 | Seu Mac | Arquivo |
 | --- | --- |
-| Chip M1 ou mais novo | **katarina.gg-0.2.3-Apple-Silicon.dmg** |
-| Processador Intel | **katarina.gg-0.2.3-Intel.dmg** |
+| Chip M1 ou mais novo | **katarina.gg-0.2.4-Apple-Silicon.dmg** |
+| Processador Intel | **katarina.gg-0.2.4-Intel.dmg** |
 
 1. Baixe o arquivo do seu Mac. Na dúvida, veja em menu Apple > **Sobre Este Mac**.
 2. Abra o arquivo e arraste o **katarina.gg** para **Aplicativos**.
@@ -36,7 +36,7 @@ Coach de voz para League of Legends, no Mac e no Windows. Até a 0.1.9, o nome e
 
 ## Versão do LoL
 
-Cada versão do katarina.gg vale para um patch do LoL. A 0.2.3 é do patch **16.24**. Quando o jogo atualiza, o app abre, avisa e só volta a funcionar com a versão nova.
+Cada versão do katarina.gg vale para um patch do LoL. A 0.2.4 é do patch **16.24**. Quando o jogo atualiza, o app abre, avisa e só volta a funcionar com a versão nova.
 
 ## O que ele faz
 
@@ -46,13 +46,13 @@ Cada versão do katarina.gg vale para um patch do LoL. A 0.2.3 é do patch **16.
 - Sugere boas escolhas e banimentos
 - Por voz, sugere o banimento e diz quem deve ser o seu rival de rota
 
-![Seleção](docs/versoes/0.1.9-selecao.jpg)
-![Runas](docs/versoes/0.1.9-runas.jpg)
+![Seleção](docs/versoes/0.2.4-selecao.jpg)
+![Runas](docs/versoes/0.2.4-runas.jpg)
 
 **No carregamento**
 - Espaço abre e fecha a fileira dos dois times: elo, PDL, maestria e últimas partidas
 
-![Times](docs/times.jpg)
+![Times](docs/versoes/0.2.4-carregamento.jpg)
 
 **Durante a partida**
 - Próximo item, em voz e na tela
@@ -62,7 +62,7 @@ Cada versão do katarina.gg vale para um patch do LoL. A 0.2.3 é do patch **16.
 - Palpite de quando eles podem estar em um objetivo, com base no placar
 - Aviso na hora quando o outro time faz um objetivo, uma dica a cada morte e um lembrete para olhar o mapa a cada 30 segundos
 
-![Painel](docs/painel.png)
+![Painel](docs/versoes/0.2.4-itens.jpg)
 
 **Depois**
 - Perfil da conta aberta no LoL, com elo, PDL, até 100 partidas, gráfico de ouro e mapa das lutas de cada uma
@@ -73,10 +73,10 @@ Cada versão do katarina.gg vale para um patch do LoL. A 0.2.3 é do patch **16.
 **A qualquer hora**
 - Números de cada campeão no patch, com filtro de Ferro a Mestre ou acima
 
-![Pool Lab](docs/versoes/0.2.1-adicionar.jpg)
+![Pool Lab](docs/versoes/0.2.4-pool-lab.jpg)
 ![Filtro por elo](docs/versoes/0.2.1-elo.jpg)
 
-![Histórico](docs/versoes/0.2.2-perfil.jpg)
+![Histórico](docs/versoes/0.2.4-perfil.jpg)
 
 As telas acima usam partidas e jogadores simulados.
 

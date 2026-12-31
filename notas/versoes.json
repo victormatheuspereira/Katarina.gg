@@ -91,10 +91,20 @@
  {
   "versao": "0.2.3",
   "titulo": "Carregamento certo, Alt Tab e fim do pisca-pisca",
+  "commit": "6cc54cfe14f712368d1083c43a958080381a51a0",
   "nome": "katarina.gg",
   "instalador": "dmg",
   "icone": "recursos/icone-adaga.icns",
   "windows": true,
   "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.3.zip"
+ },
+ {
+  "versao": "0.2.4",
+  "titulo": "Perfil novo, Ao vivo e painéis no estilo Blitz",
+  "nome": "katarina.gg",
+  "instalador": "dmg",
+  "icone": "recursos/icone-adaga.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.4.zip"
  }
 ]
