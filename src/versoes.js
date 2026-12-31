@@ -1,0 +1,24 @@
+'use strict';
+/* Versões novas: olha os lançamentos no GitHub, baixa o arquivo de atualização e entrega para o instalador do app,
+ * que só aceita arquivo assinado com a nossa chave. */
+const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib');
+const REPO = 'victormatheuspereira/lol-coach', API = process.env.LOLCOACH_GITHUB || 'https://api.github.com', CRU = process.env.LOLCOACH_GITHUB || 'https://raw.githubusercontent.com';
+const num = (v) => { const m = /^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/.exec(v || ''); return m ? +m[1] * 1e8 + +m[2] * 1e4 + +m[3] : -1; };
+const lerMudancas = (md) => [...String(md).matchAll(/^## (\S+): (.*)\n([\s\S]*?)(?=^## |$(?![\s\S]))/gm)].map((m) => ({ versao: m[1], titulo: m[2].trim(), itens: m[3].split('\n').filter((x) => x.startsWith('- ')).map((x) => x.slice(2)) }));
+// Tira o único arquivo .lolcoach de dentro do zip.
+function abrirZip(b) {
+  let f = b.length - 22; while (f >= 0 && b.readUInt32LE(f) !== 0x06054b50) f--; if (f < 0) throw new Error('O arquivo baixado veio incompleto.'); let c = b.readUInt32LE(f + 16); const n = b.readUInt16LE(f + 10);
+  for (let k = 0; k < n; k++) { if (b.readUInt32LE(c) !== 0x02014b50) break; const met = b.readUInt16LE(c + 10), tam = b.readUInt32LE(c + 20), ln = b.readUInt16LE(c + 28), le = b.readUInt16LE(c + 30), lc = b.readUInt16LE(c + 32), de = b.readUInt32LE(c + 42), nome = b.toString('utf8', c + 46, c + 46 + ln); if (nome.endsWith('.lolcoach') && !nome.startsWith('__MACOSX')) { const i = de + 30 + b.readUInt16LE(de + 26) + b.readUInt16LE(de + 28), d = b.subarray(i, i + tam); if (met === 0) return d; if (met === 8) return zlib.inflateRawSync(d, { maxOutputLength: 60e6 }); } c += 46 + ln + le + lc; }
+  throw new Error('Não achei a atualização dentro do arquivo.');
+}
+async function verificar(atual) {
+  const h = { 'user-agent': 'katarina.gg', accept: 'application/vnd.github+json' }, o = { headers: h, signal: AbortSignal.timeout(15000) }, r = await fetch(`${API}/repos/${REPO}/releases?per_page=60`, o); if (!r.ok) throw new Error('GitHub ' + r.status);
+  const l = (await r.json()).filter((x) => !x.draft && !x.prerelease && num(String(x.tag_name).slice(1)) >= 0).map((x) => { const a = (x.assets || []).find((y) => /^Atualizacao-.*\.zip$/.test(y.name)); return { versao: x.tag_name.slice(1), data: x.published_at, url: a && a.browser_download_url, tam: a && a.size }; }).sort((a, b) => num(b.versao) - num(a.versao));
+  const md = await fetch(`${CRU}/${REPO}/main/CHANGELOG.md`, { signal: AbortSignal.timeout(15000) }).then((x) => (x.ok ? x.text() : '')).catch(() => ''), t = Object.fromEntries(lerMudancas(md).map((x) => [x.versao, x])); const nova = l.find((x) => x.url && num(x.versao) > num(atual)) || null; return { nova, lista: l.map((x) => ({ versao: x.versao, data: x.data, titulo: (t[x.versao] || {}).titulo || '', itens: (t[x.versao] || {}).itens || [] })) };
+}
+async function baixar(nova, andou) {
+  const u = new URL(nova.url); if (!process.env.LOLCOACH_GITHUB && (u.protocol !== 'https:' || u.hostname !== 'github.com' || !u.pathname.startsWith(`/${REPO}/releases/download/`))) throw new Error('Endereço de atualização inesperado.');
+  const r = await fetch(u, { signal: AbortSignal.timeout(300000) }); if (!r.ok) throw new Error('O download falhou. Tente de novo.'); const total = Number(r.headers.get('content-length')) || nova.tam || 1, p = []; let n = 0; for await (const c of r.body) { n += c.length; if (n > 60e6) throw new Error('O arquivo veio maior que o esperado.'); p.push(c); andou(Math.min(100, Math.round(n / total * 100))); }
+  const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'katarina-')), `katarina.gg-${nova.versao}.lolcoach`); fs.writeFileSync(f, abrirZip(Buffer.concat(p))); return f;
+}
+module.exports = { verificar, baixar, abrirZip, lerMudancas, num };

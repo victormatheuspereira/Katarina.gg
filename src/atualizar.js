@@ -1,5 +1,5 @@
 'use strict';
-/* Atualização por arquivo: "LOL-Coach-x.y.z.lolcoach" = 64 bytes de assinatura Ed25519 + gzip de { versao, base, novidades, arquivos }.
+/* Atualização por arquivo: "katarina.gg-x.y.z.lolcoach" = 64 bytes de assinatura Ed25519 + gzip de { versao, base, novidades, arquivos }.
  * O app instalado nunca é alterado: o código novo fica na pasta de dados. Assim o Mac mantém as permissões já dadas.
  * Só entra arquivo assinado com a nossa chave, e a assinatura é conferida de novo a cada abertura. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
@@ -7,7 +7,7 @@ const BASE = 1; // sobe só quando o Electron ou o motor de voz mudam e é preci
 const PUBLICA = fs.readFileSync(path.join(__dirname, '../dados/chave-publica.pem'), 'utf8');
 const num = (v) => { const m = /^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/.exec(v); if (!m) throw new Error('Versão inválida.'); return +m[1] * 1e8 + +m[2] * 1e4 + +m[3]; };
 function abrir(buf) {
-  if (buf.length < 80 || buf.length > 60e6) throw new Error('Este arquivo não é uma atualização do LOL Coach.');
+  if (buf.length < 80 || buf.length > 60e6) throw new Error('Este arquivo não é uma atualização do katarina.gg.');
   const corpo = buf.subarray(64); if (!crypto.verify(null, corpo, PUBLICA, buf.subarray(0, 64))) throw new Error('O arquivo de atualização está incompleto ou foi alterado. Baixe de novo.');
   const d = JSON.parse(zlib.gunzipSync(corpo, { maxOutputLength: 200e6 })); num(d.versao); return d;
 }
@@ -29,7 +29,7 @@ function criar(dados, versaoBase) {
       return null;
     },
     instalar(arquivo, atual) {
-      const st = fs.statSync(arquivo); if (!st.isFile() || st.size > 60e6) throw new Error('Este arquivo não é uma atualização do LOL Coach.'); const buf = fs.readFileSync(arquivo), d = abrir(buf);
+      const st = fs.statSync(arquivo); if (!st.isFile() || st.size > 60e6) throw new Error('Este arquivo não é uma atualização do katarina.gg.'); const buf = fs.readFileSync(arquivo), d = abrir(buf);
       if (d.base > BASE) throw new Error(`A versão ${d.versao} precisa do instalador completo.`); if (num(d.versao) === num(atual)) throw new Error(`Você já está na versão ${atual}.`); if (num(d.versao) < num(atual)) throw new Error(`Este arquivo é da versão ${d.versao}, mais antiga que a sua (${atual}).`);
       fs.mkdirSync(pasta, { recursive: true }); const alvo = path.join(pasta, d.versao + '.lolcoach'); fs.writeFileSync(alvo + '.tmp', buf); fs.renameSync(alvo + '.tmp', alvo); fs.writeFileSync(ruins, JSON.stringify(lerJ(ruins, []).filter((v) => v !== d.versao))); fs.rmSync(tent, { force: true }); preparar(d); return d;
     },

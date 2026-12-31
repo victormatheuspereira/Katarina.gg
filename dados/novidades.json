@@ -1,0 +1,90 @@
+[
+ {
+  "versao": "0.1.9",
+  "titulo": "Perfil automático e visual novo",
+  "itens": [
+   "Reconhece a conta aberta no LoL e busca elo e histórico",
+   "Perfil com as últimas 20 partidas, campeões e rotas",
+   "Partida completa com os dois times",
+   "Três runas para cada confronto, com AP e AD em quem joga dos dois jeitos",
+   "Itens da loja e coach seguem a runa escolhida",
+   "O app vale para um patch do LoL e pede atualização quando o jogo muda",
+   "Abas no topo, busca de campeão e tema azul-noite"
+  ]
+ },
+ {
+  "versao": "0.1.8",
+  "titulo": "Seleção completa e comparação na partida",
+  "itens": [
+   "Feitiços e itens da loja entram no cliente ao confirmar o campeão",
+   "Boas escolhas e banimentos na seleção",
+   "Aba Campeões com os mais fortes de cada rota",
+   "Próxima habilidade, valor dos itens e farm contra o rival",
+   "Relógio de dragão, barão e inibidores para todas as rotas",
+   "Histórico com elo, últimas partidas e comparação com o rival"
+  ]
+ },
+ {
+  "versao": "0.1.7",
+  "titulo": "Runas e detalhes dos times",
+  "itens": [
+   "Aba Runas: monta a página contra o rival de rota e coloca no cliente",
+   "Dá para trocar o rival, editar as runas e salvar a sua",
+   "Tela de carregamento: Espaço abre e fecha elo, maestria e últimas partidas dos dois times"
+  ]
+ },
+ {
+  "versao": "0.1.6",
+  "titulo": "Logo animada",
+  "itens": [
+   "Lâminas douradas em volta de um cristal que gira",
+   "Ícone novo no Dock enquanto o app está aberto"
+  ]
+ },
+ {
+  "versao": "0.1.5",
+  "titulo": "Visual no estilo do Riot Client",
+  "itens": [
+   "Tema grafite, branco e dourado, com a fonte Inter",
+   "Seis vozes de personagem originais",
+   "Barra dourada mostra quanto ouro falta para o próximo item"
+  ]
+ },
+ {
+  "versao": "0.1.4",
+  "titulo": "Visual no estilo do cliente do LoL",
+  "itens": [
+   "Tema azul e dourado",
+   "Painel de itens e relógio do minimapa com o mesmo acabamento"
+  ]
+ },
+ {
+  "versao": "0.1.3",
+  "titulo": "Atualização com dois cliques",
+  "itens": [
+   "O app abre arquivos .lolcoach e se atualiza sem reinstalar",
+   "Cada atualização é assinada e conferida antes de entrar"
+  ]
+ },
+ {
+  "versao": "0.1.2",
+  "titulo": "Encaixe automático no minimapa",
+  "itens": [
+   "O relógio acha sozinho o tamanho, a posição e o lado do minimapa",
+   "Nada aparece por cima da tela fora de uma partida",
+   "Barra de volume da voz, de 0 a 100%",
+   "Um cadeado pequeno no lugar dos botões"
+  ]
+ },
+ {
+  "versao": "0.1.0",
+  "titulo": "Primeira versão",
+  "itens": [
+   "Lê os dois times pela API local oficial da partida",
+   "Escolhe AP ou AD e muda a build conforme o outro time",
+   "Rota da selva e relógio dos campos no minimapa",
+   "Vozes de IA que rodam no computador",
+   "Partida simulada para testar sem abrir o LoL"
+  ]
+ }
+]

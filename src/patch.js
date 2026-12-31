@@ -1,5 +1,5 @@
 'use strict';
-/* O LOL Coach acompanha a versão do LoL: cada versão do app vale para um patch.
+/* O app acompanha a versão do LoL: cada versão do app vale para um patch.
  * Quando o LoL instalado está em um patch mais novo, o app abre e avisa, mas não executa até ser atualizado. */
 const { pegar } = require('./leitura');
 const patchDe = (v) => { const m = /^(\d+)\.(\d+)/.exec(String(v || '')); return m ? `${+m[1]}.${+m[2]}` : null; }, valor = (p) => { const [a, b] = p.split('.').map(Number); return a * 1000 + b; };

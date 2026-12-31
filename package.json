@@ -1,6 +1,6 @@
 {
-  "name": "lol-coach",
-  "version": "0.1.9",
+  "name": "katarina-gg",
+  "version": "0.2.0",
   "description": "Coach de voz para League of Legends",
   "main": "src/inicio.js",
   "scripts": {
@@ -17,7 +17,7 @@
     "@fontsource/big-shoulders-display": "^6.0.2",
     "electron": "^45.8.3"
   },
-  "productName": "LOL Coach",
+  "productName": "katarina.gg",
   "private": true,
   "dependencies": {
     "sherpa-onnx-node": "1.13.8"

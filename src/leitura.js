@@ -17,7 +17,7 @@ function resumir(d) {
   if (!d || !d.allPlayers || !d.gameData) return null;
   const ap = d.activePlayer || {}, meuNome = nomeDe(ap), jog = d.allPlayers.map((p) => {
     const s = p.scores || {}, id = idCampeao(p);
-    return { nome: nomeDe(p), campeao: IDS[id] || id, time: p.team, posicao: /^(TOP|JUNGLE|MIDDLE|BOTTOM|UTILITY)$/.test(p.position) ? p.position : '', nivel: p.level || 1, kills: s.kills || 0, mortes: s.deaths || 0, assist: s.assists || 0, cs: s.creepScore || 0, visao: Math.round(s.wardScore || 0), morto: !!p.isDead, itens: (p.items || []).flatMap((i) => Array(Math.max(1, i.count > 1 && i.price < 100 ? 1 : i.count || 1)).fill(i.itemID)) };
+    return { nome: nomeDe(p), apelidos: [nomeDe(p), p.summonerName, p.riotId, String(p.summonerName || p.riotId || '').split('#')[0], p.championName].filter(Boolean), campeao: IDS[id] || id, time: p.team, posicao: /^(TOP|JUNGLE|MIDDLE|BOTTOM|UTILITY)$/.test(p.position) ? p.position : '', nivel: p.level || 1, kills: s.kills || 0, mortes: s.deaths || 0, assist: s.assists || 0, cs: s.creepScore || 0, visao: Math.round(s.wardScore || 0), morto: !!p.isDead, itens: (p.items || []).flatMap((i) => Array(Math.max(1, i.count > 1 && i.price < 100 ? 1 : i.count || 1)).fill(i.itemID)) };
   });
   const eu = jog.find((p) => p.nome === meuNome); if (!eu || !meuNome) return { carregando: true };
   const c = ap.championStats || {}; eu.ouro = Math.floor(ap.currentGold || 0); eu.vidaPct = c.maxHealth ? c.currentHealth / c.maxHealth : 1;
