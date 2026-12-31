@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.2.5",
+  "titulo": "Teste do aviso automático de versão nova",
+  "itens": [
+   "Versão pequena, só para testar se o aviso de atualização chega sozinho",
+   "Nada mais mudou em relação à 0.2.4"
+  ]
+ },
+ {
   "versao": "0.2.4",
   "titulo": "Perfil novo, Ao vivo e painéis no estilo Blitz",
   "itens": [

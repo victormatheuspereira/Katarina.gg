@@ -101,10 +101,20 @@
  {
   "versao": "0.2.4",
   "titulo": "Perfil novo, Ao vivo e painéis no estilo Blitz",
+  "commit": "271725103c6929fe92d0e31035a9b81f749b322d",
   "nome": "katarina.gg",
   "instalador": "dmg",
   "icone": "recursos/icone-adaga.icns",
   "windows": true,
   "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.4.zip"
+ },
+ {
+  "versao": "0.2.5",
+  "titulo": "Teste do aviso automático de versão nova",
+  "nome": "katarina.gg",
+  "instalador": "dmg",
+  "icone": "recursos/icone-adaga.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.5.zip"
  }
 ]

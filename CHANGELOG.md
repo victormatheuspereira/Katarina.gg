@@ -1,5 +1,10 @@
 # Versões
 
+## 0.2.5: Teste do aviso automático de versão nova
+
+- Versão pequena, só para testar se o aviso de atualização chega sozinho
+- Nada mais mudou em relação à 0.2.4
+
 ## 0.2.4: Perfil novo, Ao vivo e painéis no estilo Blitz
 
 - Perfil redesenhado: emblemas de elo da Riot, barra e curva de PDL, melhor elo e partidas em dourado e azul
