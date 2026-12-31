@@ -49,6 +49,7 @@ function criarJanelas() {
   const web = { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' };
   painel = new BrowserWindow({ width: 1260, height: 840, minWidth: 980, minHeight: 660, title: NOME, backgroundColor: '#0c1a21', titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 18 }, show: false, webPreferences: web });
   painel.loadFile(path.join(__dirname, '../ui/painel.html')); painel.once('ready-to-show', () => painel.show());
+  if (app.dock) try { app.dock.setIcon(path.join(__dirname, '../ui/icone.png')); } catch (e) { anotar('ERRO', 'ícone: ' + e.message); }
   // No Mac, fechar só esconde: a voz continua durante a partida. Cmd+Q encerra.
   painel.on('close', (e) => { if (process.platform === 'darwin' && !saindo) { e.preventDefault(); painel.hide(); } });
   const a = screen.getPrimaryDisplay().workArea, p = cfg.posOverlay && screen.getAllDisplays().some((d) => cfg.posOverlay[0] >= d.bounds.x - 50 && cfg.posOverlay[0] < d.bounds.x + d.bounds.width - 60 && cfg.posOverlay[1] >= d.bounds.y && cfg.posOverlay[1] < d.bounds.y + d.bounds.height - 60) ? cfg.posOverlay : [a.x + a.width - 372, a.y + 150];

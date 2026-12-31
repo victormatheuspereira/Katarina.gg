@@ -1,5 +1,10 @@
 # Versões
 
+## 0.1.6: Logo animada
+
+- Lâminas douradas em volta de um cristal que gira
+- Ícone novo no Dock enquanto o app está aberto
+
 ## 0.1.5: Visual no estilo do Riot Client
 
 - Tema grafite, branco e dourado, com a fonte Inter
