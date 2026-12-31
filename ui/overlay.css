@@ -1,12 +1,12 @@
 html,body{background:transparent;overflow:hidden}
 #ov{width:340px;margin:6px}
-.cx{background:rgba(13,27,34,.9);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);border-left:4px solid var(--coral);padding:12px 14px}
+.cx{background:rgba(1,10,19,.92);border:2px solid;border-image:var(--metal) 1;padding:12px 14px}
 .topo{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center}.topo .ic{width:56px;display:block}
-.topo{padding-right:16px}.topo h1{font-size:25px;line-height:.98}.topo p{font-size:14px;line-height:1.25;margin-top:3px;color:#c5d8da}
-.pecas{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.pc{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--suave);background:#1b333d;padding-right:9px;font-variant-numeric:tabular-nums}.pc .ic{width:28px;display:block}.pc.tem{opacity:.5}.pc.da{color:#0d1b22;background:var(--ok);font-weight:600}
-.barra{height:4px;background:#24404b;margin-top:10px}.barra i{display:block;height:100%;background:var(--ok)}
+.topo{padding-right:16px}.topo h1{font-size:19px;line-height:1.05}.topo p{font-size:14px;line-height:1.25;margin-top:3px;color:#CDBE91}
+.pecas{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.pc{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--suave);background:#1E2328;padding-right:9px;font-variant-numeric:tabular-nums}.pc .ic{width:28px;display:block}.pc.tem{opacity:.5}.pc.da{color:#010A13;background:var(--ok);font-weight:600}
+.barra{height:4px;background:#1E2328;margin-top:10px}.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--ouro2),var(--ouro))}
 .pe{display:flex;justify-content:space-between;margin-top:7px;font-size:14px;color:var(--suave);font-variant-numeric:tabular-nums}.pe b{color:var(--texto);font-weight:600}
-.fala{margin-top:6px;background:rgba(13,27,34,.9);padding:10px 14px;font-size:16px;line-height:1.3;animation:entra .18s ease-out}
+.fala{margin-top:6px;border:1px solid var(--ouro3);background:rgba(1,10,19,.92);padding:10px 14px;font-size:16px;line-height:1.3;animation:entra .18s ease-out}
 @keyframes entra{from{opacity:0}}
 .mover{outline:2px dashed var(--ap);-webkit-app-region:drag;cursor:move}
 .dps{display:flex;gap:5px;align-items:center;margin-top:9px;font-size:13px;color:var(--suave)}.dps .ic{width:26px;display:block}

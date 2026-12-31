@@ -1,5 +1,10 @@
 # Versões
 
+## 0.1.4: Visual no estilo do cliente do LoL
+
+- Tema azul e dourado
+- Painel de itens e relógio do minimapa com o mesmo acabamento
+
 ## 0.1.3: Atualização com dois cliques
 
 - O app abre arquivos .lolcoach e se atualiza sem reinstalar
