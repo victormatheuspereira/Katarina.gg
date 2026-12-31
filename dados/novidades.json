@@ -1,9 +1,17 @@
 [
  {
   "versao": "0.2.2",
-  "titulo": "Coach mais certo e painel completo",
+  "titulo": "Coach com mais vida e a adaga",
   "itens": [
+   "Comemora com você: abates seguidos, sequência, torre, inibidor, ace e vitória",
+   "Quando você morre, acalma e diz quanto farm falta para fechar o item",
+   "Avisa quando três ou mais inimigos caem, quando o seu rival de rota morre e quando a ultimate chega",
+   "Objetivos ganharam uma segunda chamada, 30 segundos antes",
+   "Falas reescritas, com ritmo e tom diferentes para festa, alerta e calma",
+   "Agora são duas vozes de IA: Dora, feminina, e Caio, masculina",
+   "Logo nova: uma adaga sempre em movimento, também no ícone do aplicativo",
    "O coach não manda mais fazer um item que você acabou de comprar",
+   "O aviso de comprar anticura, que nunca era falado, voltou",
    "As frases de abate se revezam, em vez de repetir quase sempre a mesma",
    "Na partida, os avisos do coach são só por voz: na tela ficam os itens a comprar, o tempo dos objetivos e os campos da selva",
    "Com a build completa, o painel mostra o tempo dos próximos objetivos",

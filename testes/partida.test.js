@@ -79,3 +79,15 @@ test('torre, inibidor e ace: comenta o que o seu time faz', () => {
   const l = rodar(700, [{ EventID: 0, EventName: 'TurretKilled', TurretKilled: 'Turret_T2_L_03_A', EventTime: 400, KillerName: 'Teste' }, { EventID: 1, EventName: 'InhibKilled', InhibKilled: 'Barracks_T2_L1', EventTime: 500, KillerName: 'Teste' }, { EventID: 2, EventName: 'Ace', AcingTeam: 'ORDER', EventTime: 600 }]);
   ok.ok(l.some((f) => f.tipo === 'torre_nossa')); ok.ok(l.some((f) => /Inibidor no chão/.test(f.texto))); ok.ok(l.some((f) => /^Ace!/.test(f.texto))); ok.ok(!l.some((f) => /torre sua/.test(f.texto)));
 });
+const com = (t, ev, mortos, eu) => { const d = jogo(t, ev, eu); d.inimigos.forEach((j) => { j.morto = mortos.includes(j.campeao); }); return d; };
+test('rival caiu, vários caídos e ultimate: chama a jogada uma vez', () => {
+  const c = new Coach(m, { tom: 'serio', voz: 'dora', modulos: {} }), f = []; for (let t = 1; t <= 700; t++) { const d = com(t, [], t >= 600 && t < 620 ? ['Zed'] : []); d.eu.hab = { Q: 1, W: 1, E: 1, R: t >= 400 ? 1 : 0 }; f.push(...c.passo(d).falas); }
+  const r = f.filter((x) => x.tipo === 'rival'); ok.equal(r.length, 1); ok.match(r[0].texto, /^Zed caiu!/); ok.equal(f.filter((x) => x.tipo === 'ult').length, 1);
+  const c2 = new Coach(m, { tom: 'serio', voz: 'dora', modulos: {} }), g = []; for (let t = 1; t <= 700; t++) { const d = com(t, [], t >= 600 && t < 620 ? ['Zed', 'Lux', 'Vi'] : []); d.inimigos.push({ ...d.inimigos[0], nome: 'Outro', posicao: 'TOP', morto: false }); g.push(...c2.passo(d).falas); }
+  const v = g.filter((x) => x.tipo === 'vantagem'); ok.equal(v.length, 1); ok.match(v[0].texto, /^Três deles caídos! .*!$/);
+});
+test('objetivo tem segunda chamada e o fim do jogo só tem a despedida', () => {
+  const l = rodar(640, [{ EventID: 0, EventName: 'GameEnd', Result: 'Win', EventTime: 600 }]); ok.equal(l.filter((f) => f.tipo === 'obj2dragao').length, 1); const d = l.filter((f) => f.seg >= 600); ok.equal(d.length, 1); ok.equal(d[0].tipo, 'fim'); ok.match(d[0].texto, /Vitória|GG/);
+});
+test('duas vozes: quem usava uma voz que saiu fica com uma do mesmo gênero', () => { const { VOZES, ANTIGAS, jeito } = require('../src/vozes'); ok.deepEqual(Object.values(VOZES).map((v) => v.grupo), ['Feminina', 'Masculina']); ok.ok(Object.values(ANTIGAS).every((x) => VOZES[x].grupo === 'Masculina')); ok.ok(jeito('multi')[0] > 1 && jeito('morte')[0] < 1); ok.deepEqual(jeito('x'), [1, 1]); });
+test('anticura: aviso de uma vez por partida é mesmo falado', () => { const c = new Coach(m, { tom: 'serio', voz: 'dora', modulos: {} }), f = [], r = m.recomendar.bind(m); m.recomendar = (...a) => { const x = r(...a); if (x) x.anticura = { nome: 'Orbe do Oblívio', motivo: 'eles curam muito' }; return x; }; try { for (let t = 1; t <= 700; t++) f.push(...c.passo(jogo(t)).falas); } finally { delete m.recomendar; } const l = f.filter((x) => x.tipo === 'anticura'); ok.equal(l.length, 1); ok.match(l[0].texto, /Orbe do Oblívio. Eles curam muito/); });
