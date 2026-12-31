@@ -50,4 +50,4 @@ class Rivais {
     return { elo: lerElo(f('SOLORANKED'), 'Solo') || lerElo(f('FLEXRANKED'), 'Flex'), jogos: (m.game_history || []).filter((g) => g.participants && g.participants[0]).map((g) => ({ venceu: /^WIN/i.test(g.participants[0].stats.result), campeao: g.participants[0].champion_id, pos: /ARAM|ARENA/.test(g.game_type) ? null : { TOP: 'top', JUNGLE: 'jungle', MID: 'mid', ADC: 'adc', SUPPORT: 'support' }[g.participants[0].position] || null })) };
   }
 }
-module.exports = { Rivais, eloDe, lerPartidas, rotaPrincipal, encaixe };
+module.exports = { Rivais, lerElo, eloDe, lerPartidas, rotaPrincipal, encaixe };

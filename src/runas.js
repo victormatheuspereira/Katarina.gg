@@ -1,7 +1,7 @@
 'use strict';
 /* Runas: descobre o provável adversário de rota, escolhe a página que mais vence contra ele e grava no cliente do LoL.
  * Só mexe em uma página com o nome do app. Nunca apaga nem troca as páginas do jogador sem ele clicar pedindo. */
-const { NOME } = require('./marca'); const { pegar, mandar } = require('./leitura'); const { POS } = require('./builds');
+const { NOME } = require('./marca'); const { pegar, mandar } = require('./leitura'); const { POS } = require('./builds'); const { tres } = require('./tres'); const PAGINAS = require('../dados/paginas.json').campeoes;
 const POSICOES = ['top', 'jungle', 'mid', 'adc', 'support'];
 const FRAG = [[[5008, 'Força adaptativa', 'AdaptiveForce'], [5005, 'Velocidade de ataque', 'AttackSpeed'], [5007, 'Aceleração de habilidade', 'CDRScaling']], [[5008, 'Força adaptativa', 'AdaptiveForce'], [5010, 'Velocidade de movimento', 'MovementSpeed'], [5001, 'Vida por nível', 'HealthPlus']], [[5011, 'Vida', 'HealthScaling'], [5013, 'Tenacidade', 'Tenacity'], [5001, 'Vida por nível', 'HealthPlus']]].map((l) => l.map(([id, nome, ic]) => ({ id, nome, ic: `perk-images/StatMods/StatMods${ic}Icon.png` })));
 const lerRunas = (r) => r.map((e) => ({ id: e.id, nome: e.name, ic: e.icon, filas: e.slots.map((s) => s.runes.map((x) => ({ id: x.id, nome: x.name, ic: x.icon, desc: x.shortDesc.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() }))) }));
@@ -36,20 +36,12 @@ class Pagina { // confere e edita uma página: {p, s, pr:[4], sr:[2], mod:[3]}
 }
 const ids = (g) => [...g.pr, ...g.sr, ...g.mod], igual = (a, b) => !!a && !!b && [...a].sort().join() === [...b].sort().join();
 
-// Vitória corrigida pelo tamanho da amostra: 60% em 12 partidas não ganha de 54% em 1.300.
-function escolher(lista, minimo = 60) {
-  const jogos = lista.reduce((s, x) => s + x.jogos, 0), media = jogos ? lista.reduce((s, x) => s + x.ganhas, 0) / jogos : .5; if (jogos < minimo) return { opcoes: [], jogos };
-  const vistos = {}, corte = Math.max(40, jogos * .06);
-  const opcoes = lista.filter((x) => x.jogos >= corte).map((x) => ({ ...x, vit: x.ganhas / x.jogos, nota: (x.ganhas + media * 120) / (x.jogos + 120) })).sort((a, b) => b.nota - a.nota).filter((x) => { const k = x.pag.pr[0] + '-' + x.pag.s; return vistos[k] ? false : (vistos[k] = true); }).slice(0, 3);
-  return { opcoes, jogos };
-}
-
 class Runas {
   constructor({ motor, builds, dados, cfg, salvar, mudou, anotar, falar, acesso }) { Object.assign(this, { motor, builds, dados, cfg, salvar, mudou, anotar, falar, acesso }); this.pag = new Pagina(dados.estilos); this.cache = new Map(); this.v = 0; this.limpar(); }
-  limpar() { this.t = { campeao: null, pos: null, alvo: null, provaveis: [], opcoes: [], opcao: 0, pagina: null, origem: null, carregando: false, noCliente: false, erro: null, cheio: null, emSelecao: false, fechado: false }; this.mao = {}; this.posta = null; this.parou = false; this.dito = null; }
+  limpar() { const v = this.t; this.ultimo = v && v.campeao && v.estilo && this.posta && !this.parou && igual(this.posta, ids(v.pagina)) ? { campeao: v.campeao, estilo: v.estilo } : null; this.t = { estilo: null, core: null, misto: false, jeitos: false, campeao: null, pos: null, alvo: null, provaveis: [], opcoes: [], opcao: 0, pagina: null, origem: null, carregando: false, noCliente: false, erro: null, cheio: null, emSelecao: false, fechado: false }; this.mao = {}; this.posta = null; this.parou = false; this.dito = null; }
   nome(id) { return (this.motor.campeao(id) || {}).nome || id; }
   chave() { return this.t.campeao + '|' + this.t.pos; }
-  publico() { const t = this.t; return { ...t, nome: t.campeao && this.nome(t.campeao), alvoNome: t.alvo && this.nome(t.alvo), provaveis: t.provaveis.map((x) => ({ ...x, nome: this.nome(x.id) })), alvoMao: !!this.mao.alvo, temMinha: !!(this.cfg.minhasRunas || {})[this.chave()], parou: this.parou }; }
+  publico() { const t = this.t; return { ...t, nome: t.campeao && this.nome(t.campeao), alvoNome: t.alvo && this.nome(t.alvo), provaveis: t.provaveis.map((x) => ({ ...x, nome: this.nome(x.id) })), alvoMao: !!this.mao.alvo, temMinha: !!(this.cfg.minhasRunas || {})[this.chave()], minha: this.pag.certa((this.cfg.minhasRunas || {})[this.chave()]), parou: this.parou }; }
 
   // Chamado a cada segundo com a seleção de campeões (ou null fora dela).
   async passo(sel) {
@@ -57,19 +49,25 @@ class Runas {
     if (!t.emSelecao) { this.limpar(); this.t.emSelecao = true; } const n = this.t; n.fechado = sel.fechado;
     const pos = this.mao.pos || POS[String(sel.posicao || '').toUpperCase()] || (sel.meu ? minhaRota(sel.meu, sel.aliados, this.dados.rotas) : null);
     n.provaveis = pos ? provaveis(sel.inimigos, pos, this.dados.rotas) : []; if (this.mao.alvo && !sel.inimigos.includes(this.mao.alvo)) delete this.mao.alvo;
-    const alvo = this.mao.alvo || (n.provaveis[0] || {}).id || null; if (n.campeao !== sel.meu || n.pos !== pos || n.alvo !== alvo) { if (n.campeao !== sel.meu) this.mao.pagina = false; await this.montar(sel.meu, pos, alvo); }
+    const alvo = this.mao.alvo || (n.provaveis[0] || {}).id || null; if (n.campeao !== sel.meu || n.pos !== pos || n.alvo !== alvo) { if (n.campeao !== sel.meu) { this.mao.pagina = false; delete this.mao.escolha; delete this.mao.estilo; } await this.montar(sel.meu, pos, alvo); }
     if (!sel.aram && sel.fechado && this.cfg.runasAuto !== false && !this.parou && !this.t.carregando && !this.t.cheio && this.t.pagina && !igual(this.posta, ids(this.t.pagina)) && Date.now() > (this.espera || 0)) await this.aplicar({ auto: true });
   }
   async confronto(eu, pos, alvo) { const k = [eu, pos, alvo].join('|'); if (!this.cache.has(k)) { const p = this.builds.confronto(eu, pos, alvo); this.cache.set(k, p); p.catch(() => setTimeout(() => this.cache.delete(k), 5000)); } return this.cache.get(k); }
   async montar(campeao, pos, alvo) {
     const v = ++this.v, t = this.t; Object.assign(t, { campeao, pos, alvo, erro: null, noCliente: false }); if (!campeao) { Object.assign(t, { opcoes: [], pagina: null, origem: null, carregando: false }); return this.mudou(); }
-    const geral = this.builds.de(campeao, pos), base = geral && this.pag.certa(geral.runas); let r = { opcoes: [], jogos: 0 }, falhou = false;
-    if (alvo) { t.carregando = true; this.mudou(); try { const l = await this.confronto(campeao, pos, alvo); r = escolher(l.map((x) => ({ ...x, pag: this.pag.certa(x.pag) })).filter((x) => x.pag)); } catch (e) { falhou = true; this.anotar('RUNAS', 'sem dados do confronto: ' + e.message); } if (v !== this.v) return; }
-    t.carregando = false; t.opcoes = r.opcoes.length ? r.opcoes : base ? [{ pag: base, geral: true }] : []; t.pouco = !!alvo && !falhou && !r.opcoes.length; t.semNet = falhou;
+    const geral = this.builds.de(campeao, pos), base = geral && this.pag.certa(geral.runas), pp = this.guardadas(), certas = (l) => l.map((x) => ({ ...x, pag: this.pag.certa(x.pag) })).filter((x) => x.pag); let conf = [], falhou = false;
+    if (alvo) { t.carregando = true; this.mudou(); try { conf = certas(await this.confronto(campeao, pos, alvo)); } catch (e) { falhou = true; this.anotar('RUNAS', 'sem dados do confronto: ' + e.message); } if (v !== this.v) return; }
+    t.carregando = false; t.opcoes = tres(conf, certas(pp.paginas || []), pp.estilos); t.misto = new Set(Object.values(pp.estilos || {})).size > 1; t.jeitos = pp.cores && pp.cores.AP && pp.cores.AD && Math.min(pp.cores.AP.jogos, pp.cores.AD.jogos) >= 100 && pp.ap >= .15 && pp.ap <= .85 ? true : t.misto;
+    if (base && t.opcoes.length < 3 && !t.opcoes.some((x) => x.pag.pr[0] === base.pr[0] && x.pag.s === base.s)) t.opcoes.push({ pag: base, geral: true });
+    t.pouco = !!alvo && !falhou && !t.opcoes.some((x) => x.fonte === 'confronto'); t.semNet = falhou;
     if (this.mao.pagina) return this.mudou(); // ele montou a dele: a sugestão muda, a página não
+    const e = this.mao.escolha; if (e) { const q = [(x) => e.estilo && x.estilo === e.estilo, (x) => x.pag.pr[0] === e.runa].map((f) => t.opcoes.findIndex(f)).find((k) => k >= 0); return this.usar(q || 0); } // trocou o rival: fica o jeito que ele escolheu
     const minha = this.pag.certa((this.cfg.minhasRunas || {})[this.chave()]); this.usar(minha ? 'minha' : 0);
   }
-  usar(q) { const t = this.t; if (q === 'minha') { const m = this.pag.certa((this.cfg.minhasRunas || {})[this.chave()]); if (m) Object.assign(t, { pagina: m, origem: 'minha', opcao: null }); } else if (t.opcoes[q]) Object.assign(t, { pagina: t.opcoes[q].pag, origem: 'sugestao', opcao: q }); else Object.assign(t, { pagina: null, origem: null }); t.noCliente = !!t.pagina && igual(this.posta, ids(t.pagina)); this.mudou(); }
+  guardadas() { return (PAGINAS[this.t.campeao] || {})[this.t.pos] || {}; }
+  // A runa principal diz se a partida é de AP ou de AD; os itens da loja e o coach seguem isso.
+  marcar() { const t = this.t, pp = this.guardadas(), c = (pp.cores || {}); t.estilo = (t.jeitos && ((t.misto && t.pagina && pp.estilos[t.pagina.pr[0]]) || this.mao.estilo)) || null; t.core = (t.estilo && c[t.estilo]) || null; }
+  usar(q) { const t = this.t; if (q === 'minha') { const m = this.pag.certa((this.cfg.minhasRunas || {})[this.chave()]); if (m) Object.assign(t, { pagina: m, origem: 'minha', opcao: null }); } else if (t.opcoes[q]) Object.assign(t, { pagina: t.opcoes[q].pag, origem: 'sugestao', opcao: q }); else Object.assign(t, { pagina: null, origem: null }); this.marcar(); t.noCliente = !!t.pagina && igual(this.posta, ids(t.pagina)); this.mudou(); }
 
   // Pedidos da tela
   async agir(d) {
@@ -77,8 +75,9 @@ class Runas {
     if (d.campeao !== undefined && !t.emSelecao) { this.mao = {}; const c = this.motor.campeao(d.campeao); if (!c) return; const r = this.dados.rotas[c.id] || {}, pos = POSICOES.slice().sort((a, b) => (r[b] || 0) - (r[a] || 0))[0]; if (POSICOES.includes(d.posLivre)) return this.montar(c.id, d.posLivre, null); await this.montar(c.id, pos, null); }
     else if (POSICOES.includes(d.pos)) { this.mao.pos = d.pos; if (!t.emSelecao) await this.montar(t.campeao, d.pos, t.alvo); }
     else if (d.alvo !== undefined) { const c = d.alvo && this.motor.campeao(d.alvo); if (d.alvo && !c) return; this.mao.alvo = c ? c.id : null; this.mao.pagina = false; const id = c ? c.id : (t.provaveis[0] || {}).id || null; await this.montar(t.campeao, t.pos, id); }
-    else if (d.usar !== undefined) { this.mao.pagina = d.usar !== 0; this.usar(d.usar); }
-    else if (d.mexer && t.pagina) { this.mao.pagina = true; Object.assign(t, { pagina: this.pag.mexer(t.pagina, d.mexer), origem: 'mao', opcao: null }); t.noCliente = igual(this.posta, ids(t.pagina)); this.espera = Date.now() + 1500; this.mudou(); }
+    else if (d.usar !== undefined) { const o = t.opcoes[d.usar]; this.mao.pagina = d.usar === 'minha'; if (o && d.usar !== 0) this.mao.escolha = { runa: o.pag.pr[0], estilo: o.estilo }; else delete this.mao.escolha; this.usar(d.usar); }
+    else if (['AP', 'AD'].includes(d.estilo) && t.jeitos) { this.mao.estilo = d.estilo; const k = t.opcoes.findIndex((x) => t.misto && x.estilo === d.estilo); if (k >= 0) { this.mao.pagina = false; this.mao.escolha = { runa: t.opcoes[k].pag.pr[0], estilo: d.estilo }; this.usar(k); } else { this.marcar(); this.mudou(); } }
+    else if (d.mexer && t.pagina) { this.mao.pagina = true; Object.assign(t, { pagina: this.pag.mexer(t.pagina, d.mexer), origem: 'mao', opcao: null }); this.marcar(); t.noCliente = igual(this.posta, ids(t.pagina)); this.espera = Date.now() + 1500; this.mudou(); }
     else if (d.salvar && t.pagina) { this.cfg.minhasRunas = { ...this.cfg.minhasRunas, [this.chave()]: t.pagina }; t.origem = 'minha'; this.salvar(); this.mudou(); }
     else if (d.apagar) { delete (this.cfg.minhasRunas || {})[this.chave()]; this.salvar(); this.mao.pagina = false; this.usar(0); }
     else if (d.aplicar) { this.parou = false; await this.aplicar({ trocar: !!d.trocar }); if (this.t.erro) throw new Error(this.t.erro); }
@@ -106,4 +105,4 @@ class Runas {
     } catch (e) { t.erro = /HTTP|ECONN|tempo/.test(e.message) ? 'O cliente do LoL não respondeu. Tente de novo.' : e.message; this.espera = Date.now() + 4000; this.anotar('ERRO', 'runas ' + e.message); } finally { this.gravando = false; this.mudou(); }
   }
 }
-module.exports = { Runas, Pagina, lerRunas, chances, provaveis, minhaRota, escolher, ids, FRAG, POSICOES };
+module.exports = { Runas, Pagina, lerRunas, chances, provaveis, minhaRota, ids, FRAG, POSICOES };

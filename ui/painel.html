@@ -2,14 +2,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://ddragon.leagueoflegends.com; style-src 'self' 'unsafe-inline'; media-src 'self' blob:">
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="painel.css"><link rel="stylesheet" href="rivais.css"></head><body>
 <div id="splash"></div>
-<div id="barra"><div id="logo"></div>
+<div id="barra"><div id="logo"></div><div class="nome" id="nome"></div>
+<label class="busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input type="text" id="busca" list="lbusca" aria-label="Buscar campeão" placeholder="Buscar campeão" autocomplete="off"><datalist id="lbusca"></datalist></label>
 <button id="mic" aria-label="Perguntar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <button id="mudo" aria-label="Silenciar o coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke-linejoin="round"/><path class="som" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="corte" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button>
 <button id="simula" data-a="demo" aria-label="Partida simulada"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.500v15a1 1 0 0 0 1.500.86l12-7.500a1 1 0 0 0 0-1.720l-12-7.500A1 1 0 0 0 7 4.500z"/></svg></button>
 <button id="simselva" data-a="demoselva" aria-label="Simular na selva"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l5.500 7H15l4.500 6H14v6h-4v-6H4.500L9 9H6.500z"/></svg></button>
-<button class="fim" data-a="diario" aria-label="Diário de testes"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4.500l2 2.500H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button></div>
-<header><div class="nome" id="nome"></div><nav role="tablist"><button data-aba="partida" class="on">Partida</button><button data-aba="coach">Coach</button><button data-aba="campeoes">Campeões</button><button data-aba="runas">Runas</button><button data-aba="historico">Histórico</button><button data-aba="ajustes">Ajustes</button></nav></header>
+<button data-a="diario" aria-label="Diário de testes"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4.500l2 2.500H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button><button id="conta" data-aba="perfil"></button></div>
+<header><nav role="tablist"><button data-aba="perfil" class="on">Perfil</button><button data-aba="partida">Ao vivo</button><button data-aba="campeoes">Campeões</button><button data-aba="runas">Runas</button><button data-aba="historico">Análises</button><button data-aba="coach">Coach</button><button data-aba="ajustes">Ajustes</button></nav></header>
 <main id="tela"></main>
 <aside id="lado"><div class="eu"><div class="rosto"><img id="face" alt=""><i id="luz"></i></div><div><b id="quem"></b><small id="situ"></small></div></div><div id="lista"></div></aside>
 <footer id="rodape"></footer>
-<script src="logo.js"></script><script src="comum.js"></script><script src="voz.js"></script><script src="rivais.js"></script><script src="campeoes.js"></script><script src="runas.js"></script><script src="painel.js"></script></body></html>
+<script src="logo.js"></script><script src="comum.js"></script><script src="voz.js"></script><script src="rivais.js"></script><script src="campeoes.js"></script><script src="perfil.js"></script><script src="runas.js"></script><script src="painel.js"></script></body></html>

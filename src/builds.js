@@ -43,8 +43,11 @@ class Builds {
   }
   async ligar() { if (!this.pronto) { await this.rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: NOME, version: '0.1.0' } }); this.pronto = true; } }
   async confronto(eu, pos, alvo) { // páginas de runas usadas neste confronto, com partidas e vitórias
+    return ((await this.guia(eu, pos, alvo)).runes || []).map((x) => ({ jogos: x.play, ganhas: x.win, pag: { p: x.primary_page_id, pr: x.primary_rune_ids, s: x.secondary_page_id, sr: x.secondary_rune_ids, mod: x.stat_mod_ids } }));
+  }
+  async guia(eu, pos, alvo) {
     await this.ligar(); const r = await this.rpc('tools/call', { name: 'lol_get_lane_matchup_guide', arguments: { position: pos, my_champion: noGuia(eu), opponent_champion: noGuia(alvo), client_app: NOME + '/0.1.0' } }, 3); if (r.isError) throw new Error(r.content[0].text.slice(0, 200));
-    return (JSON.parse(r.content[0].text).data.runes || []).map((x) => ({ jogos: x.play, ganhas: x.win, pag: { p: x.primary_page_id, pr: x.primary_rune_ids, s: x.secondary_page_id, sr: x.secondary_rune_ids, mod: x.stat_mod_ids } }));
+    return JSON.parse(r.content[0].text).data;
   }
   // Lista de força por rota (tier list) do patch: posição, vitória, escolha e banimento.
   async forca(campeoes) {

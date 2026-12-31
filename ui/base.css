@@ -1,6 +1,6 @@
-/* Visual inspirado no Riot Client: grafite, branco e dourado, cantos redondos. Tudo desenhado aqui, sem arquivos da Riot. */
+/* Azul-noite, branco e dourado, em cartões e listas. Tudo desenhado aqui, sem arquivos da Riot ou de outros apps. */
 @font-face{font-family:Inter;font-weight:100 900;src:url(fontes/inter-latin-wght-normal.woff2)}
-:root{--fundo:#111;--painel:#1F1F1F;--sobe:#2B2B2B;--linha:rgba(255,255,255,.09);--ouro:#C89B3C;--ouro2:#8A6A22;--texto:#F9F9F9;--suave:#A6A6A6;--verm:#E0383E;--ad:#F09A5B;--ap:#77B4FF;--ok:#1FB37A}
+:root{--fundo:#0E1118;--painel:#171B24;--sobe:#212734;--linha:rgba(255,255,255,.08);--ouro:#D2A443;--ouro2:#8A6A22;--texto:#EDF0F6;--suave:#98A0B3;--verm:#E5484D;--ad:#F09A5B;--ap:#77B4FF;--ok:#2BC48F}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:500 14px/1.45 Inter,system-ui,sans-serif;color:var(--texto);-webkit-user-select:none;cursor:default}
 h1,h2,h3{font-weight:700;line-height:1.1;color:#fff}
@@ -10,4 +10,4 @@ button,input,select{font:inherit;color:inherit}
 .ad{color:var(--ad)}.ap{color:var(--ap)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-#cad{position:absolute;top:0;width:20px;height:20px;padding:3px;border:0;border-radius:6px;background:rgba(17,17,17,.88);color:#d0d0d0;cursor:pointer;z-index:9;-webkit-app-region:no-drag}#cad svg{display:block;width:14px;height:14px}#cad:hover{color:#fff}#cad.solto{background:var(--ouro);color:#111}#cad.mapa{left:0}#cad.overlay{top:10px;right:14px}
+#cad{position:absolute;top:0;width:20px;height:20px;padding:3px;border:0;border-radius:6px;background:rgba(14,17,24,.88);color:#d0d0d0;cursor:pointer;z-index:9;-webkit-app-region:no-drag}#cad svg{display:block;width:14px;height:14px}#cad:hover{color:#fff}#cad.solto{background:var(--ouro);color:#111}#cad.mapa{left:0}#cad.overlay{top:10px;right:14px}

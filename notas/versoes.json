@@ -51,5 +51,12 @@
   "instalador": "dmg",
   "icone": "recursos/icone.icns",
   "atualizacao": "atualizacoes/Atualizacao-LOL-Coach-0.1.8.zip"
+ },
+ {
+  "versao": "0.1.9",
+  "titulo": "Perfil automático e visual novo",
+  "instalador": "dmg",
+  "icone": "recursos/icone.icns",
+  "atualizacao": "atualizacoes/Atualizacao-LOL-Coach-0.1.9.zip"
  }
 ]

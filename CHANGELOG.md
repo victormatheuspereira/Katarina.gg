@@ -1,5 +1,15 @@
 # Versões
 
+## 0.1.9: Perfil automático e visual novo
+
+- Reconhece a conta aberta no LoL e busca elo e histórico
+- Perfil com as últimas 20 partidas, campeões e rotas
+- Partida completa com os dois times
+- Três runas para cada confronto, com AP e AD em quem joga dos dois jeitos
+- Itens da loja e coach seguem a runa escolhida
+- O app vale para um patch do LoL e pede atualização quando o jogo muda
+- Abas no topo, busca de campeão e tema azul-noite
+
 ## 0.1.8: Seleção completa e comparação na partida
 
 - Feitiços e itens da loja entram no cliente ao confirmar o campeão
