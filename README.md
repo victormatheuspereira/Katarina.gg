@@ -61,6 +61,6 @@ Gerar uma atualização exige a chave privada, que não está neste repositório
 
 ## Versões
 
-Veja o [CHANGELOG](CHANGELOG.md). Cada versão tem um commit e uma etiqueta. As versões até a 0.1.7 foram recuperadas dos arquivos entregues; testes e ferramentas entram a partir da 0.1.7.
+Veja o [CHANGELOG](CHANGELOG.md). Cada versão tem um commit próprio. As versões até a 0.1.7 foram recuperadas dos arquivos entregues; testes e ferramentas entram a partir da 0.1.7.
 
 LOL Coach não é endossado pela Riot Games. League of Legends é marca da Riot Games, Inc.
