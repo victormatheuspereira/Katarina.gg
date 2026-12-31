@@ -1,0 +1,11 @@
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DD = 'https://ddragon.leagueoflegends.com/cdn/'; let PATCH = '16.24.1';
+const icItem = (id, n = '') => `<img class="ic" alt="${esc(n)}" title="${esc(n)}" src="${DD}${PATCH}/img/item/${id}.png">`;
+const icCamp = (id, n = '') => `<img class="ic" alt="${esc(n)}" title="${esc(n)}" src="${DD}${PATCH}/img/champion/${id}.png">`;
+const splash = (id) => `${DD}img/champion/splash/${id}_0.jpg`;
+const relogio = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+const ouro = (n) => Math.round(n).toLocaleString('pt-BR');
+const maiusc = (t) => (t ? t[0].toUpperCase() + t.slice(1) : '');
+const ROTA = { TANQUE: 'Tanque', SUPORTE: 'Suporte', ASSASSINO: 'Assassino', LUTADOR: 'Lutador', LETAL: 'Letalidade' }; const nomeRota = (r) => ROTA[r] || r;

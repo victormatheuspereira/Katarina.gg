@@ -1,0 +1,57 @@
+'use strict';
+/* Selva: rota de campos e relógio de volta. Só acompanha os campos do SEU lado que VOCÊ limpou (a regra da Riot proíbe
+ * mostrar informação do outro time que o jogador não viu). Tempos do patch 26: menores 0:55 e 1:07, voltam em 2:15; azul e vermelho em 5:00. */
+const T = 14870, P = (x, y) => ({ x: x / T, y: 1 - y / T });
+const LADO = {
+  ORDER: { azul: P(3821, 7901), gromp: P(2110, 8450), lobos: P(3780, 6443), raptores: P(6823, 5457), vermelho: P(7765, 4020), krugs: P(8482, 2705) },
+  CHAOS: { azul: P(11031, 6990), gromp: P(12703, 6443), lobos: P(11008, 8387), raptores: P(7986, 9471), vermelho: P(7101, 10900), krugs: P(6317, 12146) },
+};
+const RIO = { cima: P(4400, 9600), baixo: P(10500, 5170) };
+const OBJ = { dragao: P(9866, 4414), anciao: P(9866, 4414), barao: P(5007, 10471), arauto: P(5007, 10471), larvas: P(5007, 10471) };
+const NOMES = { azul: 'Azul', gromp: 'Gromp', lobos: 'Lobos', raptores: 'Raptores', vermelho: 'Vermelho', krugs: 'Krugs', cima: 'Caranguejo de cima', baixo: 'Caranguejo de baixo' };
+const FALADO = { azul: 'o azul', gromp: 'o Gromp', lobos: 'os lobos', raptores: 'os raptores', vermelho: 'o vermelho', krugs: 'os Krugs', cima: 'o caranguejo de cima', baixo: 'o caranguejo de baixo' };
+const NASCE = { azul: 55, vermelho: 55, lobos: 55, raptores: 55, gromp: 67, krugs: 67, cima: 175, baixo: 175 }, VOLTA = { azul: 300, vermelho: 300, lobos: 135, raptores: 135, gromp: 135, krugs: 135, cima: 150, baixo: 150 };
+const ORDEM = ['azul', 'gromp', 'lobos', 'raptores', 'vermelho', 'krugs', 'cima', 'baixo'];
+const PET = new Set([1101, 1102, 1103, 1105, 1106, 1107]);
+const ehSelva = (eu) => eu.posicao === 'JUNGLE' || (!eu.posicao && eu.itens.some((i) => PET.has(i)));
+
+class Selva {
+  constructor() { this.campos = Object.fromEntries(ORDEM.map((id) => [id, { em: NASCE[id], feito: 0 }])); this.janela = []; this.ultima = -99; this.marcas = []; this.primeira = null; this.ant = null; }
+  // Começa do lado oposto à rota mais fácil de ajudar, para terminar perto dela.
+  planejar(p, motor) {
+    const nota = (pos) => { const a = p.aliados.filter((j) => pos.includes(j.posicao)), i = p.inimigos.filter((j) => pos.includes(j.posicao)); const c = (j) => motor.campeao(j.campeao) || {}; return { n: a.reduce((s, j) => s + (c(j).cc || 0), 0) / (a.length || 1) + i.reduce((s, j) => s + (3 - (c(j).resist || 1)), 0) / (i.length || 1), quem: a.map((j) => c(j).nome).filter(Boolean) }; };
+    const cima = nota(['TOP']), baixo = nota(['BOTTOM', 'UTILITY']), fim = baixo.n >= cima.n ? 'baixo' : 'cima'; const azulEmCima = p.eu.time === 'ORDER', comecaAzul = (fim === 'baixo') === azulEmCima;
+    this.primeira = comecaAzul ? ['azul', 'gromp', 'lobos', 'raptores', 'vermelho', 'krugs'] : ['vermelho', 'krugs', 'raptores', 'lobos', 'gromp', 'azul'];
+    const q = (fim === 'baixo' ? baixo : cima).quem.slice(0, 2).join(' e '); this.fala = `Você está na selva. Começa ${comecaAzul ? 'no azul' : 'no vermelho'}, faz os campos em ordem e termina ${fim === 'baixo' ? 'embaixo' : 'em cima'}${q ? `, perto de ${q}, que é a rota mais fácil de ajudar` : ''}.`;
+  }
+  pos(id, time) { return RIO[id] || LADO[time][id]; }
+  // Campo limpo agora. Quem marca é o ouro que entrou (estimativa) ou o seu atalho.
+  marcar(id, seg, auto = false) { const c = this.campos[id]; if (!c) return; this.marcas.push({ id, em: c.em, feito: c.feito, onde: this.onde }); c.em = seg + VOLTA[id]; c.feito++; this.onde = id; this.ultima = seg; this.janela = []; this.auto = auto; this.novo = id; if (this.primeira) { this.primeira = this.primeira.filter((x) => x !== id); if (!this.primeira.length) this.primeira = null; } }
+  desfazer() { const m = this.marcas.pop(); if (m) { Object.assign(this.campos[m.id], { em: m.em, feito: m.feito }); this.onde = m.onde; } }
+  caminho(p, objetivos = [], n = 3) {
+    const seg = p.seg, time = p.eu.time; let l = []; if (this.primeira && seg < 300) l = [...this.primeira]; else this.primeira = null;
+    let t = seg, onde = p.eu.morto || !this.onde ? (time === 'ORDER' ? { x: .04, y: .96 } : { x: .96, y: .04 }) : this.pos(this.onde, time); const perto = objetivos.find((o) => !o.vivo && o.em <= 75); const lado = perto && (['dragao', 'anciao'].includes(perto.id) ? 1 : -1);
+    const usados = new Set(l);
+    while (l.length < n) {
+      const op = ORDEM.slice(0, 6).filter((id) => !usados.has(id)).map((id) => { const q = this.pos(id, time), anda = Math.hypot(q.x - onde.x, q.y - onde.y) * T * 1.3 / 400, espera = Math.max(0, this.campos[id].em - (t + anda)), doLado = lado && Math.sign(q.x + q.y - 1) === lado; return { id, q, anda, espera, custo: anda + espera * 1.1 - (NASCE[id] === 55 && VOLTA[id] === 300 ? 10 : 0) - (doLado ? 12 : 0) }; }).sort((a, b) => a.custo - b.custo)[0];
+      if (!op) break; l.push(op.id); usados.add(op.id); t += op.anda + op.espera + 9; onde = op.q;
+    }
+    return l.slice(0, n);
+  }
+  passo(p, objetivos, motor) {
+    this.novo = null; const eu = p.eu, a = this.ant; if (this.fala === undefined) this.planejar(p, motor);
+    if (a) {
+      const dt = p.seg - a.seg, ganho = eu.ouro - a.ouro, luta = eu.kills > a.kills || eu.assist > a.assist || p.eventos.length > a.ev;
+      if (luta || ganho < 0 || ganho > 260 || eu.morto) { this.janela = []; this.calmo = p.seg + 3; } else if (dt > 0) { this.janela.push({ t: p.seg, g: dt > 10 ? 0 : Math.max(-4, ganho - 2.6 * dt) }); this.janela = this.janela.filter((x) => p.seg - x.t <= 8); }
+      const soma = this.janela.reduce((s, x) => s + x.g, 0), salto = ganho - 2.6 * dt;
+      if (soma >= 46 && p.seg >= 60 && p.seg - this.ultima >= 12 && p.seg >= (this.calmo || 0)) {
+        const vivos = ORDEM.slice(0, 6).filter((id) => this.campos[id].em <= p.seg), prox = this.caminho(p, objetivos, 6).filter((id) => vivos.includes(id)); let id = prox[0];
+        const b = prox.filter((x) => VOLTA[x] === 300); if (salto >= 86 && salto <= 97 && b.length) id = b[0]; else if (salto >= 77 && salto < 86 && vivos.includes('gromp')) id = 'gromp';
+        if (id) this.marcar(id, p.seg, true);
+      }
+    }
+    this.ant = { seg: p.seg, ouro: eu.ouro, kills: eu.kills, assist: eu.assist, ev: p.eventos.length };
+    const rota = this.caminho(p, objetivos); return { rota, nomes: rota.map((x) => NOMES[x]), pontos: ORDEM.map((id, k) => { const c = this.campos[id], em = Math.ceil(c.em - p.seg); return { id, nome: NOMES[id], n: k + 1, ...this.pos(id, eu.time), em, vivo: em <= 0, prox: rota.indexOf(id) + 1, rio: k > 5 }; }).filter((x) => !x.rio || p.seg > 120), objetivos: objetivos.filter((o) => OBJ[o.id] && (o.vivo || o.em < 330)).map((o) => ({ ...o, ...OBJ[o.id] })).filter((o, k, l) => l.findIndex((z) => z.x === o.x) === k), novo: this.novo };
+  }
+}
+module.exports = { Selva, ehSelva, NOMES, FALADO, ORDEM, VOLTA };

@@ -1,0 +1,8 @@
+# chave que assina as atualizações: nunca enviar
+chave/
+*.pem
+!dados/chave-publica.pem
+node_modules/
+build/
+entrega/
+prints/

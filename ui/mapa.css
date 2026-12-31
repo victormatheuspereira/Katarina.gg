@@ -1,0 +1,10 @@
+html,body{background:transparent;height:100%;overflow:hidden}
+#m{position:absolute;inset:0}
+.p{position:absolute;transform:translate(-50%,-50%);font:600 11px/1 Texto;color:#fff;background:rgba(8,18,23,.86);padding:3px 4px 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.p.vivo{width:9px;height:9px;padding:0;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px rgba(8,18,23,.8)}
+.p.logo{color:#ffd27a}.p.obj{background:rgba(8,18,23,.86);color:var(--ap)}
+.p.n1{width:20px;height:20px;padding:4px 0 0;text-align:center;border-radius:50%;background:var(--coral);color:#fff;box-shadow:0 0 0 2px rgba(8,18,23,.8);font-size:13px}
+.p.n2{box-shadow:0 0 0 2px rgba(8,18,23,.8),0 0 0 4px var(--coral)}
+.mover #m{outline:2px dashed var(--ap);outline-offset:-2px;background:rgba(110,195,255,.12);-webkit-app-region:drag}
+.mover .p{width:auto;height:auto;padding:3px 5px;border-radius:0;background:rgba(8,18,23,.86);color:#fff;box-shadow:none}
+#ctl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:4px;-webkit-app-region:no-drag}#ctl button{border:0;background:var(--ap);color:#0d1b22;font-weight:600;padding:7px 11px;white-space:nowrap}

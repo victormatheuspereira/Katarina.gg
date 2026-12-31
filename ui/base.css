@@ -1,0 +1,14 @@
+@font-face{font-family:Titulo;font-weight:700;src:url(fontes/big-shoulders-display-latin-700-normal.woff2)}
+@font-face{font-family:Titulo;font-weight:800;src:url(fontes/big-shoulders-display-latin-800-normal.woff2)}
+@font-face{font-family:Texto;font-weight:400;src:url(fontes/barlow-latin-400-normal.woff2)}
+@font-face{font-family:Texto;font-weight:500;src:url(fontes/barlow-latin-500-normal.woff2)}
+@font-face{font-family:Texto;font-weight:600;src:url(fontes/barlow-latin-600-normal.woff2)}
+:root{--fundo:#0D1B22;--painel:#12252E;--linha:#2A4550;--texto:#DDEBEC;--suave:#9DB5BA;--coral:#FF4F5E;--ad:#FF8A3D;--ap:#6EC3FF;--ok:#7FD8A4;--corte:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:500 15px/1.4 Texto,system-ui,sans-serif;color:var(--texto);-webkit-user-select:none;cursor:default}
+h1,h2,h3{font-family:Titulo;font-weight:800;line-height:1;letter-spacing:.005em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ap);outline-offset:2px}
+[hidden]{display:none!important}
+.ad{color:var(--ad)}.ap{color:var(--ap)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
