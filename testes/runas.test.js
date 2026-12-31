@@ -45,6 +45,7 @@ const { resumir, lerPartida, lerMinhas: lerM, Minhas } = require('../src/minhas'
 test('perfil: resumo por campeão e por rota', () => {
   const g = (i, c, win, lane) => ({ gameId: i, gameCreation: i, gameDuration: 1800, mapId: 11, queueId: 420, participantIdentities: [{ participantId: 1, player: { puuid: 'a' } }], participants: [{ participantId: 1, championId: c, spell1Id: 4, spell2Id: 14, stats: { win, kills: 6, deaths: 3, assists: 6, totalMinionsKilled: 210 }, timeline: { lane, role: 'SOLO' } }] });
   const l = lerM({ games: { games: [g(1, 5, true, 'MIDDLE'), g(2, 5, false, 'MIDDLE'), g(3, 9, true, 'TOP')] } }, 'a'), r = resumir(l);
+  ok.equal(lerM({ games: { games: [g(1, 5, true, 'MIDDLE'), { ...g(2, 5, false, 'MIDDLE'), gameMode: 'PRACTICETOOL', queueId: 0 }, { ...g(3, 5, false, 'MIDDLE'), queueId: 3140 }] } }, 'a').length, 1); // treino não conta
   ok.equal(l[0].fila, 'Ranqueada solo'); ok.deepEqual(l[0].feiticos, [4, 14]); ok.equal(r.n, 3); ok.equal(r.v, 2); ok.equal(r.kda.razao, 4); ok.deepEqual([r.campeoes[0].id, r.campeoes[0].n, r.campeoes[0].v], [5, 2, 1]); ok.equal(r.rotas[0].pos, 'mid'); ok.equal(resumir([]), null);
 });
 test('partida inteira: o meu time vem primeiro', () => {

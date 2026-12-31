@@ -77,5 +77,14 @@
   "icone": "recursos/icone.icns",
   "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.1.zip",
   "commit": "774db9a75132792dbf067a3151d0aef2dc37a233"
+ },
+ {
+  "versao": "0.2.2",
+  "titulo": "Coach com mais vida, a adaga e o Windows",
+  "nome": "katarina.gg",
+  "instalador": "dmg",
+  "icone": "recursos/icone-adaga.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.2.zip"
  }
 ]

@@ -30,6 +30,7 @@ def titulo(x):
 def esperados(x):
     n = x.get("nome", "LOL Coach").replace(" ", "-") + "-" + x["versao"]
     nomes = [f"{n}-{p}.{x['instalador']}" for p in ("Apple-Silicon", "Intel")] if x.get("instalador") else []
+    nomes += [n + "-Windows.exe"] if x.get("windows") else []
     return nomes + ([os.path.basename(x["atualizacao"])] if x.get("atualizacao") else [])
 
 
@@ -40,7 +41,7 @@ def pronto(x, tags):
     return bool(r["body"].strip()) and set(esperados(x)) <= {a["name"] for a in r["assets"]}
 
 
-AVISO = "> **Os instaladores (.dmg) desta versão ainda estão sendo montados** e entram aqui em alguns minutos. O arquivo de atualização já está disponível.\n\n"
+AVISO = "> **Os instaladores desta versão ainda estão sendo montados** e entram aqui em alguns minutos. O arquivo de atualização já está disponível.\n\n"
 
 
 def publicar(x, pasta, tags, parcial=False):

@@ -1,7 +1,8 @@
 # Versões
 
-## 0.2.2: Coach com mais vida e a adaga
+## 0.2.2: Coach com mais vida, a adaga e o Windows
 
+- Agora também no Windows, com instalador .exe
 - Comemora com você: abates seguidos, sequência, torre, inibidor, ace e vitória
 - Quando você morre, acalma e diz quanto farm falta para fechar o item
 - Avisa quando três ou mais inimigos caem, quando o seu rival de rota morre e quando a ultimate chega
@@ -15,6 +16,8 @@
 - Na partida, os avisos do coach são só por voz: na tela ficam os itens a comprar, o tempo dos objetivos e os campos da selva
 - Com a build completa, o painel mostra o tempo dos próximos objetivos
 - No histórico, os itens não ficam mais por baixo dos nomes dos jogadores
+- Se o Mac disser que falta a Gravação de Tela com ela já ligada, um botão refaz a permissão
+- Partidas do modo de treino não contam mais no histórico nem nas vitórias
 
 ## 0.2.1: Pool Lab, filtro por elo e palpite de objetivo
 

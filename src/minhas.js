@@ -5,8 +5,10 @@ const lugar = (t = {}) => (t.lane === 'JUNGLE' ? 'jungle' : t.lane === 'TOP' ? '
 const FILAS = { 0: 'Personalizada', 400: 'Normal alternada', 420: 'Ranqueada solo', 430: 'Normal às cegas', 440: 'Ranqueada flex', 450: 'ARAM', 480: 'Partida rápida', 490: 'Normal', 700: 'Clash', 900: 'URF', 1700: 'Arena', 1900: 'URF' }, ROTAS = ['top', 'jungle', 'mid', 'adc', 'support'], PAG = 20, MAXIMO = 100;
 const nomeFila = (g) => FILAS[g.queueId] || (g.mapId === 12 ? 'ARAM' : g.mapId === 11 ? 'Normal' : 'Outro modo');
 const itensDe = (s) => [0, 1, 2, 3, 4, 5].map((k) => s['item' + k]).filter(Boolean), csDe = (s) => (s.totalMinionsKilled || 0) + (s.neutralMinionsKilled || 0), kdaDe = (s) => [s.kills || 0, s.deaths || 0, s.assists || 0];
+// Modo de treino não é partida: não entra no histórico nem na taxa de vitórias.
+const treino = (g) => g.gameMode === 'PRACTICETOOL' || g.queueId === 3140;
 function lerMinhas(h, puuid) {
-  return (((h || {}).games || {}).games || []).filter((g) => (g.gameDuration || 0) > 300).sort((a, b) => (b.gameCreation || 0) - (a.gameCreation || 0)).map((g) => {
+  return (((h || {}).games || {}).games || []).filter((g) => (g.gameDuration || 0) > 300 && !treino(g)).sort((a, b) => (b.gameCreation || 0) - (a.gameCreation || 0)).map((g) => {
     const i = (g.participantIdentities || []).find((x) => x.player && x.player.puuid === puuid), p = (g.participants || []).length === 1 ? g.participants[0] : (g.participants || []).find((x) => i && x.participantId === i.participantId); if (!p) return null; const s = p.stats || {}, min = g.gameDuration / 60, cs = csDe(s);
     return { id: g.gameId || null, fila: nomeFila(g), quando: g.gameCreation || 0, seg: g.gameDuration, mapa: g.mapId, campeao: p.championId, nivel: s.champLevel || null, feiticos: [p.spell1Id, p.spell2Id].filter(Boolean), runas: [s.perk0, s.perkSubStyle].filter(Boolean), dano: s.totalDamageDealtToChampions || 0, ouroMin: Math.round((s.goldEarned || 0) / min), venceu: !!s.win, kda: kdaDe(s), cs, csMin: +(cs / min).toFixed(1), visaoMin: +((s.visionScore || 0) / min).toFixed(2), pos: g.mapId === 11 ? lugar(p.timeline) : null, itens: itensDe(s) };
   }).filter(Boolean);
