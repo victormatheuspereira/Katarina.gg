@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), { Worker } = require('worker_t
 const { NOME } = require('./marca'); const { Motor } = require('./motor'); const { Builds } = require('./builds'); const { lerItens } = require('./ler-itens');
 const { Coach, MODULOS } = require('./coach'); const { pegar, resumir } = require('./leitura'); const { Selecao } = require('./selecao'); const { Simulador } = require('./simulador'); const perguntas = require('./perguntas'); const { Voz } = require('./voz'); const { VOZES } = require('./vozes'); const { ORDEM } = require('./selva');
 const API_JOGO = process.env.LOLCOACH_API || 'https://127.0.0.1:2999/liveclientdata/allgamedata';
-if (process.env.LOLCOACH_DADOS) app.setPath('userData', process.env.LOLCOACH_DADOS);
+const VERSAO = (global.lolcoach || {}).versao || require('../package.json').version;
 if (!app.requestSingleInstanceLock()) app.quit();
 
 const ler = (f, padrao) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return padrao; } };
@@ -19,7 +19,7 @@ let estado = { fase: 'esperando' };
 
 function publicoCfg() { const { chave, ...r } = cfg; return { ...r, temChave: !!chave }; }
 function chave() { if (!cfg.chave) return null; try { return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(Buffer.from(cfg.chave, 'base64')) : null; } catch { return null; } }
-function enviar() { const d = { ...estado, cfg: publicoCfg(), nome: NOME, patch: motor.cat.versao, fonte: builds.base.data, demo: !!sim, hist: hist.slice(0, 40), voz: voz.estado, local: { permissao: permissaoTela(), nota: achado && achado.nota }, mac: process.platform === 'darwin' }; for (const w of [painel, overlay, mapa]) if (w && !w.isDestroyed()) w.webContents.send('estado', d); mostrarOverlay(); }
+function enviar() { const d = { ...estado, cfg: publicoCfg(), nome: NOME, versao: VERSAO, novidades: cfg.vistaVersao === VERSAO ? null : (global.lolcoach || {}).novidades || [], patch: motor.cat.versao, fonte: builds.base.data, demo: !!sim, hist: hist.slice(0, 40), voz: voz.estado, local: { permissao: permissaoTela(), nota: achado && achado.nota }, mac: process.platform === 'darwin' }; for (const w of [painel, overlay, mapa]) if (w && !w.isDestroyed()) w.webContents.send('estado', d); mostrarOverlay(); }
 function falar(f) { for (const w of [painel, overlay]) if (w && !w.isDestroyed()) w.webContents.send('fala', f); }
 // Só aparece com uma partida de verdade rodando. Na simulação, tudo fica dentro da janela do app.
 const NA_SIM = !!process.env.LOLCOACH_SIM_JANELAS;
@@ -104,6 +104,7 @@ const ACOES = {
   demo: (tipo) => { if (token && !sim) return false; if (sim) { encerrar(); sim = null; estado = { fase: 'esperando' }; enviar(); return false; } sim = new Simulador(motor, tipo === 'selva'); sim.passo = tipo === 'selva' ? 3 : Number(process.env.LOLCOACH_PASSO) || 7; ciclo(); return true; },
   rota: (n) => { coach.rotaFixa = n; coach.itemDito = null; ciclo(); }, cadeado: (n) => soltar(n), automatico: () => { delete cfg.mapaMao; gravar(CFG(), cfg); proxima = 0; if (cfg.mapaAuto) porMapa(...cfg.mapaAuto); enviar(); }, permitirTela: () => pedirTela(), reabrir: () => { app.relaunch(); app.quit(); }, perguntar: (t) => perguntar(String(t).slice(0, 300)),
   audio: async (som) => { const t = await voz.ouvir(som); if (t) await perguntar(t); else falar({ texto: 'Não entendi. Pergunta de novo?', tipo: 'resposta' }); return t; },
+  viNovidades: () => { cfg.vistaVersao = VERSAO; gravar(CFG(), cfg); enviar(); },
   diario: () => { anotar('ABRIU', 'pasta'); return shell.openPath(PASTA); },
   vozes: () => VOZES, baixarVoz: (q) => { if (q === 'fala' || q === 'ouvido') voz.baixar(q); }, sintetizar: ({ texto, voz: v }) => voz.falar(texto, v || cfg.voz, cfg.velocidade), campo: (n) => marcarCampo(Number(n)),
   microfone: () => (process.platform === 'darwin' ? systemPreferences.askForMediaAccess('microphone') : true),
@@ -127,7 +128,7 @@ app.whenReady().then(() => {
   coach = new Coach(motor, cfg); selecao = new Selecao(process.env.LOLCOACH_LOCKFILE);
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(perm === 'media' && wc === painel.webContents));
   ipcMain.handle('acao', async (e, a, d) => { if (!Object.hasOwn(ACOES, a)) throw new Error('ação desconhecida'); return ACOES[a](d); });
-  anotar('INICIO', { versao: app.getVersion(), sistema: process.getSystemVersion(), arch: process.arch, telas: screen.getAllDisplays().map((d) => [d.bounds, d.scaleFactor]) });
+  anotar('INICIO', { versao: VERSAO, sistema: process.getSystemVersion(), arch: process.arch, telas: screen.getAllDisplays().map((d) => [d.bounds, d.scaleFactor]) });
   criarJanelas(); atualizarItens(); setInterval(ciclo, 1000);
   for (const [t, f] of [['Alt+Shift+O', () => { if (estado.fase === 'partida') { escondido = !escondido; mostrarOverlay(); } }], ['Alt+Shift+M', () => moverTudo()], ['Alt+Shift+F', () => painel.webContents.send('gravar')]]) if (!globalShortcut.register(t, f)) anotar('ATALHO', 'ocupado ' + t);
 });

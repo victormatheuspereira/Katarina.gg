@@ -1,5 +1,10 @@
 # Versões
 
+## 0.1.3: Atualização com dois cliques
+
+- O app abre arquivos .lolcoach e se atualiza sem reinstalar
+- Cada atualização é assinada e conferida antes de entrar
+
 ## 0.1.2: Encaixe automático no minimapa
 
 - O relógio acha sozinho o tamanho, a posição e o lado do minimapa
