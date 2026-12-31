@@ -1,0 +1,67 @@
+"""Publica os lançamentos que faltam no GitHub.
+
+python3 ferramentas/publicar.py --plano            versões que precisam de instalador (JSON)
+python3 ferramentas/publicar.py --leves            publica as que só têm atualização
+python3 ferramentas/publicar.py VERSAO PASTA       publica uma versão com os instaladores da pasta
+Um lançamento que já tem texto e todos os arquivos não é alterado.
+"""
+import glob, json, os, subprocess, sys, tempfile
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.environ["GITHUB_REPOSITORY"]
+SHA = os.environ["GITHUB_SHA"]
+VERSOES = json.load(open(os.path.join(RAIZ, "notas/versoes.json"), encoding="utf-8"))
+NOVA = max(VERSOES, key=lambda x: [int(n) for n in x["versao"].split(".")])["versao"]
+
+
+def gh(*args):
+    return subprocess.run(["gh", *args, "--repo", REPO], check=True, stdout=subprocess.PIPE, text=True).stdout
+
+
+def atuais():
+    return {x["tagName"] for x in json.loads(gh("release", "list", "--limit", "200", "--json", "tagName"))}
+
+
+def esperados(x):
+    n = "LOL-Coach-" + x["versao"]
+    nomes = [f"{n}-{p}.{x['instalador']}" for p in ("Apple-Silicon", "Intel")] if x.get("instalador") else []
+    return nomes + ([os.path.basename(x["atualizacao"])] if x.get("atualizacao") else [])
+
+
+def pronto(x, tags):
+    if "v" + x["versao"] not in tags:
+        return False
+    r = json.loads(gh("release", "view", "v" + x["versao"], "--json", "assets,body"))
+    return bool(r["body"].strip()) and set(esperados(x)) <= {a["name"] for a in r["assets"]}
+
+
+def publicar(x, pasta, tags):
+    v, tag = x["versao"], "v" + x["versao"]
+    arquivos = sorted(glob.glob(os.path.join(pasta, "*"))) if pasta else []
+    if x.get("atualizacao"):
+        arquivos.append(os.path.join(RAIZ, x["atualizacao"]))
+    falta = set(esperados(x)) - {os.path.basename(a) for a in arquivos}
+    if falta:
+        sys.exit("faltam arquivos: " + ", ".join(sorted(falta)))
+    texto = open(os.path.join(RAIZ, "notas", v + ".md"), encoding="utf-8").read()
+    texto = texto.replace("{IMAGENS}", f"https://raw.githubusercontent.com/{REPO}/{SHA}/docs")
+    with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
+        f.write(texto)
+    comum = ["--title", f"LOL Coach {v}: {x['titulo']}", "--notes-file", f.name]
+    if tag in tags:
+        gh("release", "upload", tag, *arquivos, "--clobber")
+        gh("release", "edit", tag, *comum, "--prerelease=false", *(["--latest"] if v == NOVA else []))
+    else:
+        gh("release", "create", tag, *arquivos, "--target", x.get("commit") or SHA, *comum, "--latest=" + ("true" if v == NOVA else "false"))
+    print("publicada:", tag)
+
+
+tags = atuais()
+if sys.argv[1] == "--plano":
+    print(json.dumps([x["versao"] for x in VERSOES if x.get("instalador") and not pronto(x, tags)]))
+elif sys.argv[1] == "--leves":
+    for x in VERSOES:
+        if not x.get("instalador") and not pronto(x, tags):
+            publicar(x, None, tags)
+else:
+    publicar(next(x for x in VERSOES if x["versao"] == sys.argv[1]), sys.argv[2], tags)

@@ -1,0 +1,90 @@
+# Publica em Releases as versões de notas/versoes.json que ainda não estão completas.
+name: Publicar versões
+
+on:
+  push:
+    branches: [main]
+    paths: ["notas/**", "atualizacoes/**", "ferramentas/publicar.py", "ferramentas/montar-mac.js", ".github/workflows/publicar.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  atualizacoes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      versoes: ${{ steps.plano.outputs.versoes }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: plano
+        run: |
+          versoes=$(python3 ferramentas/publicar.py --plano)
+          echo "versoes=$versoes" >> "$GITHUB_OUTPUT"
+      - run: python3 ferramentas/publicar.py --leves
+
+  montar:
+    needs: atualizacoes
+    if: needs.atualizacoes.outputs.versoes != '[]'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        versao: ${{ fromJSON(needs.atualizacoes.outputs.versoes) }}
+    env:
+      VERSAO: ${{ matrix.versao }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: node ferramentas/montar-mac.js "$VERSAO" arm64
+      - run: node ferramentas/montar-mac.js "$VERSAO" x64
+      - name: Abrir o app no Mac do GitHub
+        run: |
+          "build/$VERSAO-arm64/disco/LOL Coach.app/Contents/MacOS/LOL Coach" > app.log 2>&1 &
+          pid=$!
+          sleep 15
+          if kill -0 "$pid"; then echo "o app abriu e continua aberto"; kill "$pid"; else cat app.log; exit 1; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac-${{ matrix.versao }}
+          path: build/arquivos/*
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  publicar:
+    needs: [atualizacoes, montar]
+    if: ${{ !cancelled() && needs.atualizacoes.result == 'success' && needs.atualizacoes.outputs.versoes != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        versao: ${{ fromJSON(needs.atualizacoes.outputs.versoes) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSAO: ${{ matrix.versao }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: mac-${{ matrix.versao }}
+          path: arquivos
+      - run: python3 ferramentas/publicar.py "$VERSAO" arquivos

@@ -1,0 +1,55 @@
+[
+ {
+  "versao": "0.1.0",
+  "titulo": "Primeira versão",
+  "commit": "5087ce13224ab45161390fbdb96a221dae720452",
+  "instalador": "zip",
+  "icone": "recursos/icone-antigo.icns"
+ },
+ {
+  "versao": "0.1.2",
+  "titulo": "Encaixe automático no minimapa",
+  "commit": "549615e1e80afa8961086affbf52b6fb84364a92",
+  "instalador": "zip",
+  "icone": "recursos/icone-antigo.icns"
+ },
+ {
+  "versao": "0.1.3",
+  "titulo": "Atualização com dois cliques",
+  "commit": "c270899fad610013cb7f1b172a279d3d5f9fc0cb",
+  "instalador": "zip",
+  "icone": "recursos/icone-antigo.icns"
+ },
+ {
+  "versao": "0.1.4",
+  "titulo": "Visual no estilo do cliente do LoL",
+  "commit": "1cfbea16e3123b130cf3c58a62d713210cb37d06",
+  "atualizacao": "atualizacoes/Atualizacao-LOL-Coach-0.1.4.zip"
+ },
+ {
+  "versao": "0.1.5",
+  "titulo": "Visual no estilo do Riot Client",
+  "commit": "3bf9d233b1dbb4742713b5b6649f79f03c6cbbb8",
+  "atualizacao": "atualizacoes/Atualizacao-LOL-Coach-0.1.5.zip"
+ },
+ {
+  "versao": "0.1.6",
+  "titulo": "Logo animada",
+  "commit": "12ffb654244569ccfb0e6fc2b32c692943191030",
+  "atualizacao": "atualizacoes/Atualizacao-LOL-Coach-0.1.6.zip"
+ },
+ {
+  "versao": "0.1.7",
+  "titulo": "Runas e detalhes dos times",
+  "commit": "3262a34a10f2ab190257cb86e75658a78ec94735",
+  "atualizacao": "atualizacoes/Atualizacao-LOL-Coach-0.1.7.zip"
+ },
+ {
+  "versao": "0.1.8",
+  "titulo": "Seleção completa e comparação na partida",
+  "commit": "06cb1c922bd1fd0675ef66f3ee38912452a64727",
+  "instalador": "dmg",
+  "icone": "recursos/icone.icns",
+  "atualizacao": "atualizacoes/Atualizacao-LOL-Coach-0.1.8.zip"
+ }
+]
