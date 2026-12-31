@@ -12,6 +12,7 @@
 - O aviso de versão nova chega sozinho, até um minuto depois de ela sair no GitHub
 - As builds seguem o que cada campeão compra no OP.GG, separando AP de AD, e usam os números contra o seu rival de rota
 - Um botão abre a página da ElevenLabs para criar a sua chave
+- ElevenLabs: o app explica quando a chave está incompleta ou foi recusada, no lugar do erro 400
 - No carregamento, os cartões cabem inteiros em telas pequenas
 
 ## 0.2.3: Carregamento certo, Alt Tab e fim do pisca-pisca
