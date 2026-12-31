@@ -124,7 +124,7 @@ app.whenReady().then(() => {
   cfg = { tom: 'serio', voz: 'dora', mapa: true, velocidade: 1.05, volume: 1, overlay: true, favoritos: [], mudo: false, ...ler(CFG(), {}) }; cfg.modulos = { ...Object.fromEntries(Object.keys(MODULOS).map((k) => [k, true])), ...cfg.modulos }; hist = ler(HIST(), []);
   // 0.1.2: as posições antigas foram marcadas fora do jogo e o painel pode ter sido desligado só para sumir da tela.
   if (cfg.v !== 2) { delete cfg.posMapa; delete cfg.tamMapa; cfg.overlay = true; cfg.mapa = true; cfg.v = 2; gravar(CFG(), cfg); }
-  if (!cfg.voz) cfg.voz = 'dora'; voz = new Voz(process.env.LOLCOACH_VOZ || path.join(dir(), 'vozes'), () => enviar()); if (!process.env.LOLCOACH_SEM_BAIXAR) voz.baixar('fala');
+  if (!VOZES[cfg.voz]) cfg.voz = 'dora'; voz = new Voz(process.env.LOLCOACH_VOZ || path.join(dir(), 'vozes'), () => enviar()); if (!process.env.LOLCOACH_SEM_BAIXAR) voz.baixar('fala');
   coach = new Coach(motor, cfg); selecao = new Selecao(process.env.LOLCOACH_LOCKFILE);
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(perm === 'media' && wc === painel.webContents));
   ipcMain.handle('acao', async (e, a, d) => { if (!Object.hasOwn(ACOES, a)) throw new Error('ação desconhecida'); return ACOES[a](d); });

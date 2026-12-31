@@ -1,16 +1,13 @@
-/* Visual inspirado no cliente do League of Legends: azul quase preto, metal dourado e luz hextech. Tudo desenhado aqui, sem arquivos da Riot. */
-@font-face{font-family:Titulo;font-weight:600;src:url(fontes/cinzel-latin-600-normal.woff2)}
-@font-face{font-family:Titulo;font-weight:700 800;src:url(fontes/cinzel-latin-700-normal.woff2)}
-@font-face{font-family:Texto;font-weight:400 500;src:url(fontes/source-sans-3-latin-400-normal.woff2)}
-@font-face{font-family:Texto;font-weight:600;src:url(fontes/source-sans-3-latin-600-normal.woff2)}
-:root{--fundo:#010A13;--painel:#0A1428;--linha:#1E282D;--ouro:#C8AA6E;--ouro2:#785A28;--ouro3:#463714;--claro:#F0E6D2;--texto:#F0E6D2;--suave:#A09B8C;--coral:#E84057;--ad:#E8924A;--ap:#5BB0E8;--ok:#0AC8B9;--metal:linear-gradient(180deg,#C8AA6E,#785A28)}
+/* Visual inspirado no Riot Client: grafite, branco e dourado, cantos redondos. Tudo desenhado aqui, sem arquivos da Riot. */
+@font-face{font-family:Inter;font-weight:100 900;src:url(fontes/inter-latin-wght-normal.woff2)}
+:root{--fundo:#111;--painel:#1F1F1F;--sobe:#2B2B2B;--linha:rgba(255,255,255,.09);--ouro:#C89B3C;--ouro2:#8A6A22;--texto:#F9F9F9;--suave:#A6A6A6;--verm:#E0383E;--ad:#F09A5B;--ap:#77B4FF;--ok:#1FB37A}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:500 15px/1.4 Texto,system-ui,sans-serif;color:var(--texto);-webkit-user-select:none;cursor:default}
-h1,h2,h3{font-family:Titulo;font-weight:700;line-height:1.05;color:var(--claro);text-transform:uppercase}
+body{font:500 14px/1.45 Inter,system-ui,sans-serif;color:var(--texto);-webkit-user-select:none;cursor:default}
+h1,h2,h3{font-weight:700;line-height:1.1;color:#fff}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ap);outline-offset:2px}
 [hidden]{display:none!important}
 .ad{color:var(--ad)}.ap{color:var(--ap)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-#cad{position:absolute;top:0;width:20px;height:20px;padding:3px;border:0;background:rgba(1,10,19,.86);color:var(--ouro);cursor:pointer;z-index:9;-webkit-app-region:no-drag}#cad svg{display:block;width:14px;height:14px}#cad:hover{color:var(--claro)}#cad.solto{background:var(--ok);color:#010A13}#cad.mapa{left:0}#cad.overlay{top:6px;right:10px}
+#cad{position:absolute;top:0;width:20px;height:20px;padding:3px;border:0;border-radius:6px;background:rgba(17,17,17,.88);color:#d0d0d0;cursor:pointer;z-index:9;-webkit-app-region:no-drag}#cad svg{display:block;width:14px;height:14px}#cad:hover{color:#fff}#cad.solto{background:var(--ouro);color:#111}#cad.mapa{left:0}#cad.overlay{top:10px;right:14px}

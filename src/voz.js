@@ -21,7 +21,7 @@ class Voz {
     if (!this.p) { this.p = utilityProcess.fork(path.join(__dirname, 'voz-trabalho.js'), [], { serviceName: 'Voz' }); this.p.on('message', (m) => { const e = this.esp.get(m.id); this.esp.delete(m.id); if (e) (m.erro ? e.no(new Error(m.erro)) : e.ok(m.ok)); }); this.p.on('exit', () => { this.p = null; this.pronto = null; for (const e of this.esp.values()) e.no(new Error('a voz parou')); this.esp.clear(); }); }
     return new Promise((ok, no) => { const id = ++this.n; this.esp.set(id, { ok, no }); this.p.postMessage({ id, acao, dado }); });
   }
-  async falar(texto, voz, vel = 1) { const v = VOZES[voz]; if (!v || this.estado.fala !== 'pronta') return null; this.pronto = this.pronto || this.pedir('carregar', { pasta: this.pasta }); await this.pronto; const tom = v.tom || 1; return this.pedir('falar', { texto: String(texto).slice(0, 400), sid: v.sid, velocidade: Math.max(.6, Math.min(1.8, vel * (v.rapido || 1) / tom)) }); }
+  async falar(texto, voz, vel = 1) { const v = VOZES[voz]; if (!v || this.estado.fala !== 'pronta') return null; this.pronto = this.pronto || this.pedir('carregar', { pasta: this.pasta }); await this.pronto; const tom = v.tom || 1; return this.pedir('falar', { texto: String(texto).slice(0, 400), sid: v.sid, velocidade: Math.max(.6, Math.min(1.8, vel * (v.ritmo || 1) / tom)) }); }
   ouvir(samples) { return this.pedir('ouvir', { pasta: this.pasta, samples }); }
   fim() { if (this.p) this.p.kill(); }
 }

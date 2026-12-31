@@ -1,5 +1,11 @@
 # Versões
 
+## 0.1.5: Visual no estilo do Riot Client
+
+- Tema grafite, branco e dourado, com a fonte Inter
+- Seis vozes de personagem originais
+- Barra dourada mostra quanto ouro falta para o próximo item
+
 ## 0.1.4: Visual no estilo do cliente do LoL
 
 - Tema azul e dourado

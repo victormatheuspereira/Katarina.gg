@@ -22,7 +22,7 @@ const F = { // [sério, leve]
 class Coach {
   constructor(motor, cfg) { this.motor = motor; this.cfg = cfg; this.zerar(); }
   zerar() { this.vistos = new Set(); this.ant = null; this.ultimaFala = -99; this.quando = {}; this.itemDito = null; this.fechaDito = null; this.obj = { dragao: 300, larvas: 480, arauto: 900, barao: 1200, anciao: null }; this.dragoes = { ORDER: 0, CHAOS: 0 }; this.avisado = {}; this.itensInimigo = {}; this.rec = null; this.inicio = null; this.historicoItens = []; this.giro = {}; this.fila = []; this.selva = null; this.fortes = new Set(); }
-  frase(k) { const v = VOZES[this.cfg.voz]; if (v && v.frases && !((this.giroV = (this.giroV || 0) + 1) % 2)) return v.frases[k]; const l = F[k][this.cfg.tom === 'leve' ? 1 : 0]; this.giro[k] = ((this.giro[k] ?? -1) + 1) % l.length; return l[this.giro[k]]; }
+  frase(k) { const v = VOZES[this.cfg.voz]; if (v && v.frases && !((this.giroV = (this.giroV || 0) + 1) % 2)) { const o = [].concat(v.frases[k]), q = 'v' + k; this.giro[q] = ((this.giro[q] ?? -1) + 1) % o.length; return o[this.giro[q]]; } const l = F[k][this.cfg.tom === 'leve' ? 1 : 0]; this.giro[k] = ((this.giro[k] ?? -1) + 1) % l.length; return l[this.giro[k]]; }
   ligado(m) { return this.cfg.modulos[m] !== false; }
 
   objetivos(p) {
@@ -95,7 +95,7 @@ class Coach {
     return { rec, objetivos: obj, selva, falas: novas };
   }
   dica(o) { return { dragao: 'Arruma a rota e já chega com visão.', larvas: 'Se a rota de cima estiver na frente, vai junto.', arauto: 'Bom para abrir a primeira torre.', barao: 'Limpa a visão deles antes.', anciao: 'Esse decide o jogo, não chega atrasado.' }[o.id]; }
-  abertura() { const v = VOZES[this.cfg.voz]; return v && v.frases ? v.frases.time + ' ' : ''; }
+  abertura() { const v = VOZES[this.cfg.voz]; return v && v.frases ? v.frases.time[Math.floor(Math.random() * v.frases.time.length)] + ' ' : ''; }
   leitura(rec) {
     const t = rec.time, m = Math.round(t.magico * 10), tipo = m >= 6 ? 'quase todo dano mágico' : m <= 4 ? 'quase todo dano físico' : 'dano misturado'; const mais = [];
     if (t.tanques.length >= 2) mais.push(`linha de frente de ${t.tanques.slice(0, 2).join(' e ')}`); if (t.curandeiros.length) mais.push(`cura de ${t.curandeiros.slice(0, 2).join(' e ')}`); if (!t.tanques.length) mais.push('ninguém que aguente muito dano');
