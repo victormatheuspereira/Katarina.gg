@@ -3,6 +3,7 @@
 const { Selva, ehSelva, FALADO, noMapa } = require('./selva'); const { habilidade, comparar, inibidores } = require('./comparar'); const { perfil, como } = require('./perfil'); const { Palpite } = require('./palpite');
 const dezena = (s) => (s >= 56 && s <= 64 ? '1 minuto' : s >= 60 ? `${Math.floor(s / 60)} minuto${s >= 120 ? 's' : ''}${s % 60 >= 10 ? ` e ${Math.round((s % 60) / 10) * 10}` : ''}` : `${Math.max(5, Math.round(s / 5) * 5)} segundos`);
 const MODULOS = {
+  selecao: ['Seleção de campeões', 'Sugere o banimento, diz quem deve ser o seu rival de rota e que tipo de dano vem do outro time.'],
   time: ['Leitura do time', 'No começo da partida, conta o que eles têm e se você vai de AP ou AD.'],
   perfil: ['Perfil dos inimigos', 'Fala quem é o seu adversário de rota, quem mais ameaça e como jogar contra.'],
   selva: ['Rota da selva', 'Quando você é caçador: por onde começar, o próximo campo e quando o azul ou o vermelho voltam.'],

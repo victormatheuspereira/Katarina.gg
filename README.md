@@ -44,6 +44,7 @@ Cada versão do katarina.gg vale para um patch do LoL. A 0.2.2 é do patch **16.
 - Diz contra quem você provavelmente joga na rota e mostra três runas: a melhor contra esse campeão e mais duas boas, com AP e AD em quem joga dos dois jeitos
 - Coloca runas, feitiços e itens da loja no cliente quando você confirma o campeão
 - Sugere boas escolhas e banimentos
+- Por voz, sugere o banimento e diz quem deve ser o seu rival de rota
 
 ![Seleção](docs/versoes/0.1.9-selecao.jpg)
 ![Runas](docs/versoes/0.1.9-runas.jpg)
@@ -65,6 +66,7 @@ Cada versão do katarina.gg vale para um patch do LoL. A 0.2.2 é do patch **16.
 
 **Depois**
 - Perfil da conta aberta no LoL, com elo, PDL, até 100 partidas, gráfico de ouro e mapa das lutas de cada uma
+- Calendário do mês, com vitórias, derrotas e PDL de cada dia
 - Pool Lab: seu estilo em cada rota, campeões que valem a pena treinar e um roteiro para a seleção
 - Análise do coach, com a comparação contra o rival
 
@@ -74,7 +76,7 @@ Cada versão do katarina.gg vale para um patch do LoL. A 0.2.2 é do patch **16.
 ![Pool Lab](docs/versoes/0.2.1-adicionar.jpg)
 ![Filtro por elo](docs/versoes/0.2.1-elo.jpg)
 
-![Histórico](docs/versoes/0.2.0-perfil.jpg)
+![Histórico](docs/versoes/0.2.2-perfil.jpg)
 
 As telas acima usam partidas e jogadores simulados.
 

@@ -18,6 +18,9 @@
 - No histórico, os itens não ficam mais por baixo dos nomes dos jogadores
 - Se o Mac disser que falta a Gravação de Tela com ela já ligada, um botão refaz a permissão
 - Partidas do modo de treino não contam mais no histórico nem nas vitórias
+- Voz na seleção: sugere o banimento, diz o rival de rota provável e o tipo de dano do outro time
+- Calendário no perfil, com vitórias, derrotas e PDL de cada dia
+- O relógio do objetivo pisca nos últimos 10 segundos
 
 ## 0.2.1: Pool Lab, filtro por elo e palpite de objetivo
 
