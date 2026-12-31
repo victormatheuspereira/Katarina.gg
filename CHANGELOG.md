@@ -1,5 +1,10 @@
 # Versões
 
+## 0.2.6: O aviso de versão nova chega sozinho
+
+- Com o app aberto, o aviso não espera mais a lista do GitHub, que podia vir atrasada
+- No Mac, a procura continua mesmo com a janela escondida, e o ícone pula no Dock quando chega uma versão
+
 ## 0.2.5: Teste do aviso automático de versão nova
 
 - Versão pequena, só para testar se o aviso de atualização chega sozinho

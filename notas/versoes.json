@@ -111,10 +111,20 @@
  {
   "versao": "0.2.5",
   "titulo": "Teste do aviso automático de versão nova",
+  "commit": "c606a65afefd60902c054cc427e89660acb9141e",
   "nome": "katarina.gg",
   "instalador": "dmg",
   "icone": "recursos/icone-adaga.icns",
   "windows": true,
   "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.5.zip"
+ },
+ {
+  "versao": "0.2.6",
+  "titulo": "O aviso de versão nova chega sozinho",
+  "nome": "katarina.gg",
+  "instalador": "dmg",
+  "icone": "recursos/icone-adaga.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.6.zip"
  }
 ]

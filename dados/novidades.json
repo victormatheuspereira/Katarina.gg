@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.2.6",
+  "titulo": "O aviso de versão nova chega sozinho",
+  "itens": [
+   "Com o app aberto, o aviso não espera mais a lista do GitHub, que podia vir atrasada",
+   "No Mac, a procura continua mesmo com a janela escondida, e o ícone pula no Dock quando chega uma versão"
+  ]
+ },
+ {
   "versao": "0.2.5",
   "titulo": "Teste do aviso automático de versão nova",
   "itens": [

@@ -15,6 +15,11 @@ function abrirZip(b) {
 async function ultima() {
   const r = await fetch(`${process.env.LOLCOACH_GITHUB || 'https://github.com'}/${REPO}/releases/latest`, { method: 'HEAD', redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(10000) }), v = (/\/releases\/tag\/v([\d.]+)$/.exec(r.headers.get('location') || '') || [])[1]; return num(v) >= 0 ? v : null;
 }
+// O arquivo da versão pode chegar ao lançamento alguns segundos depois dele. O nome é sempre o mesmo, então dá para conferir sem a API, que guarda a lista antiga por até um minuto e tem limite de consultas.
+async function direta(v) {
+  const url = `${process.env.LOLCOACH_GITHUB || 'https://github.com'}/${REPO}/releases/download/v${v}/Atualizacao-katarina.gg-${v}.zip`, r = await fetch(url, { method: 'HEAD', redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(10000) });
+  return r.status === 200 || r.status === 302 ? { versao: v, url, tam: 0 } : null;
+}
 async function verificar(atual) {
   const h = { 'user-agent': 'katarina.gg', accept: 'application/vnd.github+json' }, o = { headers: h, signal: AbortSignal.timeout(15000) }, r = await fetch(`${API}/repos/${REPO}/releases?per_page=60`, o); if (!r.ok) throw new Error('GitHub ' + r.status);
   const l = (await r.json()).filter((x) => !x.draft && !x.prerelease && num(String(x.tag_name).slice(1)) >= 0).map((x) => { const a = (x.assets || []).find((y) => /^Atualizacao-.*\.zip$/.test(y.name)); return { versao: x.tag_name.slice(1), data: x.published_at, url: a && a.browser_download_url, tam: a && a.size }; }).sort((a, b) => num(b.versao) - num(a.versao));
@@ -25,4 +30,4 @@ async function baixar(nova, andou) {
   const r = await fetch(u, { signal: AbortSignal.timeout(300000) }); if (!r.ok) throw new Error('O download falhou. Tente de novo.'); const total = Number(r.headers.get('content-length')) || nova.tam || 1, p = []; let n = 0; for await (const c of r.body) { n += c.length; if (n > 60e6) throw new Error('O arquivo veio maior que o esperado.'); p.push(c); andou(Math.min(100, Math.round(n / total * 100))); }
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'katarina-')), `katarina.gg-${nova.versao}.lolcoach`); fs.writeFileSync(f, abrirZip(Buffer.concat(p))); return f;
 }
-module.exports = { verificar, ultima, baixar, abrirZip, lerMudancas, num };
+module.exports = { verificar, ultima, direta, baixar, abrirZip, lerMudancas, num };

@@ -45,19 +45,19 @@ function porCima() {
 let nova = null, listaV = null, ultimaV = null, procurandoV = false, avisada = null;
 async function procurarVersao() {
   if (procurandoV || (nova && nova.estado === 'baixando')) return; procurandoV = true;
-  try { const r = await versoes.verificar(VERSAO); listaV = Date.now(); ultimaV = r.lista; if (r.nova) { const t = r.lista.find((x) => x.versao === r.nova.versao) || {}; if (!nova || nova.versao !== r.nova.versao) { nova = { ...r.nova, titulo: t.titulo, estado: 'nova', pct: 0 }; anotar('VERSAO', 'saiu a ' + nova.versao); } avisarVersao(); } else nova = null; enviar(); }
+  try { const r = await versoes.verificar(VERSAO); listaV = Date.now(); ultimaV = r.lista; if (r.nova && (!nova || versoes.num(r.nova.versao) >= versoes.num(nova.versao))) { const t = r.lista.find((x) => x.versao === r.nova.versao) || {}; if (!nova || nova.versao !== r.nova.versao) { nova = { ...r.nova, titulo: t.titulo, estado: 'nova', pct: 0 }; anotar('VERSAO', 'saiu a ' + nova.versao); } else if (!nova.titulo && t.titulo) nova.titulo = t.titulo; avisarVersao(); } else if (!r.nova && !(nova && Date.now() - olhei < 180000)) nova = null; enviar(); }
   catch (e) { anotar('VERSAO', 'não procurei: ' + e.message); throw new Error('Não consegui falar com o GitHub agora. Tento de novo sozinho.'); } finally { procurandoV = false; }
 }
 // Avisa uma vez por versão. Se ele estiver em partida, espera ela acabar.
 function avisarVersao() {
   if (!nova || nova.estado !== 'nova' || avisada === nova.versao || cfg.viNova === nova.versao || !['esperando', 'travado'].includes(estado.fase)) return; avisada = nova.versao; anotar('VERSAO', 'avisei da ' + nova.versao);
-  try { if (process.platform === 'darwin' && app.dock) app.dock.setBadge('1'); else if (painel && !painel.isDestroyed() && !painel.isFocused()) painel.flashFrame(true); } catch { /* só um enfeite */ }
+  try { if (process.platform === 'darwin' && app.dock) { app.dock.setBadge('1'); app.dock.bounce('informational'); } else if (painel && !painel.isDestroyed() && !painel.isFocused()) painel.flashFrame(true); } catch { /* só um enfeite */ }
   try { if (Notification.isSupported()) { const n = new Notification({ title: `katarina.gg ${nova.versao}`, body: 'Chegou uma versão nova. Clique para ver e atualizar.' }); n.on('click', () => { painel.show(); painel.webContents.send('aba', 'versoes'); }); n.show(); } } catch { /* o aviso dentro do app já basta */ }
 }
 // De minuto em minuto, e também quando ele volta para o app ou liga o computador.
-let olhando = false, olhei = 0, completa = 0; async function olharVersao() {
+let semOlhar = '', olhando = false, olhei = 0, completa = 0; async function olharVersao() {
   avisarVersao(); if (olhando || Date.now() - olhei < 15000 || (nova && nova.estado === 'baixando')) return; olhando = true; olhei = Date.now();
-  try { const v = await versoes.ultima(); if (v && versoes.num(v) > versoes.num(VERSAO) && (!nova || nova.versao !== v) && Date.now() - completa > 55000) { completa = Date.now(); await procurarVersao(); } else if (v) { listaV = Date.now(); } } catch { /* sem internet: tento no próximo minuto */ } finally { olhando = false; }
+  try { const v = await versoes.ultima(); if (v && versoes.num(v) > versoes.num(VERSAO) && (!nova || nova.versao !== v)) { const d = await versoes.direta(v); if (d) { nova = { ...d, titulo: '', estado: 'nova', pct: 0 }; anotar('VERSAO', 'saiu a ' + v); avisarVersao(); enviar(); } else setTimeout(olharVersao, 16000); } else if (v && nova && !nova.titulo && Date.now() - completa > 55000) { completa = Date.now(); await procurarVersao(); } else if (v) { listaV = Date.now(); } } catch (e) { if (semOlhar !== e.message) anotar('VERSAO', 'não olhei: ' + e.message); semOlhar = e.message; } finally { olhando = false; }
 }
 async function atualizarApp() {
   if (!nova || nova.estado === 'baixando') return; if (token && !sim) throw new Error('Termine a partida antes de atualizar.'); const inst = (global.lolcoach || {}).instalar; if (!inst) throw new Error('Este app foi aberto sem o instalador. Use o arquivo da versão nova.'); Object.assign(nova, { estado: 'baixando', pct: 0, erro: null }); enviar(); let f;
@@ -255,7 +255,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(perm === 'media' && wc === painel.webContents));
   ipcMain.handle('acao', async (e, a, d) => { if (!Object.hasOwn(ACOES, a)) throw new Error('ação desconhecida'); return ACOES[a](d); });
   anotar('INICIO', { versao: VERSAO, sistema: process.getSystemVersion(), arch: process.arch, telas: screen.getAllDisplays().map((d) => [d.bounds, d.scaleFactor]) });
-  onze = new Onze({ pasta: path.join(dir(), 'falas11'), chave: () => segredo('chaveOnze'), anotar }); criarJanelas(); atualizarItens(); if (!process.env.LOLCOACH_SEM_VERSAO) { setTimeout(() => procurarVersao().catch(() => {}), 5000); setInterval(olharVersao, Number(process.env.LOLCOACH_OLHAR) || 60000); app.on('browser-window-focus', () => { try { if (app.dock) app.dock.setBadge(''); } catch { /* só um enfeite */ } olharVersao(); }); require('electron').powerMonitor.on('resume', () => setTimeout(olharVersao, 5000)); } setInterval(ciclo, 1000);
+  onze = new Onze({ pasta: path.join(dir(), 'falas11'), chave: () => segredo('chaveOnze'), anotar }); criarJanelas(); atualizarItens(); if (!process.env.LOLCOACH_SEM_VERSAO) { setTimeout(() => procurarVersao().catch(() => {}), 5000); setInterval(olharVersao, Number(process.env.LOLCOACH_OLHAR) || 60000); require('electron').powerSaveBlocker.start('prevent-app-suspension'); /* sem isso, o Mac atrasa a procura quando a janela está escondida */ app.on('browser-window-focus', () => { try { if (app.dock) app.dock.setBadge(''); } catch { /* só um enfeite */ } olharVersao(); }); require('electron').powerMonitor.on('resume', () => setTimeout(olharVersao, 5000)); } setInterval(ciclo, 1000);
   for (const [t, f] of [['Alt+Shift+O', () => { if (estado.fase === 'partida') { escondido = !escondido; mostrarOverlay(); } }], ['Alt+Shift+M', () => moverTudo()], ['Alt+Shift+F', () => painel.webContents.send('gravar')]]) if (!globalShortcut.register(t, f)) anotar('ATALHO', 'ocupado ' + t);
 });
 app.on('second-instance', () => painel && painel.show()); app.on('activate', () => painel && painel.show()); app.on('before-quit', () => { saindo = true; if (coach) encerrar(); if (voz) voz.fim(); }); app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => { frente.desligar(); globalShortcut.unregisterAll(); });
