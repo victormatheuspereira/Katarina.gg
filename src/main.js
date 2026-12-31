@@ -2,7 +2,7 @@
 const { app, BrowserWindow, ipcMain, globalShortcut, screen, safeStorage, systemPreferences, session, desktopCapturer, shell, Notification } = require('electron');
 const fs = require('fs'), path = require('path'), { Worker } = require('worker_threads');
 const { NOME, ANTIGO } = require('./marca'); const { Motor } = require('./motor'); const { Builds } = require('./builds'); const { lerItens } = require('./ler-itens');
-const { Coach, MODULOS } = require('./coach'); const { pegar, resumir } = require('./leitura'); const { Selecao, acesso } = require('./selecao'); const { Runas, lerRunas, FRAG, provaveis } = require('./runas'); const { Simulador } = require('./simulador'); const perguntas = require('./perguntas'); const { Voz } = require('./voz'); const { VOZES } = require('./vozes'); const { ORDEM } = require('./selva');
+const { Coach, MODULOS } = require('./coach'); const { pegar, resumir } = require('./leitura'); const { Selecao, acesso } = require('./selecao'); const { Runas, lerRunas, FRAG, provaveis } = require('./runas'); const { Simulador } = require('./simulador'); const perguntas = require('./perguntas'); const { Voz } = require('./voz'); const { VOZES, ANTIGAS } = require('./vozes'); const { ORDEM } = require('./selva');
 const { Rivais } = require('./rivais'); const { Meta } = require('./meta'), { analisar } = require('./laboratorio'), { Preparo } = require('./preparo'), { Minhas } = require('./minhas'), { Pdl } = require('./pdl'), discord = require('./discord'), { Onze } = require('./onze'), versoes = require('./versoes'), camada = require('./camada'), { execFile } = require('child_process'), { POS } = require('./builds'), { Patch, patchDe } = require('./patch');
 const API_JOGO = process.env.LOLCOACH_API || 'https://127.0.0.1:2999/liveclientdata/allgamedata';
 const VERSAO = (global.lolcoach || {}).versao || require('../package.json').version;
@@ -26,7 +26,7 @@ function guardar(n, v) { if (!v) delete cfg[n]; else { if (!safeStorage.isEncryp
 // O perfil é grande e muda pouco: vai em um canal só dele, quando muda.
 let vPerfil = 0, foiPerfil = -1; function enviarPerfil(sempre) { if (!painel || painel.isDestroyed() || (!sempre && foiPerfil === vPerfil)) return; foiPerfil = vPerfil; painel.webContents.send('perfil', { v: vPerfil, dados: minhas && minhas.dados, minha: !!minhas && !minhas.alvo, quem: minhas && minhas.quem, dono: minhas && minhas.dono }); }
 function enviar() { enviarPerfil(); const d = { ...estado, runas: runas && runas.publico(), preparo: preparo && preparo.publico(), forca: meta && meta.publico(), rivais: estado.fase === 'carregando' && rivais ? rivais.lista.map((x) => ({ ...x, nomeCampeao: (motor.campeao(x.campeao) || {}).nome })) : null, cfg: publicoCfg(), nome: NOME, versao: VERSAO, novidades: cfg.vistaVersao === VERSAO ? null : (global.lolcoach || {}).novidades || [], patch: motor.cat.versao, fonte: builds.base.data, demo: !!sim, hist: hist.slice(0, 40), voz: voz.estado, local: { permissao: permissaoTela(), nota: achado && achado.nota }, mac: process.platform === 'darwin', noInicio: noInicio(), login: estadoLogin, nova, listaV, uso11: onze && onze.info, erro11: onze && onze.erro }; for (const w of [painel, overlay, mapa, carga]) if (w && !w.isDestroyed()) w.webContents.send('estado', d); porCima(); mostrarOverlay(); mostrarCarga(d.rivais && d.rivais.length); }
-function falar(f) { for (const w of [painel, overlay]) if (w && !w.isDestroyed()) w.webContents.send('fala', f); }
+function falar(f) { if (painel && !painel.isDestroyed()) painel.webContents.send('fala', f); } // só voz: na tela da partida nada aparece por escrito
 /* No Mac, um app comum não aparece por cima de outro que ocupa um espaço de tela inteira (o LoL "sem bordas" faz isso).
  * Durante a partida o app vira "acessório", some do Dock e os painéis ficam à frente. Quando ela acaba, tudo volta. */
 let emJogo = false, nivel = 1000, medindo = false, mediu = 0, situacao = ''; const painelOver = () => [overlay, mapa, carga].filter((w) => w && !w.isDestroyed());
@@ -142,7 +142,7 @@ async function ciclo() {
 }
 async function perguntar(texto) {
   const k = chave(); let r = perguntas.local(texto, estado.rec, estado.objetivos, motor, estado.selva);
-  if (!r) r = k ? await perguntas.ia(texto, estado.rec, k, cfg.tom, (VOZES[cfg.voz] || {}).modo) : cfg.chave ? 'Não consegui abrir a sua chave da Groq. Guarde de novo em Ajustes.' : 'Essa eu só respondo com a IA ligada. Coloca a chave da Groq em Ajustes.'; const f = { texto: r, tipo: 'resposta', mod: 'resposta', seg: Math.round(estado.seg || 0), pergunta: texto }; estado.ultima = f; falar(f); enviar(); return r;
+  if (!r) r = k ? await perguntas.ia(texto, estado.rec, k, cfg.tom) : cfg.chave ? 'Não consegui abrir a sua chave da Groq. Guarde de novo em Ajustes.' : 'Essa eu só respondo com a IA ligada. Coloca a chave da Groq em Ajustes.'; const f = { texto: r, tipo: 'resposta', mod: 'resposta', seg: Math.round(estado.seg || 0), pergunta: texto }; estado.ultima = f; falar(f); enviar(); return r;
 }
 const alvoDe = (s) => { const pos = POS[String(s.posicao || '').toUpperCase()]; return pos && s.inimigos.length ? (provaveis(s.inimigos, pos, runas.dados.rotas).filter((x) => x.p >= .5)[0] || {}).id : null; };
 const ACOES = {
@@ -173,7 +173,7 @@ const ACOES = {
   diario: () => { anotar('ABRIU', 'pasta'); return shell.openPath(PASTA); },
   partida: (id) => minhas.partida(id), atualizarPerfil: () => minhas.atualizar(), runasCat: () => ({ estilos: runas.dados.estilos, frag: FRAG }), runas: (d) => runas.agir(d || {}),
   espaco: () => { if (cargaModo) espaco(); },
-  vozes: () => VOZES, baixarVoz: (q) => { if (q === 'fala' || q === 'ouvido') voz.baixar(q); }, sintetizar: async ({ texto, voz: v, tipo }) => (/^11:/.test(v || '') ? { mp3: await onze.falar(texto, v.slice(3), tipo, cfg.velocidade) } : voz.falar(texto, v || cfg.voz, cfg.velocidade)), campo: (n) => marcarCampo(Number(n)),
+  vozes: () => VOZES, baixarVoz: (q) => { if (q === 'fala' || q === 'ouvido') voz.baixar(q); }, sintetizar: async ({ texto, voz: v, tipo }) => (/^11:/.test(v || '') ? { mp3: await onze.falar(texto, v.slice(3), tipo, cfg.velocidade) } : voz.falar(texto, v || cfg.voz, cfg.velocidade, tipo)), campo: (n) => marcarCampo(Number(n)),
   microfone: () => (process.platform === 'darwin' ? systemPreferences.askForMediaAccess('microphone') : true),
   limparHistorico: () => { hist = []; gravar(HIST(), hist); enviar(); },
 };
@@ -192,7 +192,7 @@ app.whenReady().then(() => {
   cfg = { tom: 'serio', voz: 'dora', mapa: true, velocidade: 1.05, volume: 1, overlay: true, favoritos: [], mudo: false, runasAuto: true, ...ler(CFG(), {}) }; cfg.modulos = { ...Object.fromEntries(Object.keys(MODULOS).map((k) => [k, true])), ...cfg.modulos }; hist = ler(HIST(), []);
   // 0.1.2: as posições antigas foram marcadas fora do jogo e o painel pode ter sido desligado só para sumir da tela.
   if (cfg.v !== 2) { delete cfg.posMapa; delete cfg.tamMapa; cfg.overlay = true; cfg.mapa = true; cfg.v = 2; gravar(CFG(), cfg); }
-  if (!VOZES[cfg.voz]) cfg.voz = 'dora'; voz = new Voz(process.env.LOLCOACH_VOZ || path.join(dir(), 'vozes'), () => enviar()); if (!process.env.LOLCOACH_SEM_BAIXAR) voz.baixar('fala');
+  if (!VOZES[cfg.voz]) cfg.voz = ANTIGAS[cfg.voz] || 'dora'; voz = new Voz(process.env.LOLCOACH_VOZ || path.join(dir(), 'vozes'), () => enviar()); if (!process.env.LOLCOACH_SEM_BAIXAR) voz.baixar('fala');
   coach = new Coach(motor, cfg); selecao = new Selecao(process.env.LOLCOACH_LOCKFILE); const rEmb = require('../dados/runas.json'), rLoc = ler(path.join(dir(), 'runas.json'), null);
   runas = new Runas({ motor, builds, cfg, dados: rLoc && patchDe(rLoc.versao) === lol.meu && num(rLoc.versao) > num(rEmb.versao) ? rLoc : rEmb, salvar: () => gravar(CFG(), cfg), mudou: () => enviar(), anotar, falar, acesso: () => acesso(process.env.LOLCOACH_LOCKFILE) });
   rivais = new Rivais({ acesso: () => acesso(process.env.LOLCOACH_LOCKFILE), builds, rotas: () => runas.dados.rotas, nomeDe: (a, o) => selecao.nomes(a, o), mudou: () => enviar(), anotar });

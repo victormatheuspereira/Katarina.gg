@@ -1,5 +1,13 @@
 # Versões
 
+## 0.2.2: Coach mais certo e painel completo
+
+- O coach não manda mais fazer um item que você acabou de comprar
+- As frases de abate se revezam, em vez de repetir quase sempre a mesma
+- Na partida, os avisos do coach são só por voz: na tela ficam os itens a comprar, o tempo dos objetivos e os campos da selva
+- Com a build completa, o painel mostra o tempo dos próximos objetivos
+- No histórico, os itens não ficam mais por baixo dos nomes dos jogadores
+
 ## 0.2.1: Pool Lab, filtro por elo e palpite de objetivo
 
 - Pool Lab, no Perfil: mostra o seu estilo, seus campeões de cada rota e quais vale a pena treinar

@@ -1,5 +1,5 @@
 'use strict';
-const { utilityProcess } = require('electron'); const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawn } = require('child_process'); const { VOZES } = require('./vozes');
+const { utilityProcess } = require('electron'); const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawn } = require('child_process'); const { VOZES, jeito } = require('./vozes');
 const G = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/';
 const PACOTES = {
   fala: { url: G + 'tts-models/kokoro-int8-multi-lang-v1_0.tar.bz2', dir: 'kokoro-int8-multi-lang-v1_0', prova: 'voices.bin', sha: '986f8279096a8feeba7debbb229c9d878cb52caed46ad53279b2a0557bf121d7', so: null },
@@ -21,7 +21,7 @@ class Voz {
     if (!this.p) { this.p = utilityProcess.fork(path.join(__dirname, 'voz-trabalho.js'), [], { serviceName: 'Voz' }); this.p.on('message', (m) => { const e = this.esp.get(m.id); this.esp.delete(m.id); if (e) (m.erro ? e.no(new Error(m.erro)) : e.ok(m.ok)); }); this.p.on('exit', () => { this.p = null; this.pronto = null; for (const e of this.esp.values()) e.no(new Error('a voz parou')); this.esp.clear(); }); }
     return new Promise((ok, no) => { const id = ++this.n; this.esp.set(id, { ok, no }); this.p.postMessage({ id, acao, dado }); });
   }
-  async falar(texto, voz, vel = 1) { const v = VOZES[voz]; if (!v || this.estado.fala !== 'pronta') return null; this.pronto = this.pronto || this.pedir('carregar', { pasta: this.pasta }); await this.pronto; const tom = v.tom || 1; return this.pedir('falar', { texto: String(texto).slice(0, 400), sid: v.sid, velocidade: Math.max(.6, Math.min(1.8, vel * (v.ritmo || 1) / tom)) }); }
+  async falar(texto, voz, vel = 1, tipo) { const v = VOZES[voz]; if (!v || this.estado.fala !== 'pronta') return null; this.pronto = this.pronto || this.pedir('carregar', { pasta: this.pasta }); await this.pronto; const [ritmo, tom] = jeito(tipo); const a = await this.pedir('falar', { texto: String(texto).slice(0, 400), sid: v.sid, velocidade: Math.max(.6, Math.min(1.8, vel * ritmo / tom)) }); return { ...a, tom }; }
   ouvir(samples) { return this.pedir('ouvir', { pasta: this.pasta, samples }); }
   fim() { if (this.p) this.p.kill(); }
 }

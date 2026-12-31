@@ -3,7 +3,7 @@
  * Só vai para a ElevenLabs o texto da dica. Se faltar crédito ou internet, o app volta sozinho para a voz de IA local. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto'); const API = process.env.LOLCOACH_ONZE || 'https://api.elevenlabs.io';
 // Jeito de falar de cada tipo de dica. O modelo v3 entende estas marcas e muda a entonação.
-const TOM = { inimigo_obj: '[urgent]', obj: '[urgent]', morte: '[calm]', abate: '[excited]', mapa: '[playful]', time: '[confident]', nosso_obj: '[excited]' };
+const TOM = { inimigo_obj: '[urgent]', obj: '[urgent]', morte: '[calm]', abate: '[excited]', multi: '[shouting]', mapa: '[playful]', time: '[confident]', nosso_obj: '[excited]' };
 const tomDe = (tipo) => TOM[tipo] || (/^obj|^inib/.test(tipo || '') ? TOM.obj : '');
 class Onze {
   constructor({ pasta, chave, anotar }) { Object.assign(this, { pasta, chave, anotar }); this.parado = 0; this.indo = new Map(); this.modelo = 'eleven_v3'; this.info = null; }

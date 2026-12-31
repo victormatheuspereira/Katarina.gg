@@ -11,19 +11,27 @@ const MODULOS = {
   inimigo: ['Itens do inimigo', 'Avisa quando alguém do outro time fecha um item que muda sua partida.'],
   objetivos: ['Objetivos', 'Dragão, larvas, arauto, barão e ancião, um minuto antes. Avisa na hora quando o outro time leva um.'],
   palpite: ['Palpite de objetivo', 'Avisa quando os inimigos podem estar fazendo um objetivo. É um palpite pelo placar, então às vezes erra.'],
-  abates: ['Abates e mortes', 'Uma dica a cada morte, com o que fazer na volta, e um recado depois de matar.'],
+  abates: ['Abates e mortes', 'Comemora os seus abates. Quando você morre, acalma e diz o que fazer na volta.'],
   farm: ['Farm', 'Mostra seu CS por minuto e quando ele cai.'],
   mapa: ['Olhar o mapa', 'A cada 30 segundos, um lembrete para olhar o mapa.'],
 };
 const F = { // [sério, leve]
   mapa: [['Olha para o mapa.', 'Já viu o mapa hoje?', 'Quem sumiu do mapa?', 'Confere o minimapa antes de avançar.', 'Uma olhada rápida no mapa.'], ['Já viu o mapa hoje?', 'Olha o mapa, vai que tem visita.', 'Mapa, mapa, mapa!', 'O mapa está com saudade de você.', 'Uma olhadinha no mapa não dói.']],
   morte: [['Tudo bem. Usa esse tempo para ver a loja.', 'Respira. Volta com calma e pega a próxima leva de tropas.', 'Antes de lutar de novo, vê quem está no mapa.'], ['Acontece. Aproveita a tela cinza para fazer compras.', 'Foi só um cochilo. Volta com calma.', 'Essa a gente não posta. Bora de novo.']],
-  abate: [['Boa. Empurra a rota ou pega um objetivo.', 'Boa. Vê se dá torre ou reset.', 'Bem jogado. Aproveita a vantagem no mapa.'], ['Boa! Agora leva a torre de brinde.', 'Que isso! Aproveita e pega um objetivo.', 'Mandou bem! Não vai dar de volta, hein.']],
+  abate: [['Boa! Agora empurra a rota ou pega um objetivo.', 'Isso aí! Vê se dá para levar a torre.', 'Bem jogado! Aproveita a vantagem no mapa.', 'Pegou! Usa esse tempo para crescer.'], ['Boa! Agora leva a torre de brinde.', 'Que isso! Aproveita e pega um objetivo.', 'Mandou bem! Não vai dar de volta, hein.', 'Tchau, brigado! Próximo!']],
+  multi2: [['Boua! Dois! Continua assim que é GG!', 'Dois de uma vez! Que jogada!'], ['Boua! Dois pelo preço de um!', 'Dois! Eita, que você acordou inspirado!']],
+  multi3: [['Boua! Três! Continua assim que é GG!', 'Três abates! Você está jogando demais!'], ['Três! Alguém segura, pelo amor de Deus!', 'Boua! Três! Isso é GG, hein!']],
+  multi4: [['Quatro! Que absurdo! Vai buscar o último!', 'Quatro abates! Que jogada linda!'], ['Quatro! Falta um, vai, vai, vai!', 'Quatro! Eu estou gritando aqui!']],
+  multi5: [['Pentakill! Você acabou com eles! Isso é GG!', 'Penta! Que jogada histórica!'], ['Pentakill! Pode printar, essa é para a vida toda!', 'Penta! Apaga a luz e vai embora, acabou!']],
+  seguidos: [['Boua! Você está em sequência. Continua assim que é GG!', 'Ninguém está te parando! Mantém o ritmo!', 'Que partida! Joga com calma e fecha esse jogo!'], ['Você está impossível hoje! Isso é GG!', 'Boua! Eles já estão com medo de você!', 'Deixa um pouco para o time, vai!']],
+  torre: [['Torre no chão! Continua empurrando!', 'Caiu a torre! Agora o mapa é de vocês!'], ['Tchau, torre! Quem é a próxima?', 'Derrubou! Manda a conta da reforma!']],
+  calma: [['Calma, dá para voltar para o jogo.', 'Respira. Ainda tem muito jogo pela frente.', 'Tudo bem, acontece. Cabeça erguida.', 'Fica tranquilo. Uma morte não decide nada.'], ['Calma, foi só um cochilo. Dá para voltar.', 'Respira, essa a gente não posta. Ainda dá jogo.', 'Tudo bem! Até os bons caem. Bora de novo.', 'Relaxa, que a virada fica mais bonita.']],
+  calmabem: [['Tranquilo, você está bem na partida.', 'Sem problema, você ainda está na frente.'], ['Tranquilo! Deixa eles acharem que dá.', 'Sem crise, você ainda está mandando no jogo.']],
 };
 class Coach {
   constructor(motor, cfg) { this.motor = motor; this.cfg = cfg; this.zerar(); }
-  zerar() { this.vistos = new Set(); this.ant = null; this.ultimaFala = -99; this.quando = {}; this.itemDito = null; this.fechaDito = null; this.obj = { dragao: 300, larvas: 480, arauto: 900, barao: 1200, anciao: null }; this.dragoes = { ORDER: 0, CHAOS: 0 }; this.avisado = {}; this.itensInimigo = {}; this.rec = null; this.inicio = null; this.historicoItens = []; this.giro = {}; this.fila = []; this.selva = null; this.fortes = new Set(); this.larvas = { nos: 0, eles: 0, total: 0 }; this.algoz = {}; this.palpite = new Palpite(); }
-  frase(k) { const v = this.cfg.onze && this.cfg.onze.ligado ? null : VOZES[this.cfg.voz]; if (v && v.frases && !((this.giroV = (this.giroV || 0) + 1) % 2)) { const o = [].concat(v.frases[k]), q = 'v' + k; this.giro[q] = ((this.giro[q] ?? -1) + 1) % o.length; return o[this.giro[q]]; } const l = F[k][this.cfg.tom === 'leve' ? 1 : 0]; this.giro[k] = ((this.giro[k] ?? -1) + 1) % l.length; return l[this.giro[k]]; }
+  zerar() { this.vistos = new Set(); this.ant = null; this.ultimaFala = -99; this.quando = {}; this.itemDito = null; this.fechaDito = null; this.obj = { dragao: 300, larvas: 480, arauto: 900, barao: 1200, anciao: null }; this.dragoes = { ORDER: 0, CHAOS: 0 }; this.avisado = {}; this.itensInimigo = {}; this.rec = null; this.inicio = null; this.historicoItens = []; this.giro = {}; this.fila = []; this.selva = null; this.fortes = new Set(); this.larvas = { nos: 0, eles: 0, total: 0 }; this.algoz = {}; this.palpite = new Palpite(); this.serie = 0; this.serieEm = -99; this.seguidos = 0; }
+  frase(k) { const v = this.cfg.onze && this.cfg.onze.ligado ? null : VOZES[this.cfg.voz]; if (v && v.frases && v.frases[k] && !((this.giroV = (this.giroV || 0) + 1) % 2)) { const o = [].concat(v.frases[k]), q = 'v' + k; this.giro[q] = ((this.giro[q] ?? -1) + 1) % o.length; return o[this.giro[q]]; } const l = F[k][this.cfg.tom === 'leve' ? 1 : 0]; this.giro[k] = ((this.giro[k] ?? -1) + 1) % l.length; return l[this.giro[k]]; }
   ligado(m) { return this.cfg.modulos[m] !== false; }
 
   objetivos(p, diz = () => {}) {
@@ -37,7 +45,9 @@ class Coach {
       if (e.EventName === 'BaronKill') { this.obj.barao = t + 360; fala(deles ? 'O time inimigo fez o Barão. Segura as torres e não luta longe da base.' : 'O Barão é nosso! Volta, compra e empurra as rotas com o time.'); }
       if (e.EventName === 'HeraldKill') { this.obj.arauto = null; fala(deles ? 'O time inimigo fez o Arauto. Eles vão usar em uma torre, volta para defender.' : 'O Arauto é nosso. Usa na torre que já está mais fraca.'); }
       if (e.EventName === 'AtakhanKill') fala(deles ? 'O time inimigo fez o Atakhan. Joga junto e com calma.' : 'O Atakhan é nosso! Aproveita e procura a luta.');
-      if (e.EventName === 'TurretKilled') { const m = /T(1|2|Order|Chaos)_/i.exec(String(e.TurretKilled || '')), minha = m && (/1|order/i.test(m[1]) ? 'ORDER' : 'CHAOS') === p.eu.time; if (minha && novo) diz('objetivos', 'torre', 54, 'O time inimigo derrubou uma torre sua. Cuidado com esse lado do mapa.', 90); }
+      if (e.EventName === 'TurretKilled') { const m = /T(1|2|Order|Chaos)_/i.exec(String(e.TurretKilled || '')), minha = m && (/1|order/i.test(m[1]) ? 'ORDER' : 'CHAOS') === p.eu.time; if (minha && novo) diz('objetivos', 'torre', 54, 'O time inimigo derrubou uma torre sua. Cuidado com esse lado do mapa.', 90); else if (m && novo) diz('objetivos', 'torre_nossa', 58, () => this.frase('torre'), 60); }
+      if (e.EventName === 'InhibKilled' && novo) { const m = /T(1|2|Order|Chaos)_/i.exec(String(e.InhibKilled || '')); if (m && (/1|order/i.test(m[1]) ? 'ORDER' : 'CHAOS') !== p.eu.time) diz('objetivos', 'inib_nosso', 83, 'Inibidor no chão! Junta o time e vai fechar o jogo!', 20); }
+      if (e.EventName === 'Ace' && novo && e.AcingTeam) { const nosso = e.AcingTeam === p.eu.time; diz('objetivos', 'ace', 87, nosso ? 'Ace! Não sobrou ninguém! Corre para as torres!' : 'Eles limpam o mapa agora. Segura a base e espera o time voltar.', 10); }
       if (e.EventName === 'HordeKill') { const l = this.larvas, n = ++l.total; if (dono) l[deles ? 'eles' : 'nos']++; if (n >= 3) this.obj.larvas = null; fala(deles ? (n >= 3 ? (l.eles >= 3 ? 'O time inimigo fez as três larvas. Eles vão bater forte nas torres, não deixa a sua sozinha.' : 'O time inimigo fez a última larva.') : n === 2 ? 'O time inimigo fez mais uma larva. Ainda falta uma, corre!' : 'O time inimigo fez a primeira larva. Corre que dá tempo de fazer as próximas!') : n >= 3 ? 'Larvas feitas. Agora aproveita e bate na torre.' : 'Boa, larva nossa. Pega as próximas!'); }
     }
     if (this.obj.larvas && p.seg > 885) this.obj.larvas = null; if (this.obj.arauto && p.seg > 1185) this.obj.arauto = null;
@@ -47,20 +57,26 @@ class Coach {
 
   // Quem fez o objetivo. Contra bots o nome do evento pode vir de outro jeito, por isso comparo todos os nomes conhecidos.
   quem(p, e) { const l = [p.eu, ...p.aliados, ...p.inimigos], acha = (n) => n && (l.find((j) => (j.apelidos || [j.nome]).some((a) => a === n || a === String(n).split('#')[0])) || l.find((j) => String(n).replace(/ Bot$/i, '') === (j.apelidos || []).at(-1))); return acha(e.KillerName) || (e.Assisters || []).map(acha).find(Boolean) || null; }
+  // Abates em seguida valem festa na hora. Vale o maior número: se vier o terceiro antes da fala, ela já sai com três.
+  comemora(n, seg, diz) {
+    const antes = this.seguidos; this.serie = Math.min(5, (seg - this.serieEm <= 10 && this.serie < 5 ? this.serie : 0) + n); this.serieEm = seg; this.seguidos += n; const marco = [3, 5, 8, 12, 16, 20, 25, 30].some((x) => antes < x && this.seguidos >= x), k = this.serie >= 2 ? 'multi' + this.serie : marco ? 'seguidos' : null;
+    if (!k) return diz('abates', 'abate', 60, () => this.frase('abate'), 45); this.fila = this.fila.filter((f) => !['abate', 'multi'].includes(f.tipo)); diz('abates', 'multi', 88, () => this.frase(k), 0);
+  }
   // Dica de cada morte: por que aconteceu e o que fazer na volta.
   dicaMorte(p, rec, obj) {
     const eu = p.eu, e = [...p.eventos].reverse().find((x) => x.EventName === 'ChampionKill' && p.seg - (x.EventTime || 0) < 25 && (eu.apelidos || [eu.nome]).slice(0, -1).includes(x.VictimName)), j = e && this.quem(p, { KillerName: e.KillerName }), c = j && j.time !== eu.time && this.motor.campeao(j.campeao); let a = null;
     if (c) { const n = (this.algoz[c.nome] = (this.algoz[c.nome] || 0) + 1), ajuda = (e.Assisters || []).length; a = n >= 3 ? `${c.nome} já te matou ${n} vezes. Espera ajuda antes de enfrentar de novo.` : ajuda >= 2 ? `Foram ${ajuda + 1} em cima de você. Só avança quando souber onde eles estão.` : j.kills - j.mortes >= 4 ? `${c.nome} está forte. Não luta sozinho contra ele.` : `${c.nome} te pegou. ${como(c, rec && rec.time)}.`; }
     else if (e && /turret/i.test(e.KillerName)) a = 'A torre te pegou. Só entra com a sua leva na frente.';
-    const o = obj.find((x) => (x.vivo ? ['dragao', 'barao', 'larvas', 'anciao'].includes(x.id) && x.em > -60 : x.em <= 70)), x = rec && rec.proximo && rec.proximo.compra; const b = o ? (o.vivo ? `${o.nome} está no mapa, volta com o time.` : `${o.nome} em ${dezena(o.em)}, volta direto para lá.`) : x && x.fecha ? `Já dá para fechar ${rec.proximo.nome}.` : x && x.agora && x.agora[0] ? `Aproveita e compra ${x.agora[0].nome}.` : null;
-    return [a || this.frase('morte'), b].filter(Boolean).join(' ');
+    const o = obj.find((x) => (x.vivo ? ['dragao', 'barao', 'larvas', 'anciao'].includes(x.id) && x.em > -60 : x.em <= 70)), x = rec && rec.proximo && rec.proximo.compra, falta = x ? Math.ceil((x.falta - eu.ouro) / 100) * 100 : 0, b = x && x.fecha ? `Já dá para fechar ${rec.proximo.nome}, compra e volta mais forte.` : x && falta > 0 ? `Foca no farm: faltam ${falta} de ouro para fechar ${rec.proximo.nome}.` : o ? (o.vivo ? `${o.nome} está no mapa, volta com o time.` : `${o.nome} em ${dezena(o.em)}, volta direto para lá.`) : null;
+    return [this.frase(eu.kills >= eu.mortes + 2 ? 'calmabem' : 'calma'), a, b].filter(Boolean).join(' ');
   }
   // Frases que se repetem em toda partida, para a voz da ElevenLabs deixar prontas.
   fixas() { const s = this.cfg.tom === 'leve' ? 1 : 0; return [...F.mapa[s].map((x) => [x, 'mapa']), ['O time inimigo fez a primeira larva. Corre que dá tempo de fazer as próximas!', 'inimigo_obj'], ['O time inimigo fez mais uma larva. Ainda falta uma, corre!', 'inimigo_obj'], ['O time inimigo fez o primeiro dragão. O próximo vem em 5 minutos, chega antes.', 'inimigo_obj'], ['O time inimigo fez o Barão. Segura as torres e não luta longe da base.', 'inimigo_obj']]; }
 
   // Recebe a leitura e devolve { rec, objetivos, falas }. No máximo uma fala por vez.
   passo(p) {
-    const min = p.seg / 60, eu = p.eu, ant = this.ant, novas = []; const diz = (mod, tipo, pri, texto, espera = 60) => { if (this.ligado(mod) && p.seg - (this.quando[tipo] ?? -999) >= espera && !this.fila.some((f) => f.tipo === tipo)) this.fila.push({ mod, tipo, pri, texto, ate: p.seg + (pri >= 80 ? 40 : 20) }); };
+    const min = p.seg / 60, eu = p.eu, ant = this.ant, novas = []; const diz = (mod, tipo, pri, texto, espera = 60, item = null) => { if (this.ligado(mod) && p.seg - (this.quando[tipo] ?? -999) >= espera && !this.fila.some((f) => f.tipo === tipo)) this.fila.push({ mod, tipo, pri, texto: typeof texto === 'function' ? texto() : texto, item, ate: p.seg + (pri >= 80 ? 40 : 20) }); }; // texto em função só é escolhido se a fala entrar na fila
+    this.fila = this.fila.filter((f) => !f.item || !eu.itens.includes(f.item)); // conselho de item que ele já comprou não vale mais
     if (!this.inicio) this.inicio = p.seg;
     const classico = ['CLASSIC', 'PRACTICETOOL'].includes(p.modo); const obj = classico ? this.objetivos(p, diz) : [];
     const rec = this.motor.recomendar(eu, p.aliados, p.inimigos, this.rotaFixa); if (rec && !this.rotaFixa && (rec.fechados.length || eu.itens.some((x) => (this.motor.item(x) || {}).preco >= 800 && !(this.motor.item(x) || {}).bota))) this.rotaFixa = rec.rota; // depois da primeira compra grande a rota não troca sozinha
@@ -73,13 +89,13 @@ class Coach {
         // o plano só muda de verdade se a troca se mantiver por três leituras
         this.cand = this.cand && this.cand.id === x.id ? { id: x.id, n: this.cand.n + 1 } : { id: x.id, n: 1 };
         if (primeira || fechou || this.cand.n >= 3) {
-          if (!primeira) { const abre = fechou ? 'Item fechado. Agora' : 'Mudei o plano. Agora'; diz('itens', 'item', 85, `${abre} faz ${x.nome}${porque ? ', que ' + porque : ''}.`, 0); this.historicoItens.push({ seg: Math.round(p.seg), nome: x.nome, id: x.id, motivo: porque || (x.central ? 'está na build que mais funciona neste patch' : 'melhor ganho agora') }); }
+          if (!primeira) { this.fila = this.fila.filter((f) => !f.item); const abre = fechou ? 'Item fechado. Agora' : 'Mudei o plano. Agora'; diz('itens', 'item', 85, `${abre} faz ${x.nome}${porque ? ', que ' + porque : ''}.`, 0, x.id); this.historicoItens.push({ seg: Math.round(p.seg), nome: x.nome, id: x.id, motivo: porque || (x.central ? 'está na build que mais funciona neste patch' : 'melhor ganho agora') }); }
           else this.historicoItens.push({ seg: Math.round(p.seg), nome: x.nome, id: x.id, motivo: porque || 'está na build que mais funciona neste patch' });
           this.itemDito = x.id; this.fechaDito = null; this.cand = null;
         }
       }
       this.nFechados = rec.fechados.length;
-      if (x && x.compra.fecha && this.fechaDito !== x.id && this.itemDito === x.id) { this.fechaDito = x.id; diz('ouro', 'ouro', 75, `Você já tem ouro para fechar ${x.nome}. ${x.compra.vender ? `Vende ${x.compra.vender.nome} para abrir espaço.` : 'Volta para a base quando der.'}`, 0); }
+      if (x && x.compra.fecha && this.fechaDito !== x.id && this.itemDito === x.id) { this.fechaDito = x.id; diz('ouro', 'ouro', 75, `Você já tem ouro para fechar ${x.nome}. ${x.compra.vender ? `Vende ${x.compra.vender.nome} para abrir espaço.` : 'Volta para a base quando der.'}`, 0, x.id); }
       else if (x && !x.compra.fecha && eu.ouro >= 1800 && !eu.morto) diz('ouro', 'parado', 55, `Você está com ${Math.floor(eu.ouro / 100) * 100} de ouro parado. ${x.compra.agora[0] ? `Já dá para comprar ${x.compra.agora[0].nome}.` : 'Volta e compra.'}`, 150);
       if (rec.anticura && min > 7) diz('itens', 'anticura', 60, `Na próxima volta, compra ${rec.anticura.nome}. ${rec.anticura.motivo[0].toUpperCase() + rec.anticura.motivo.slice(1)}.`, 9999);
       for (const j of p.inimigos) { // itens fechados pelo outro time
@@ -101,7 +117,7 @@ class Coach {
     if (classico) { const g = this.palpite.passo(p, obj, (a, e) => this.quem(a, e)); if (g) diz('palpite', 'palpite', 82, g.texto, 0); }
     if (ant) {
       if (eu.morto && !ant.eu.morto) diz('abates', 'morte', 84, this.dicaMorte(p, rec, obj), 0);
-      else if (eu.kills > ant.eu.kills) diz('abates', 'abate', 60, eu.kills - ant.eu.kills > 1 ? 'Dois de uma vez! Aproveita e pega um objetivo.' : this.frase('abate'), 45);
+      if (eu.kills > ant.eu.kills) this.comemora(eu.kills - ant.eu.kills, p.seg, diz); if (eu.morto && !ant.eu.morto) this.seguidos = 0;
       const sup = eu.posicao === 'UTILITY'; if (!sup && min >= 6 && eu.cs / min < 4.9 && classico) diz('farm', 'farm', 35, `Você está com ${(eu.cs / min).toFixed(1).replace('.', ',')} de farm por minuto. Tenta não perder a próxima leva.`, 300);
       if (p.seg >= 90 && this.ligado('mapa') && p.seg - (this.quando.mapa ?? 60) >= 30 && !this.fila.some((f) => f.tipo === 'mapa')) diz('mapa', 'mapa', 10, this.frase('mapa'), 30);
     }

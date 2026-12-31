@@ -50,3 +50,32 @@ test('Pool Lab: estilo, sugestões e roteiro com dados de verdade do patch', () 
   ok.equal(d.pos, 'mid'); ok.equal(d.tipo, 'Especialista'); ok.deepEqual(d.pool.map((x) => x.id), ['Katarina', 'Ahri']); ok.equal(d.fora, 1); ok.equal(d.falta, 'fisico'); ok.ok(d.subir.length === 4 && d.explorar.length === 4); ok.ok(![...d.subir, ...d.explorar].some((x) => ['Katarina', 'Ahri'].includes(x.id))); ok.ok(d.guia.bans.length); ok.equal(d.guia.primeiro.id, 'Katarina'); ok.ok(Math.abs(d.estilo.reduce((s, x) => s + x.parte, 0) - 1) < .01);
   ok.deepEqual(analisar({ partidas: [], lista: {}, campeoes: m.cat.campeoes, dificeis: dif }).pool, []); ok.equal(M.atual.elo, 'platinum'); ok.ok(M.atual.lista.mid.length > 30); for (const r of Object.values(elos.elos)) ok.ok(Object.values(r).every((l) => l.length >= 15));
 });
+
+test('item comprado enquanto a fala espera: não manda fazer o que ele já tem', () => {
+  const c = new Coach(m, { tom: 'serio', voz: 'dora', modulos: {} }), falas = [], tem = []; let compras = 0;
+  for (let t = 1; t <= 200; t++) {
+    const g = jogo(t, [], { items: tem.map((itemID, slot) => ({ itemID, slot })) }), r = c.passo(g);
+    for (const f of r.falas) { falas.push(f); if (['item', 'ouro'].includes(f.tipo)) for (const id of tem) ok.ok(!f.texto.includes(`faz ${m.item(id).nome}`) && !f.texto.includes(`fechar ${m.item(id).nome}`), `${t}s: ${f.texto}`); }
+    if (t >= 100 && t % 2 === 0 && compras < 4 && r.rec && r.rec.proximo) { tem.push(r.rec.proximo.id); compras++; }
+  }
+  ok.equal(compras, 4); const itens = falas.filter((f) => f.tipo === 'item'); ok.ok(itens.length >= 1); ok.ok(itens.at(-1).texto.includes(`faz ${c.rec.proximo.nome}`), itens.at(-1).texto);
+});
+test('abate: as frases se revezam, mesmo com abates que o coach não comenta', () => {
+  let k = 0; const l = rodar(900, [], (t) => { if (t >= 60 && t % 12 === 0) k++; return { scores: { kills: k, deaths: 0, assists: 0, creepScore: 60, wardScore: 3 } }; }).filter((f) => f.tipo === 'abate').map((f) => f.texto);
+  ok.ok(l.length >= 6, 'vezes: ' + l.length); ok.ok(l.every((x, i) => !i || x !== l[i - 1]), l.join(' | ')); ok.equal(new Set(l).size, 4);
+});
+const placar = (kills, deaths = 0) => ({ kills, deaths, assists: 0, creepScore: 60, wardScore: 3 });
+test('três abates seguidos: comemora na hora, com o número certo', () => {
+  const l = rodar(200, [], (t) => ({ scores: placar(t >= 108 ? 3 : t >= 104 ? 2 : t >= 100 ? 1 : 0) })).filter((f) => f.tipo === 'multi'); ok.ok(l.length >= 1); ok.match(l.at(-1).texto, /Três/); ok.ok(l.at(-1).seg <= 114, 'demorou: ' + l.at(-1).seg); ok.ok(l.every((f) => f.fura));
+  const p = rodar(200, [], (t) => ({ scores: placar(t >= 100 ? 5 : 0) })).filter((f) => f.tipo === 'multi'); ok.match(p[0].texto, /Penta/); ok.ok(p[0].seg <= 103);
+});
+test('abates espaçados sem morrer: no terceiro, comemora a sequência', () => {
+  const l = rodar(400, [], (t) => ({ scores: placar(t >= 300 ? 3 : t >= 200 ? 2 : t >= 100 ? 1 : 0) })); ok.equal(l.filter((f) => f.tipo === 'multi').length, 1); ok.equal(l.find((f) => f.tipo === 'multi').seg >= 300, true);
+});
+test('na morte, acalma e manda focar no farm até fechar o item', () => {
+  const l = rodar(330, [], (t) => ({ isDead: t >= 300 && t < 315, scores: placar(0, t >= 300 ? 1 : 0) })).filter((f) => f.tipo === 'morte'); ok.equal(l.length, 1); ok.match(l[0].texto, /^(Calma|Respira|Tudo bem|Fica tranquilo)/); ok.match(l[0].texto, /Foca no farm: faltam \d+ de ouro para fechar /);
+});
+test('torre, inibidor e ace: comenta o que o seu time faz', () => {
+  const l = rodar(700, [{ EventID: 0, EventName: 'TurretKilled', TurretKilled: 'Turret_T2_L_03_A', EventTime: 400, KillerName: 'Teste' }, { EventID: 1, EventName: 'InhibKilled', InhibKilled: 'Barracks_T2_L1', EventTime: 500, KillerName: 'Teste' }, { EventID: 2, EventName: 'Ace', AcingTeam: 'ORDER', EventTime: 600 }]);
+  ok.ok(l.some((f) => f.tipo === 'torre_nossa')); ok.ok(l.some((f) => /Inibidor no chão/.test(f.texto))); ok.ok(l.some((f) => /^Ace!/.test(f.texto))); ok.ok(!l.some((f) => /torre sua/.test(f.texto)));
+});
