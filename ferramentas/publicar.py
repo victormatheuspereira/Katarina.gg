@@ -22,6 +22,10 @@ def atuais():
     return {x["tagName"] for x in json.loads(gh("release", "list", "--limit", "200", "--json", "tagName"))}
 
 
+def titulo(x):
+    return "LOL Coach " + x["versao"]
+
+
 def esperados(x):
     n = "LOL-Coach-" + x["versao"]
     nomes = [f"{n}-{p}.{x['instalador']}" for p in ("Apple-Silicon", "Intel")] if x.get("instalador") else []
@@ -47,7 +51,7 @@ def publicar(x, pasta, tags):
     texto = texto.replace("{IMAGENS}", f"https://raw.githubusercontent.com/{REPO}/{SHA}/docs")
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
         f.write(texto)
-    comum = ["--title", f"LOL Coach {v}: {x['titulo']}", "--notes-file", f.name]
+    comum = ["--title", titulo(x), "--notes-file", f.name]
     if tag in tags:
         gh("release", "upload", tag, *arquivos, "--clobber")
         gh("release", "edit", tag, *comum, "--prerelease=false", *(["--latest"] if v == NOVA else []))
@@ -60,6 +64,11 @@ tags = atuais()
 if sys.argv[1] == "--plano":
     print(json.dumps([x["versao"] for x in VERSOES if x.get("instalador") and not pronto(x, tags)]))
 elif sys.argv[1] == "--leves":
+    nomes = {r["tagName"]: r["name"] for r in json.loads(gh("release", "list", "--limit", "200", "--json", "tagName,name"))}
+    for x in VERSOES:
+        if nomes.get("v" + x["versao"], titulo(x)) != titulo(x):
+            gh("release", "edit", "v" + x["versao"], "--title", titulo(x))
+            print("título corrigido:", titulo(x))
     for x in VERSOES:
         if not x.get("instalador") and not pronto(x, tags):
             publicar(x, None, tags)
