@@ -1,0 +1,42 @@
+# Abre o app em um Mac do GitHub, com uma janela que ocupa a tela como o LoL, e confere se os painéis ficam na frente.
+name: Testar no Mac
+
+on:
+  push:
+    branches: ["preparo-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  painel:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: node node_modules/electron/install.js
+      - name: Versão anterior, para comparar
+        run: |
+          git worktree add ../antes 1cc1a1b
+          ln -s "$PWD/node_modules" ../antes/node_modules
+          mkdir -p fotos
+          for m in espaco semborda alta; do SO_VER=1 node ferramentas/ver-camada-mac.js ../antes $m fotos/antes-$m.png; done
+      - name: Esta versão
+        run: |
+          f=0
+          for m in espaco semborda alta; do node ferramentas/ver-camada-mac.js . $m fotos/agora-$m.png || f=1; done
+          exit $f
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fotos
+          path: fotos
+          retention-days: 3

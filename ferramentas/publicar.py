@@ -23,11 +23,11 @@ def atuais():
 
 
 def titulo(x):
-    return "LOL Coach " + x["versao"]
+    return x.get("nome", "LOL Coach") + " " + x["versao"]
 
 
 def esperados(x):
-    n = "LOL-Coach-" + x["versao"]
+    n = x.get("nome", "LOL Coach").replace(" ", "-") + "-" + x["versao"]
     nomes = [f"{n}-{p}.{x['instalador']}" for p in ("Apple-Silicon", "Intel")] if x.get("instalador") else []
     return nomes + ([os.path.basename(x["atualizacao"])] if x.get("atualizacao") else [])
 

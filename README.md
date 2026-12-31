@@ -1,36 +1,37 @@
-# LOL Coach
+# katarina.gg
 
-Coach de voz para League of Legends no Mac. Lê os dois times, escolhe a build e muda os itens durante a partida conforme o outro time compra.
+Coach de voz para League of Legends no Mac. Até a 0.1.9, o nome era LOL Coach. Lê os dois times, escolhe a build e muda os itens durante a partida conforme o outro time compra.
 
 ![Partida](docs/versoes/0.1.9-partida.jpg)
 
 ## Instalar
 
+### Já tenho o LOL Coach (0.1.3 ou mais novo)
+
+1. Baixe **Atualizacao-katarina.gg-0.2.0.zip**, na [página da versão 0.2.0](https://github.com/victormatheuspereira/lol-coach/releases/tag/v0.2.0), e abra o zip.
+2. Dê dois cliques em **katarina.gg-0.2.0.lolcoach**. O app se atualiza e reabre sozinho.
+
+É a última vez que você precisa fazer isso à mão: as próximas chegam pelo botão. Por este caminho, o nome no Dock e em Aplicativos continua LOL Coach. Para trocar também esse nome, apague o app antigo e instale pelo arquivo do seu Mac, abaixo. Seus ajustes continuam, mas as chaves da Groq e da ElevenLabs podem precisar ser guardadas de novo.
+
 ### Primeira vez, no Mac
 
 | Seu Mac | Arquivo |
 | --- | --- |
-| Chip M1 ou mais novo | **LOL-Coach-0.1.9-Apple-Silicon.dmg** |
-| Processador Intel | **LOL-Coach-0.1.9-Intel.dmg** |
+| Chip M1 ou mais novo | **katarina.gg-0.2.0-Apple-Silicon.dmg** |
+| Processador Intel | **katarina.gg-0.2.0-Intel.dmg** |
 
-1. Baixe o arquivo do seu Mac, na [página da versão 0.1.9](https://github.com/victormatheuspereira/lol-coach/releases/tag/v0.1.9). Na dúvida, veja em menu Apple > **Sobre Este Mac**.
-2. Abra o arquivo e arraste o **LOL Coach** para **Aplicativos**.
+1. Baixe o arquivo do seu Mac. Na dúvida, veja em menu Apple > **Sobre Este Mac**.
+2. Abra o arquivo e arraste o **katarina.gg** para **Aplicativos**.
 3. Na primeira vez, o Mac avisa que não conhece o desenvolvedor, porque o app não tem a assinatura paga da Apple. Abra **Ajustes > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
-
-### Já tenho o LOL Coach (0.1.3 ou mais novo)
-
-1. Baixe **Atualizacao-LOL-Coach-0.1.9.zip** e abra o zip.
-2. Dê dois cliques em **LOL-Coach-0.1.9.lolcoach**. O app se atualiza e reabre sozinho.
 
 ### No LoL
 
-1. Em **Configurações > Vídeo**, escolha **Sem bordas**. Em tela cheia, o Mac esconde os painéis.
-2. No app, clique em **Permitir** para liberar a **Gravação de Tela**, usada só para achar o minimapa. Depois, reabra o app.
-3. Para testar antes de jogar, use a **partida simulada** na tela inicial.
+1. Em **Configurações > Vídeo**, escolha **Sem bordas**.
+2. No app, clique em **Permitir** para liberar a **Gravação de Tela**, usada para achar o minimapa. Depois, reabra o app.
 
 ## Versão do LoL
 
-Cada versão do LOL Coach vale para um patch do LoL. A 0.1.9 é do patch **16.24**. Quando o jogo atualiza, o app abre, avisa e só volta a funcionar com a versão nova.
+Cada versão do katarina.gg vale para um patch do LoL. A 0.2.0 é do patch **16.24**. Quando o jogo atualiza, o app abre, avisa e só volta a funcionar com a versão nova.
 
 ## O que ele faz
 
@@ -51,14 +52,15 @@ Cada versão do LOL Coach vale para um patch do LoL. A 0.1.9 é do patch **16.24
 - Próximo item e o motivo, em voz e na tela
 - Qual habilidade subir, valor dos itens e farm contra o rival
 - Relógio de dragão, barão e inibidores no minimapa; rota e campos para caçadores
+- Aviso na hora quando o outro time faz um objetivo, uma dica a cada morte e um lembrete para olhar o mapa a cada 30 segundos
 
 ![Painel](docs/painel.png)
 
 **Depois**
-- Perfil da conta aberta no LoL, com elo, últimas 20 partidas e os dois times de cada uma
+- Perfil da conta aberta no LoL, com elo, PDL, até 100 partidas, gráfico de ouro e mapa das lutas de cada uma
 - Análise do coach, com a comparação contra o rival
 
-![Histórico](docs/versoes/0.1.9-perfil.jpg)
+![Histórico](docs/versoes/0.2.0-perfil.jpg)
 
 As telas acima usam partidas e jogadores simulados.
 
@@ -71,8 +73,9 @@ As telas acima usam partidas e jogadores simulados.
 | Coach | `src/coach.js`, `src/selva.js`, `src/comparar.js` | Decide o que falar, a rota da selva e as comparações |
 | Seleção | `src/runas.js`, `src/preparo.js`, `src/meta.js` | Rival provável, runas, feitiços, itens e sugestões |
 | Minimapa | `src/minimapa.js` | Encontra o minimapa na tela para encaixar os relógios |
-| Voz | `src/voz.js` | Vozes de IA no próprio computador |
-| Atualização | `src/atualizar.js` | Abre arquivos `.lolcoach` assinados com Ed25519 |
+| Voz | `src/voz.js`, `src/onze.js` | Vozes de IA no próprio computador ou pela sua conta da ElevenLabs |
+| Painéis | `src/camada.js` | Descobre a camada da janela do jogo para ficar na frente |
+| Atualização | `src/versoes.js`, `src/atualizar.js` | Procura versão nova no GitHub e instala arquivos `.lolcoach` assinados com Ed25519 |
 
 O app não lê a memória do jogo. No cliente, só altera páginas e conjuntos com o nome dele.
 
@@ -92,4 +95,4 @@ Gerar uma atualização exige a chave privada, que não está neste repositório
 
 Veja o [CHANGELOG](CHANGELOG.md). Cada versão tem um commit próprio. As versões até a 0.1.7 foram recuperadas dos arquivos entregues; testes e ferramentas entram a partir da 0.1.7.
 
-LOL Coach não é endossado pela Riot Games. League of Legends é marca da Riot Games, Inc.
+katarina.gg não é endossado pela Riot Games. League of Legends é marca da Riot Games, Inc.

@@ -54,8 +54,8 @@ test('partida simulada inteira: fala com ritmo, adapta a build e acerta o Anciã
   const sim = new Simulador(m), c = new Coach(m, { tom: 'serio', modulos: {} }), falas = []; let ultimo;
   while (sim.seg < sim.fim) { sim.avancar(2); const r = c.passo(resumir(sim.dados())); falas.push(...r.falas); sim.comprar(r.rec); ultimo = r; }
   if (process.env.VER) console.log(falas.map((f) => `${Math.floor(f.seg / 60)}:${String(f.seg % 60).padStart(2, '0')} [${f.tipo}] ${f.texto}`).join('\n'), '\n', c.historicoItens, sim.itens.map((x) => m.item(x).nome));
-  ok.match(falas[0].texto, /Eles têm/); for (let i = 1; i < falas.length; i++) ok.ok(falas[i].seg - falas[i - 1].seg >= 7);
-  ok.ok(falas.length > 20 && falas.length < 90, 'falas: ' + falas.length); ok.ok(falas.some((f) => /Larvas/.test(f.texto))); ok.ok(!falas.some((f) => /undefined|NaN/.test(f.texto)));
+  ok.match(falas[0].texto, /Eles têm/); for (let i = 1; i < falas.length; i++) ok.ok(falas[i].seg - falas[i - 1].seg >= 3);
+  ok.ok(falas.length > 20 && falas.length < 150, 'falas: ' + falas.length); ok.ok(falas.some((f) => /Larvas/.test(f.texto))); ok.ok(!falas.some((f) => /undefined|NaN/.test(f.texto)));
   ok.ok(sim.itens.some((x) => [S.VOI, S.CRY, S.LIA, S.MOR].includes(x)), 'adaptou: ' + sim.itens); const repetidos = sim.itens.filter((x) => m.item(x).final); ok.equal(new Set(repetidos).size, repetidos.length); ok.ok(ultimo.rec.fechados.length >= 3);
 });
 test('Ancião nasce 6 minutos depois da alma', () => {

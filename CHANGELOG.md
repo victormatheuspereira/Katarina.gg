@@ -1,5 +1,18 @@
 # Versões
 
+## 0.2.0: katarina.gg, vozes novas e atualização automática
+
+- O programa agora se chama katarina.gg, com menu, busca e telas novas
+- Os painéis foram refeitos para aparecer na frente do LoL sem bordas
+- Vozes com entonação pela sua conta da ElevenLabs
+- Avisa na hora quando o time inimigo faz larva, dragão, Arauto, Barão, Ancião ou derruba uma torre sua
+- Uma dica a cada morte: quem te pegou e o que fazer na volta
+- A cada 30 segundos, um lembrete para olhar o mapa, com 5 frases
+- O app avisa quando sai uma versão nova e se atualiza com um botão
+- Perfil com até 100 partidas, medalhas, PDL, gráfico de ouro e mapa das lutas
+- Tier list e página de cada campeão
+- Gravação de teste: junta fotos e diário de uma partida em um zip
+
 ## 0.1.9: Perfil automático e visual novo
 
 - Reconhece a conta aberta no LoL e busca elo e histórico

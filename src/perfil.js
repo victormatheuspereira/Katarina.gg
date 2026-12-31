@@ -7,4 +7,6 @@ function perfil(c, j, time) {
   if (c.cc >= 3) tr.push('muito controle'); if (time && time.curandeiros.includes(c.nome)) tr.push('cura forte'); const k = j && j.kda, forte = k && k[0] - k[1] >= 3, fraco = k && k[1] - k[0] >= 3;
   return `${c.nome}, ${TIPO[papel] || 'lutador'}, ${tr.join(', ').replace(/, ([^,]*)$/, ' e $1')}. ${tq && c.papeis[0] !== 'tank' ? 'Foi de tanque nesta partida. ' : ''}${forte ? `Está forte, com ${k[0]} abates. ` : fraco ? 'Está atrás na partida, dá para pressionar. ' : ''}${(COMO[papel] || COMO.fighter).replace(/^./, (x) => x.toUpperCase())}.`;
 }
-module.exports = { perfil, TIPO };
+// Uma frase sobre como jogar contra, para quando ele acabou de te matar.
+const como = (c, time) => (COMO[time && time.tanques.includes(c.nome) ? 'tank' : c.papeis[0]] || COMO.fighter).replace(/^./, (x) => x.toUpperCase());
+module.exports = { perfil, como, TIPO };

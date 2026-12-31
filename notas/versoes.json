@@ -57,6 +57,15 @@
   "titulo": "Perfil automático e visual novo",
   "instalador": "dmg",
   "icone": "recursos/icone.icns",
-  "atualizacao": "atualizacoes/Atualizacao-LOL-Coach-0.1.9.zip"
+  "atualizacao": "atualizacoes/Atualizacao-LOL-Coach-0.1.9.zip",
+  "commit": "1cc1a1bfdda49ea2627293d485c656f0fa4397d3"
+ },
+ {
+  "versao": "0.2.0",
+  "titulo": "katarina.gg, vozes novas e atualização automática",
+  "nome": "katarina.gg",
+  "instalador": "dmg",
+  "icone": "recursos/icone.icns",
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.0.zip"
  }
 ]

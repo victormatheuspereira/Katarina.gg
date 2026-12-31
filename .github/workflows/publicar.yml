@@ -55,7 +55,8 @@ jobs:
       - run: node ferramentas/montar-mac.js "$VERSAO" x64
       - name: Abrir o app no Mac do GitHub
         run: |
-          "build/$VERSAO-arm64/disco/LOL Coach.app/Contents/MacOS/LOL Coach" > app.log 2>&1 &
+          app=$(ls -d "build/$VERSAO-arm64/disco/"*.app)
+          "$app/Contents/MacOS/$(basename "$app" .app)" > app.log 2>&1 &
           pid=$!
           sleep 15
           if kill -0 "$pid"; then echo "o app abriu e continua aberto"; kill "$pid"; else cat app.log; exit 1; fi

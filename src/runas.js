@@ -1,7 +1,7 @@
 'use strict';
 /* Runas: descobre o provável adversário de rota, escolhe a página que mais vence contra ele e grava no cliente do LoL.
  * Só mexe em uma página com o nome do app. Nunca apaga nem troca as páginas do jogador sem ele clicar pedindo. */
-const { NOME } = require('./marca'); const { pegar, mandar } = require('./leitura'); const { POS } = require('./builds'); const { tres } = require('./tres'); const PAGINAS = require('../dados/paginas.json').campeoes;
+const { NOME, nosso } = require('./marca'); const { pegar, mandar } = require('./leitura'); const { POS } = require('./builds'); const { tres } = require('./tres'); const PAGINAS = require('../dados/paginas.json').campeoes;
 const POSICOES = ['top', 'jungle', 'mid', 'adc', 'support'];
 const FRAG = [[[5008, 'Força adaptativa', 'AdaptiveForce'], [5005, 'Velocidade de ataque', 'AttackSpeed'], [5007, 'Aceleração de habilidade', 'CDRScaling']], [[5008, 'Força adaptativa', 'AdaptiveForce'], [5010, 'Velocidade de movimento', 'MovementSpeed'], [5001, 'Vida por nível', 'HealthPlus']], [[5011, 'Vida', 'HealthScaling'], [5013, 'Tenacidade', 'Tenacity'], [5001, 'Vida por nível', 'HealthPlus']]].map((l) => l.map(([id, nome, ic]) => ({ id, nome, ic: `perk-images/StatMods/StatMods${ic}Icon.png` })));
 const lerRunas = (r) => r.map((e) => ({ id: e.id, nome: e.name, ic: e.icon, filas: e.slots.map((s) => s.runes.map((x) => ({ id: x.id, nome: x.name, ic: x.icon, desc: x.shortDesc.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() }))) }));
@@ -64,6 +64,7 @@ class Runas {
     const e = this.mao.escolha; if (e) { const q = [(x) => e.estilo && x.estilo === e.estilo, (x) => x.pag.pr[0] === e.runa].map((f) => t.opcoes.findIndex(f)).find((k) => k >= 0); return this.usar(q || 0); } // trocou o rival: fica o jeito que ele escolheu
     const minha = this.pag.certa((this.cfg.minhasRunas || {})[this.chave()]); this.usar(minha ? 'minha' : 0);
   }
+  paginasDe(id, pos) { const g = ((PAGINAS[id] || {})[pos] || {}), vistas = new Set(); return (g.paginas || []).map((x) => ({ ...x, pag: this.pag.certa(x.pag) })).filter((x) => x.pag && x.jogos >= 30 && !vistas.has(x.pag.pr[0] + "|" + x.pag.s) && vistas.add(x.pag.pr[0] + "|" + x.pag.s)).slice(0, 3).map((x) => ({ pag: x.pag, jogos: x.jogos, vit: x.ganhas / x.jogos, estilo: (g.estilos || {})[x.pag.pr[0]] || null })); }
   guardadas() { return (PAGINAS[this.t.campeao] || {})[this.t.pos] || {}; }
   // A runa principal diz se a partida é de AP ou de AD; os itens da loja e o coach seguem isso.
   marcar() { const t = this.t, pp = this.guardadas(), c = (pp.cores || {}); t.estilo = (t.jeitos && ((t.misto && t.pagina && pp.estilos[t.pagina.pr[0]]) || this.mao.estilo)) || null; t.core = (t.estilo && c[t.estilo]) || null; }
@@ -87,7 +88,7 @@ class Runas {
     const t = this.t, g = t.pagina; if (!g || this.gravando) return; this.gravando = true; const quero = ids(g);
     try {
       const a = this.acesso(); if (!a) throw new Error('Abra o cliente do League of Legends para colocar as runas.'); const o = { auth: a.auth }, R = a.base + '/lol-perks/v1', ver = () => pegar(R + '/pages', o);
-      const pags = await ver(), nossa = pags.find((p) => p.isDeletable !== false && String(p.name).startsWith(NOME)), atual = pags.find((p) => p.current);
+      const pags = await ver(), nossa = pags.find((p) => p.isDeletable !== false && nosso(p.name)), atual = pags.find((p) => p.current);
       // Se ele mexeu nas runas no próprio cliente depois de mim, a escolha dele vale.
       if (auto && this.posta && (!nossa || !igual(nossa.selectedPerkIds, this.posta) || (atual && atual.id !== nossa.id))) { this.parou = true; t.noCliente = false; this.anotar('RUNAS', 'mudadas no cliente; parei de trocar'); return; }
       const corpo = { name: `${NOME} ${this.nome(t.campeao)}${t.alvo ? ' x ' + this.nome(t.alvo) : ''}`, primaryStyleId: g.p, subStyleId: g.s, selectedPerkIds: quero, current: true }; let id;
