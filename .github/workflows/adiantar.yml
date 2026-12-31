@@ -1,0 +1,20 @@
+# Publica na hora a versão nova só com o arquivo de atualização. Os instaladores entram depois, pelo "Publicar versões".
+name: Adiantar atualização
+
+on:
+  push:
+    branches: [main]
+    paths: ["notas/**", ".github/workflows/adiantar.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  adiantar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 ferramentas/publicar.py --adiantar

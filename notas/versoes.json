@@ -75,6 +75,7 @@
   "nome": "katarina.gg",
   "instalador": "dmg",
   "icone": "recursos/icone.icns",
-  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.1.zip"
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.1.zip",
+  "commit": "774db9a75132792dbf067a3151d0aef2dc37a233"
  }
 ]

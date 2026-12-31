@@ -2,6 +2,7 @@
 
 python3 ferramentas/publicar.py --plano            versões que precisam de instalador (JSON)
 python3 ferramentas/publicar.py --leves            publica as que só têm atualização
+python3 ferramentas/publicar.py --adiantar         publica já a mais nova só com a atualização; os instaladores entram depois
 python3 ferramentas/publicar.py VERSAO PASTA       publica uma versão com os instaladores da pasta
 Um lançamento que já tem texto e todos os arquivos não é alterado.
 """
@@ -39,18 +40,21 @@ def pronto(x, tags):
     return bool(r["body"].strip()) and set(esperados(x)) <= {a["name"] for a in r["assets"]}
 
 
-def publicar(x, pasta, tags):
+AVISO = "> **Os instaladores (.dmg) desta versão ainda estão sendo montados** e entram aqui em alguns minutos. O arquivo de atualização já está disponível.\n\n"
+
+
+def publicar(x, pasta, tags, parcial=False):
     v, tag = x["versao"], "v" + x["versao"]
     arquivos = sorted(glob.glob(os.path.join(pasta, "*"))) if pasta else []
     if x.get("atualizacao"):
         arquivos.append(os.path.join(RAIZ, x["atualizacao"]))
     falta = set(esperados(x)) - {os.path.basename(a) for a in arquivos}
-    if falta:
+    if falta and not parcial:
         sys.exit("faltam arquivos: " + ", ".join(sorted(falta)))
     texto = open(os.path.join(RAIZ, "notas", v + ".md"), encoding="utf-8").read()
     texto = texto.replace("{IMAGENS}", f"https://raw.githubusercontent.com/{REPO}/{SHA}/docs")
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
-        f.write(texto)
+        f.write((AVISO if parcial else "") + texto)
     comum = ["--title", titulo(x), "--notes-file", f.name]
     if tag in tags:
         gh("release", "upload", tag, *arquivos, "--clobber")
@@ -72,5 +76,9 @@ elif sys.argv[1] == "--leves":
     for x in VERSOES:
         if not x.get("instalador") and not pronto(x, tags):
             publicar(x, None, tags)
+elif sys.argv[1] == "--adiantar":
+    x = next(x for x in VERSOES if x["versao"] == NOVA)
+    if x.get("atualizacao") and "v" + NOVA not in tags:
+        publicar(x, None, tags, parcial=True)
 else:
     publicar(next(x for x in VERSOES if x["versao"] == sys.argv[1]), sys.argv[2], tags)
