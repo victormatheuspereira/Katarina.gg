@@ -1,5 +1,13 @@
 # Versões
 
+## 0.2.8: Rota só na primeira volta, Krugs e Kayn
+
+- Selva: a rota com bolinhas e linhas aparece só na primeira volta. Depois, a voz diz qual é o próximo campo
+- Depois da primeira volta, o minimapa fica só com o relógio dos campos feitos. Campo aberto mostra o ícone do jogo
+- Krugs: o relógio agora começa quando você termina o campo, mesmo com o ouro entrando aos poucos
+- O campo também conta quando você estava em cima dele e o app não via o ícone
+- Kayn: no começo da partida, a voz diz se é melhor o azul ou o vermelho, pelo time inimigo, pela sua runa e pela sua build
+
 ## 0.2.7: Relógios e rota da selva, e seleção nova
 
 - Relógio de todos os campos do mapa, dos dois lados: antes de nascer e de novo assim que o campo é feito e o ícone some do minimapa

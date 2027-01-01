@@ -13,7 +13,7 @@ const IDS = Object.keys(ONDE), tipo = (id) => id.split('.')[1];
 const chao = (r, g, b) => r + g + b < 135 || (Math.abs(r - g) < 22 && b <= g + 4 && b > g * .5) || (r < 75 && g > 35 && b > g && b < 225);
 /* Lê os pontos em uma imagem BGRA. l = { x, y, lado } do minimapa. Guarda como é o chão em volta de cada campo enquanto o ícone está lá:
  * assim, um campeão parado em cima do ícone não passa por campo feito. */
-const TOM = 5, LARANJA = 9, VOLTA_MAX = 36, COBRE = .74; // o quanto a bolinha cobre: igual a .bo em ui/mapa.css
+const TOM = 5, LARANJA = 9, VOLTA_MAX = 36, BORDA = 7, COBRE = .74; // o quanto a bolinha cobre: igual a .bo em ui/mapa.css
 class Leitor {
   constructor() { this.chao = {}; this.bola = {}; }
   /* bolas: { id: desenho } dos campos que têm uma bolinha do próprio app em cima. Ela deixa passar um pouco do que está embaixo: o app guarda como o ponto
@@ -32,31 +32,40 @@ class Leitor {
     }
     return o;
   }
+  // desenho: o nome do que está desenhado e, na laranja, a direção da linha que sai dela ('um1@30').
   sob(px, W, H, l, id, desenho) {
-    if (!desenho) { delete this.bola[id]; return 'tampado'; } const k = l.lado / 258, cx = l.x + ONDE[id][0] * l.lado, cy = l.y + ONDE[id][1] * l.lado, r = 7.4 * k, v = [];
-    for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(H - 1, cy + r); y++) for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(W - 1, cx + r); x++) { const dx = x + .5 - cx, dy = y + .5 - cy, d = Math.hypot(dx, dy) / k; if (d > 7.4) continue; const p = (y * W + x) * 4; v.push(d > 5 ? 10 + Math.floor((Math.atan2(dy, dx) / Math.PI + 1) * 4) % 8 : d, px[p], px[p + 1], px[p + 2]); }
-    const chave = [desenho, W, H, l.x, l.y, l.lado].join(), a = this.bola[id]; if (!a || a.chave !== chave) { this.bola[id] = { chave, v }; return 'vivo'; }
-    const dif = [], lado = new Float32Array(8), qt = new Uint16Array(8); for (let i = 0; i < v.length; i += 4) { if (v[i] < 3.6) { dif.push(a.v[i + 3] - a.v[i + 1] - v[i + 3] + v[i + 1]); } else if (v[i] >= 10) { lado[v[i] - 10] += Math.abs(a.v[i + 1] + a.v[i + 2] + a.v[i + 3] - v[i + 1] - v[i + 2] - v[i + 3]) / 3; qt[v[i] - 10]++; } }
-    // O número tampa quase tudo: valem os pontos que mais mudaram.
-    dif.sort((x, y) => y - x); const n = Math.ceil(dif.length / 5), laranja = dif.slice(0, n).reduce((s, x) => s + x, 0) / n / (1 - COBRE); // Em volta, cada lado conta separado: um campeão passando perto muda só um deles.
-    const volta = Math.max(...lado.map((x, q) => x / Math.max(1, qt[q]))) / (1 - COBRE); return volta > VOLTA_MAX ? 'tampado' : laranja > LARANJA ? 'vazio' : laranja < LARANJA * .8 ? 'vivo' : 'tampado';
+    if (!desenho) { delete this.bola[id]; return null; } const k = l.lado / 258, cx = l.x + ONDE[id][0] * l.lado, cy = l.y + ONDE[id][1] * l.lado, r = 7.4 * k, v = [], rg = [], gb = [], linha = Number(desenho.split('@')[1] ?? NaN);
+    for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(H - 1, cy + r); y++) for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(W - 1, cx + r); x++) {
+      const dx = x + .5 - cx, dy = y + .5 - cy, d = Math.hypot(dx, dy) / k; if (d > 7.4) continue; const p = (y * W + x) * 4, g = Math.atan2(dy, dx) * 180 / Math.PI, fora = d > 5, s = fora ? 10 + Math.floor((g + 180) / 45) % 8 : d;
+      v.push(s, px[p], px[p + 1], px[p + 2]); if (fora && !(Math.abs((g - linha + 540) % 360 - 180) < 35)) { rg.push(s, px[p + 2] - px[p + 1]); gb.push(px[p + 1] - px[p]); }
+    }
+    // Sem campeão em cima, a borda da bolinha tem uma cor só, fora as linhas.
+    const meio = (t) => t.sort((x, y) => x - y)[t.length >> 1], A = meio(rg.filter((_, q) => q % 2)), B = meio([...gb]), cor = new Float32Array(8), qc = new Uint16Array(8); gb.forEach((b, q) => { const s = rg[q * 2] - 10; cor[s] += Math.abs(rg[q * 2 + 1] - A) + Math.abs(b - B); qc[s]++; });
+    const fora = [...cor].map((x, q) => (qc[q] > 2 ? x / qc[q] : 0)).sort((x, y) => y - x);
+    const chave = [desenho, W, H, l.x, l.y, l.lado].join(), a = this.bola[id]; if (!a || a.chave !== chave) { if (fora[Number.isNaN(linha) ? 1 : 2] > BORDA) return 'tampado'; this.bola[id] = { chave, v }; return 'novo'; }
+    const dif = [], lado = new Float32Array(8), qt = new Uint16Array(8); for (let i = 0; i < v.length; i += 4) { if (v[i] < 3.6) dif.push(a.v[i + 3] - a.v[i + 1] - v[i + 3] + v[i + 1]); else if (v[i] >= 10) { lado[v[i] - 10] += Math.abs(a.v[i + 1] + a.v[i + 2] + a.v[i + 3] - v[i + 1] - v[i + 2] - v[i + 3]) / 3; qt[v[i] - 10]++; } }
+    // O número tampa quase tudo: valem os pontos que mais mudaram. Em volta, cada lado conta separado: um campeão passando perto muda só um deles.
+    dif.sort((x, y) => y - x); const n = Math.ceil(dif.length / 5), laranja = dif.slice(0, n).reduce((s, x) => s + x, 0) / n / (1 - COBRE), volta = Math.max(...lado.map((x, q) => x / Math.max(1, qt[q]))) / (1 - COBRE);
+    return volta > VOLTA_MAX ? 'tampado' : laranja > LARANJA ? 'vazio' : laranja < LARANJA * .8 ? 'vivo' : 'tampado';
   }
 }
 // O mesmo desenho, mesmo que a névoa clareie ou escureça uma parte.
 function parecido(a, b) { let ma = 0, mb = 0; for (let i = 0; i < 16; i++) { ma += a[i] / 16; mb += b[i] / 16; } let ab = 0, aa = 0, bb = 0; for (let i = 0; i < 16; i++) { const x = a[i] - ma, y = b[i] - mb; ab += x * y; aa += x * x; bb += y * y; } return bb / 16 < 250 || aa / 16 < 250 || ab / Math.sqrt(aa * bb) > .45; }
 
 class Campos {
-  constructor() { this.c = Object.fromEntries(IDS.map((id) => [id, { em: 0, visto: false, vazios: 0, vivos: 0, desde: 0, viu: 0, volta: 0 }])); this.novos = []; }
-  // Uma leitura do minimapa. Duas seguidas sem o ícone que estava lá valem como campo feito.
+  constructor() { this.c = Object.fromEntries(IDS.map((id) => [id, { em: 0, visto: false, vazios: 0, vivos: 0, desde: 0, viu: 0, volta: 0, em_cima: 0 }])); this.novos = []; }
+  /* Uma leitura do minimapa. 'novo' é a primeira vez que dá para ver um ponto com bolinha: se alguém ficou em cima dele 6 s ou mais e saiu, o campo foi feito.
+   * (Se não foi, o ícone continua lá, o app vê e tira o relógio.) Duas seguidas sem o ícone que estava lá valem como campo feito. */
   ler(l, seg) {
     let falta = false; for (const id of IDS) {
-      const c = this.c[id], v = l[id], morto = c.em > seg; if (!v) continue;
+      const c = this.c[id], morto = c.em > seg; let v = l[id]; if (!v) continue; if (v === 'tampado') { c.em_cima = c.em_cima || seg; continue; } const parado = c.em_cima ? seg - c.em_cima : 0; c.em_cima = 0;
+      if (v === 'novo') { c.visto = true; if (parado >= 6 && !morto) { this.feito(id, seg - .5); continue; } v = 'vivo'; }
       if (v === 'vivo') { c.vazios = 0; c.viu = seg; if (morto) { if (!c.vivos++) c.volta = seg; if (c.vivos < 2 || seg - c.volta < (c.em - seg <= 15 ? 1 : 6)) continue; } c.vivos = 0; if (morto) { c.em = 0; this.novos.push({ id, vivo: true }); } c.visto = true; }
-      else if (v !== 'tampado') { c.vivos = 0; if (morto || !c.visto) continue; if (!c.vazios++) c.desde = Math.max(c.viu, seg - 2, (c.viu + seg) / 2); if (c.vazios >= 2) this.feito(id, c.desde); else falta = true; }
+      else { c.vivos = 0; if (morto || !c.visto) continue; if (!c.vazios++) c.desde = Math.max(c.viu, seg - 2, (c.viu + seg) / 2); if (c.vazios >= 2) this.feito(id, c.desde); else falta = true; }
     }
     return falta; // sumiu um ícone: vale olhar de novo já
   }
-  feito(id, seg) { const c = this.c[id]; if (!c) return; Object.assign(c, { em: seg + VOLTA[tipo(id)], visto: false, vazios: 0, vivos: 0 }); this.novos.push({ id, seg }); }
+  feito(id, seg) { const c = this.c[id]; if (!c) return; Object.assign(c, { em_cima: 0, em: seg + VOLTA[tipo(id)], visto: false, vazios: 0, vivos: 0 }); this.novos.push({ id, seg }); }
   /* Junta com a selva de quem é caçador: o que o minimapa mostrou acerta o palpite do ouro, e o palpite do ouro (ou o atalho) liga o relógio na hora. */
   passo(seg, time, selva) {
     const n = this.novos.splice(0); if (selva) {

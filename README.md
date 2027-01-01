@@ -8,22 +8,22 @@ Coach de voz para League of Legends, no Mac e no Windows. Até a 0.1.9, o nome e
 
 ### Já tenho o LOL Coach (0.1.3 ou mais novo)
 
-1. Baixe **Atualizacao-katarina.gg-0.2.7.zip**, na [página da versão 0.2.7](https://github.com/victormatheuspereira/lol-coach/releases/tag/v0.2.7), e abra o zip.
-2. Dê dois cliques em **katarina.gg-0.2.7.lolcoach**. O app se atualiza e reabre sozinho.
+1. Baixe **Atualizacao-katarina.gg-0.2.8.zip**, na [página da versão 0.2.8](https://github.com/victormatheuspereira/lol-coach/releases/tag/v0.2.8), e abra o zip.
+2. Dê dois cliques em **katarina.gg-0.2.8.lolcoach**. O app se atualiza e reabre sozinho.
 
 É a última vez que você precisa fazer isso à mão: as próximas chegam pelo botão. Por este caminho, o nome no Dock e em Aplicativos continua LOL Coach. Para trocar também esse nome, apague o app antigo e instale pelo arquivo do seu Mac, abaixo. Seus ajustes continuam, mas as chaves da Groq e da ElevenLabs podem precisar ser guardadas de novo.
 
 ### Primeira vez, no Windows
 
-1. Baixe **katarina.gg-0.2.7-Windows.exe** (Windows 10 ou 11, 64 bits), abra e siga o instalador.
+1. Baixe **katarina.gg-0.2.8-Windows.exe** (Windows 10 ou 11, 64 bits), abra e siga o instalador.
 2. Se aparecer "O Windows protegeu o computador", clique em **Mais informações > Executar assim mesmo**. O app não tem a assinatura paga.
 
 ### Primeira vez, no Mac
 
 | Seu Mac | Arquivo |
 | --- | --- |
-| Chip M1 ou mais novo | **katarina.gg-0.2.7-Apple-Silicon.dmg** |
-| Processador Intel | **katarina.gg-0.2.7-Intel.dmg** |
+| Chip M1 ou mais novo | **katarina.gg-0.2.8-Apple-Silicon.dmg** |
+| Processador Intel | **katarina.gg-0.2.8-Intel.dmg** |
 
 1. Baixe o arquivo do seu Mac. Na dúvida, veja em menu Apple > **Sobre Este Mac**.
 2. Abra o arquivo e arraste o **katarina.gg** para **Aplicativos**.
@@ -36,7 +36,7 @@ Coach de voz para League of Legends, no Mac e no Windows. Até a 0.1.9, o nome e
 
 ## Versão do LoL
 
-Cada versão do katarina.gg vale para um patch do LoL. A 0.2.7 é do patch **16.24**. Quando o jogo atualiza, o app abre, avisa e só volta a funcionar com a versão nova.
+Cada versão do katarina.gg vale para um patch do LoL. A 0.2.8 é do patch **16.24**. Quando o jogo atualiza, o app abre, avisa e só volta a funcionar com a versão nova.
 
 ## O que ele faz
 
@@ -60,7 +60,8 @@ Cada versão do katarina.gg vale para um patch do LoL. A 0.2.7 é do patch **16.
 - Próximo item, em voz e na tela
 - Comemora os seus abates e acalma na morte
 - Qual habilidade subir, valor dos itens e farm contra o rival
-- Relógio de dragão, barão, inibidores e de todos os campos da selva no minimapa; rota numerada para caçadores, com o próximo campo em destaque
+- Relógio de dragão, barão, inibidores e de todos os campos da selva no minimapa; para caçadores, rota numerada na primeira volta e, depois, o próximo campo por voz
+- Kayn: a voz diz no começo se é melhor o azul ou o vermelho
 - Palpite de quando eles podem estar em um objetivo, com base no placar
 - Aviso na hora quando o outro time faz um objetivo, uma dica a cada morte e um lembrete para olhar o mapa a cada 30 segundos
 

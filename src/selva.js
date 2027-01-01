@@ -29,10 +29,10 @@ class Selva {
   }
   pos(id, time) { return RIO[id] || LADO[time][id]; }
   // Campo limpo agora. Quem marca é o ouro que entrou (estimativa) ou o seu atalho.
-  marcar(id, seg, auto = false) { const c = this.campos[id]; if (!c) return; this.marcas.push({ id, primeira: this.primeira, em: c.em, feito: c.feito, onde: this.onde }); c.em = seg + VOLTA[id]; c.feito++; this.onde = id; this.ultima = seg; this.janela = []; this.auto = auto; this.novo = id; if (this.primeira) { this.primeira = this.primeira.filter((x) => x !== id); if (!this.primeira.length) this.primeira = null; } }
-  desfazer() { const m = this.marcas.pop(); if (m) { Object.assign(this.campos[m.id], { em: m.em, feito: m.feito }); this.onde = m.onde; this.primeira = m.primeira; } }
+  marcar(id, seg, auto = false) { const c = this.campos[id]; if (!c) return; this.marcas.push({ id, primeira: this.primeira, em: c.em, feito: c.feito, onde: this.onde }); c.em = seg + VOLTA[id]; c.feito++; this.onde = id; this.ultima = seg; this.janela = []; this.alvo = null; this.auto = auto; this.novo = id; if (this.primeira) { this.primeira = this.primeira.filter((x) => x !== id); if (!this.primeira.length) this.primeira = null; } }
+  desfazer() { this.alvo = null; const m = this.marcas.pop(); if (m) { Object.assign(this.campos[m.id], { em: m.em, feito: m.feito }); this.onde = m.onde; this.primeira = m.primeira; } }
   caminho(p, objetivos = [], n = 3) {
-    const seg = p.seg, time = p.eu.time; let l = []; if (this.primeira && seg < 300) l = [...this.primeira]; else this.primeira = null;
+    const seg = p.seg, time = p.eu.time; let l = []; if (this.primeira && seg < 420) l = [...this.primeira]; else { this.primeira = null; if (this.alvo && !p.eu.morto) l = [this.alvo]; }
     let t = seg, onde = p.eu.morto || !this.onde ? (time === 'ORDER' ? { x: .04, y: .96 } : { x: .96, y: .04 }) : this.pos(this.onde, time); const perto = objetivos.find((o) => !o.vivo && o.em <= 75); const lado = perto && (['dragao', 'anciao'].includes(perto.id) ? 1 : -1);
     const usados = new Set(l);
     while (l.length < n) {
@@ -41,28 +41,31 @@ class Selva {
     }
     return l.slice(0, n);
   }
-  /* Bolinhas numeradas e linhas do minimapa, na ordem da rota. A primeira é sempre o próximo campo, mesmo que ele ainda vá nascer (em = segundos que faltam).
-   * Campo feito fica só com o relógio e ganha a bolinha de novo quando volta. Depois do sexto, a conta recomeça no 1. */
+  /* Bolinhas numeradas e linhas do minimapa, na ordem da rota. A primeira é o próximo campo (em = segundos que faltam para nascer).
+   * Só na primeira volta: campo feito fica com o relógio, e depois do último a rota some. Daí em diante, quem diz o próximo campo é a voz. */
   trilha(p, objetivos = []) {
-    const time = p.eu.time, n = this.marcas.filter((m) => !RIO[m.id]).length, l = this.caminho(p, objetivos, 6).filter((id, k) => !k || !this.campos[id].feito || this.campos[id].em <= p.seg).map((id, k) => { const [x, y] = icone(id, time); return { id, n: (n + k) % 6 + 1, x, y, em: Math.max(0, Math.ceil(this.campos[id].em - p.seg)) }; });
+    if (!this.primeira || p.seg >= 420) return []; const time = p.eu.time, n = this.marcas.filter((m) => m.primeira && !RIO[m.id]).length, l = this.primeira.map((id, k) => { const [x, y] = icone(id, time); return { id, n: n + k + 1, x, y, em: Math.max(0, Math.ceil(this.campos[id].em - p.seg)) }; });
     return l.map((b, k) => (k ? { ...b, de: fio(l[k - 1], b, k === 1) } : b));
   }
   // O ícone continua lá: o palpite do ouro errou o campo, e a contagem da rota volta atrás.
   engano(id, seg) { const c = this.campos[id]; if (c.em - seg > 30) { const k = this.marcas.map((m) => m.id).lastIndexOf(id); if (k >= 0) { const [m] = this.marcas.splice(k, 1); c.feito--; if (m.primeira && m.primeira.includes(id)) this.primeira = [id, ...(this.primeira || [])]; } } c.em = Math.min(c.em, seg); }
   passo(p, objetivos, motor) {
-    this.novo = null; const eu = p.eu, a = this.ant; if (this.fala === undefined) this.planejar(p, motor);
+    const eu = p.eu, a = this.ant; if (this.fala === undefined) this.planejar(p, motor);
     if (a) {
-      const dt = p.seg - a.seg, ganho = eu.ouro - a.ouro, luta = eu.kills > a.kills || eu.assist > a.assist || p.eventos.length > a.ev;
-      if (luta || ganho < 0 || ganho > 260 || eu.morto) { this.janela = []; this.calmo = p.seg + 3; } else if (dt > 0) { this.janela.push({ t: p.seg, g: dt > 10 ? 0 : Math.max(-4, ganho - 2.6 * dt) }); this.janela = this.janela.filter((x) => p.seg - x.t <= 8); }
-      const soma = this.janela.reduce((s, x) => s + x.g, 0), salto = ganho - 2.6 * dt;
-      if (soma >= 46 && p.seg >= 60 && p.seg - this.ultima >= 12 && p.seg >= (this.calmo || 0)) {
+      const dt = p.seg - a.seg, ganho = eu.ouro - a.ouro, luta = eu.kills > a.kills || eu.assist > a.assist || p.eventos.slice(a.ev).some((e) => ['TurretKilled', 'InhibKilled', 'DragonKill', 'HeraldKill', 'HordeKill', 'BaronKill', 'FirstBrick'].includes(e.EventName));
+      if (luta || ganho < 0 || ganho > 260 || eu.morto) { this.janela = []; this.calmo = p.seg + 3; } else if (dt > 0) { this.janela.push({ t: p.seg, g: dt > 10 ? 0 : Math.max(-4, ganho - 2.6 * dt) }); this.janela = this.janela.filter((x) => p.seg - x.t <= 16); }
+      const soma = this.janela.reduce((s, x) => s + (p.seg - x.t <= 8 ? x.g : 0), 0), pingado = this.janela.reduce((s, x) => s + x.g, 0), salto = ganho - 2.6 * dt;
+      /* Os Krugs pagam em pedaços (o grande, os médios e os pequenos), em mais tempo que os outros campos. */ const ouro = this.janela.filter((x) => x.g > 4), fim = ouro.length ? ouro[ouro.length - 1].t : p.seg, perto = this.campos.krugs.em <= p.seg && this.caminho(p, objetivos, 2).indexOf('krugs'), parou = p.seg - fim > 3, pedacos = ouro.every((x) => x.g < 40), nosKrugs = perto === 0 || perto === 1 ? pingado >= 40 && parou && pedacos : false, falta = perto === 0 && pedacos && !parou;
+      if ((nosKrugs || (soma >= 46 && !falta)) && p.seg >= 60 && p.seg - this.ultima >= 12 && p.seg >= (this.calmo || 0)) {
         const vivos = ORDEM.slice(0, 6).filter((id) => this.campos[id].em <= p.seg), prox = this.caminho(p, objetivos, 6).filter((id) => vivos.includes(id)); let id = prox[0];
         const b = prox.filter((x) => VOLTA[x] === 300); if (salto >= 86 && salto <= 97 && b.length) id = b[0]; else if (salto >= 77 && salto < 86 && vivos.includes('gromp')) id = 'gromp';
-        if (id) this.marcar(id, p.seg, true);
+        if (nosKrugs) id = 'krugs'; if (id) this.marcar(id, nosKrugs ? fim : p.seg, true); // o relógio dos Krugs conta desde o último pedaço
       }
     }
     this.ant = { seg: p.seg, ouro: eu.ouro, kills: eu.kills, assist: eu.assist, ev: p.eventos.length };
-    const rota = this.caminho(p, objetivos); return { rota, nomes: rota.map((x) => NOMES[x]), pontos: ORDEM.map((id, k) => { const c = this.campos[id], em = Math.ceil(c.em - p.seg); const q = icone(id, eu.time); return { id, nome: NOMES[id], n: k + 1, ...this.pos(id, eu.time), ix: q[0], iy: q[1], em, vivo: em <= 0, prox: rota.indexOf(id) + 1, rio: k > 5 }; }).filter((x) => !x.rio || p.seg > 120), novo: this.novo };
+    // O campo escolhido não muda no meio do caminho. Só troca quando um campo acaba, quando você morre ou se ele ficou 45 s esperando.
+    if (eu.morto || (this.alvo && p.seg - this.campos[this.alvo].em > 45 && p.seg - this.desde > 45)) this.alvo = null;
+    const rota = this.caminho(p, objetivos); if (!this.primeira && !this.alvo && !eu.morto) { this.alvo = rota[0]; this.desde = p.seg; } return { rota, nomes: rota.map((x) => NOMES[x]), pontos: ORDEM.map((id, k) => { const c = this.campos[id], em = Math.ceil(c.em - p.seg); const q = icone(id, eu.time); return { id, nome: NOMES[id], n: k + 1, ...this.pos(id, eu.time), ix: q[0], iy: q[1], em, vivo: em <= 0, prox: rota.indexOf(id) + 1, rio: k > 5 }; }).filter((x) => !x.rio || p.seg > 120), novo: (([n]) => { this.novo = null; return n; })([this.novo]) };
   }
 }
 module.exports = { P, fio, NASCE, noMapa, Selva, ehSelva, NOMES, FALADO, ORDEM, VOLTA };

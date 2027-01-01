@@ -1,0 +1,12 @@
+'use strict'; // Voz da selva e forma do Kayn numa partida inteira simulada
+const { test } = require('node:test'), ok = require('assert/strict'), { Coach } = require('../src/coach'), { Motor } = require('../src/motor'), { Builds } = require('../src/builds'), { Simulador } = require('../src/simulador'), { resumir } = require('../src/leitura');
+const m = new Motor(require('../dados/catalogo.json'), new Builds(require('../dados/builds.json')));
+function partida(ate, mexe = (d) => d) { const s = new Simulador(m, true), c = new Coach(m, { tom: 'serio', voz: 'dora', modulos: {} }), falas = [], fez = []; let n = {}; for (let t = 1; t <= ate; t++) { s.avancar(1); const r = c.passo(resumir(mexe(s.dados()))); for (const id in c.selva.campos) { const f = c.selva.campos[id].feito; if (f !== (n[id] || 0)) { n[id] = f; fez.push({ id, t, rota: r.selva.trilha.length }); } } falas.push(...r.falas.map((f) => ({ ...f, t }))); } return { falas, fez, c }; }
+test('na primeira volta a voz só diz por onde começar; depois, só o próximo campo, sem demora', () => {
+  const { falas, fez } = partida(620), fim = fez[5].t, campo = falas.filter((f) => f.tipo === 'campo'); ok.deepEqual(fez.slice(0, 6).map((f) => f.rota), [5, 4, 3, 2, 1, 0]); ok.ok(fez.slice(6).every((f) => !f.rota));
+  ok.equal(falas.filter((f) => f.tipo === 'rota').length, 1); ok.ok(campo.length >= 8, String(campo.length)); ok.ok(campo.every((f) => f.t >= fim && /^(Próximo campo: |Agora vai para |Vai para |(O|Os) .+ já voltam?\. Vai para lá\.)/.test(f.texto)), campo.map((f) => f.texto).join(' | '));
+  const atraso = fez.slice(6).map((f) => { const q = falas.find((x) => x.tipo === 'campo' && x.t >= f.t); return q ? q.t - f.t : 0; }); ok.ok(Math.max(...atraso.slice(0, -1)) <= 6, 'demorou ' + atraso);
+});
+test('Kayn: a primeira fala depois da abertura diz azul ou vermelho, e os itens acompanham', () => {
+  const { falas, c } = partida(40, (d) => { const eu = d.allPlayers.find((p) => (p.riotIdGameName || p.summonerName) === (d.activePlayer.riotIdGameName || d.activePlayer.summonerName)); eu.championName = 'Kayn'; eu.rawChampionName = 'game_character_displayname_Kayn'; return d; }), f = falas.filter((x) => x.tipo === 'forma'); ok.equal(f.length, 1); ok.ok(f[0].t <= 25, String(f[0].t)); ok.match(f[0].texto, /faz o (vermelho, o Rhaast|azul, o Assassino das Sombras)/); ok.equal(c.rotaFixa, /vermelho/.test(f[0].texto) ? 'LUTADOR' : 'ASSASSINO');
+});

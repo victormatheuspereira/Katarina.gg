@@ -1,6 +1,6 @@
 'use strict';
 /* Regras do coach: decide o que falar, quando e com que prioridade. Tudo local, sem IA e sem internet. */
-const { Selva, ehSelva, FALADO, noMapa } = require('./selva'); const { Campos } = require('./campos'); const { habilidade, comparar, inibidores } = require('./comparar'); const { perfil, como } = require('./perfil'); const { Palpite } = require('./palpite');
+const { Selva, ehSelva, FALADO, noMapa } = require('./selva'); const { Campos } = require('./campos'); const { escolherForma } = require('./formas'); const { habilidade, comparar, inibidores } = require('./comparar'); const { perfil, como } = require('./perfil'); const { Palpite } = require('./palpite');
 const dezena = (s) => (s >= 56 && s <= 64 ? '1 minuto' : s >= 60 ? `${Math.floor(s / 60)} minuto${s >= 120 ? 's' : ''}${s % 60 >= 10 ? ` e ${Math.round((s % 60) / 10) * 10}` : ''}` : `${Math.max(5, Math.round(s / 5) * 5)} segundos`);
 const MODULOS = {
   selecao: ['Seleção de campeões', 'Sugere o banimento, diz quem deve ser o seu rival de rota e que tipo de dano vem do outro time.'],
@@ -35,7 +35,7 @@ const F = { // [sério, leve]
 };
 class Coach {
   constructor(motor, cfg) { this.motor = motor; this.cfg = cfg; this.zerar(); }
-  zerar() { this.vistos = new Set(); this.ant = null; this.ultimaFala = -99; this.quando = {}; this.itemDito = null; this.fechaDito = null; this.obj = { dragao: 300, larvas: 480, arauto: 900, barao: 1200, anciao: null }; this.dragoes = { ORDER: 0, CHAOS: 0 }; this.avisado = {}; this.itensInimigo = {}; this.rec = null; this.inicio = null; this.historicoItens = []; this.giro = {}; this.fila = []; this.selva = null; this.campos = new Campos(); this.fortes = new Set(); this.larvas = { nos: 0, eles: 0, total: 0 }; this.algoz = {}; this.palpite = new Palpite(); this.fimDito = false; this.serie = 0; this.serieEm = -99; this.seguidos = 0; }
+  zerar() { this.vistos = new Set(); this.ant = null; this.ultimaFala = -99; this.quando = {}; this.itemDito = null; this.fechaDito = null; this.obj = { dragao: 300, larvas: 480, arauto: 900, barao: 1200, anciao: null }; this.dragoes = { ORDER: 0, CHAOS: 0 }; this.avisado = {}; this.campoDito = null; this.forma = null; this.itensInimigo = {}; this.rec = null; this.inicio = null; this.historicoItens = []; this.giro = {}; this.fila = []; this.selva = null; this.campos = new Campos(); this.fortes = new Set(); this.larvas = { nos: 0, eles: 0, total: 0 }; this.algoz = {}; this.palpite = new Palpite(); this.fimDito = false; this.serie = 0; this.serieEm = -99; this.seguidos = 0; }
   frase(k) { const l = F[k][this.cfg.tom === 'leve' ? 1 : 0]; this.giro[k] = ((this.giro[k] ?? -1) + 1) % l.length; return l[this.giro[k]]; }
   ligado(m) { return this.cfg.modulos[m] !== false; }
 
@@ -85,6 +85,8 @@ class Coach {
     this.fila = this.fila.filter((f) => !f.item || !eu.itens.includes(f.item)); // conselho de item que ele já comprou não vale mais
     if (!this.inicio) this.inicio = p.seg;
     const classico = ['CLASSIC', 'PRACTICETOOL'].includes(p.modo); const obj = classico ? this.objetivos(p, diz) : [];
+    // Kayn: no começo, diz se é melhor ir de azul ou de vermelho, e a build acompanha.
+    if (classico && !this.forma && p.inimigos.length && p.seg < 480) { const f = escolherForma(eu, p.inimigos, this.motor, this.rotaFixa); this.forma = f || {}; if (f) { this.rotaFixa = f.rota; diz('selva', 'forma', 99, f.fala, 0); } }
     const rec = this.motor.recomendar(eu, p.aliados, p.inimigos, this.rotaFixa); if (rec && !this.rotaFixa && (rec.fechados.length || eu.itens.some((x) => (this.motor.item(x) || {}).preco >= 800 && !(this.motor.item(x) || {}).bota))) this.rotaFixa = rec.rota; // depois da primeira compra grande a rota não troca sozinha
     if (rec) {
       const t = rec.time, forte = t.maior;
@@ -111,8 +113,13 @@ class Coach {
     }
     let selva = null; if (classico && ehSelva(eu)) {
       this.selva = this.selva || new Selva(); selva = this.selva.passo(p, obj, this.motor); if (!this.vistos.has('selva')) { this.vistos.add('selva'); if (p.seg < 150) diz('selva', 'rota', 95, this.selva.fala, 0); }
-      if (selva.novo && p.seg > 200 && selva.rota[0]) { const c = this.selva.campos[selva.rota[0]], f = Math.round(c.em - p.seg); diz('selva', 'campo', 52, f > 25 ? `Campos limpos! Hora de ajudar uma rota. ${FALADO[selva.rota[0]].replace(/^./, (z) => z.toUpperCase())} só daqui a ${dezena(f)}.` : `Agora faz ${FALADO[selva.rota[0]]}${selva.rota[1] ? `, depois ${FALADO[selva.rota[1]]}` : ''}.`, 25); }
-      for (const id of ['azul', 'vermelho']) { const c = this.selva.campos[id], f = c.em - p.seg; if (c.feito && f <= 25 && f > 8 && this.avisado['b' + id] !== c.feito) { this.avisado['b' + id] = c.feito; diz('selva', 'buff', 58, `${id === 'azul' ? 'Azul' : 'Vermelho'} volta em ${dezena(f)}.`, 0); } }
+      // Depois da primeira volta, a rota some do mapa e a voz diz só qual é o próximo campo: quando um acaba e quando o próximo está para nascer.
+      const prox = selva.rota[0], cp = prox && this.selva.campos[prox], volta = cp && Math.round(cp.em - p.seg), vez = prox + (cp ? cp.feito : 0); if (!this.selva.primeira && prox && !eu.morto) {
+        const O = FALADO[prox].replace(/^./, (z) => z.toUpperCase()), vem = /^os /.test(FALADO[prox]) ? 'voltam' : 'volta';
+        if (selva.novo) { this.campoDito = volta <= 12 ? vez : null; this.fila = this.fila.filter((f) => f.tipo !== 'campo'); diz('selva', 'campo', 83, volta > 12 ? `Próximo campo: ${FALADO[prox]}. ${vem.replace(/^./, (z) => z.toUpperCase())} em ${dezena(volta)}.` : `Agora vai para ${FALADO[prox]}.`, 8); }
+        else if (volta <= 12 && this.campoDito !== vez && p.seg - this.selva.ultima > 6) { this.campoDito = vez; diz('selva', 'campo', 83, volta > 3 ? `${O} já ${vem}. Vai para lá.` : `Vai para ${FALADO[prox]}.`, 20); }
+      }
+      for (const id of ['azul', 'vermelho']) { const c = this.selva.campos[id], f = c.em - p.seg; if (c.feito && prox !== id && f <= 25 && f > 8 && this.avisado['b' + id] !== c.feito) { this.avisado['b' + id] = c.feito; diz('selva', 'buff', 58, `${id === 'azul' ? 'Azul' : 'Vermelho'} volta em ${dezena(f)}.`, 0); } }
     }
     if (rec) { // perfil dos inimigos
       const J = (j) => perfil(this.motor.campeao(j.campeao), rec.time.jogadores.find((k) => k.id === (this.motor.campeao(j.campeao) || {}).id), rec.time); const op = eu.posicao && p.inimigos.find((j) => j.posicao === eu.posicao);
@@ -138,7 +145,8 @@ class Coach {
     const fim = p.eventos.find((e) => e.EventName === 'GameEnd'); // acabou: só a despedida, sem dica atrasada
     if (fim) { this.fila = this.fimDito || !this.ligado('abates') ? [] : [{ mod: 'abates', tipo: 'fim', pri: 100, texto: this.frase(/win/i.test(fim.Result) ? 'vitoria' : 'derrota'), ate: p.seg + 60 }]; this.fimDito = true; this.ultimaFala = -99; }
     const f = this.fila[0]; const pausa = f && f.pri >= 88 ? 3 : f && (f.pri >= 80 || f.tipo === 'mapa') ? 7 : f && f.pri >= 50 ? 14 : 30;
-    if (f && p.seg - this.ultimaFala >= pausa) { this.fila.shift(); this.ultimaFala = p.seg; this.quando[f.tipo] = p.seg; novas.push({ texto: f.texto, tipo: f.tipo, mod: f.mod, fura: f.pri >= 84, seg: Math.round(p.seg) }); }
+    if (f && p.seg - this.ultimaFala >= (f.tipo === 'campo' ? Math.min(4, pausa) : pausa)) { // o próximo campo não espera a pausa toda: é uma fala curta e tem hora
+      this.fila.shift(); this.ultimaFala = p.seg; this.quando[f.tipo] = p.seg; novas.push({ texto: f.texto, tipo: f.tipo, mod: f.mod, fura: f.pri >= 84, seg: Math.round(p.seg) }); }
     const campos = classico ? this.campos.passo(p.seg, eu.time, this.selva) : null; if (selva) selva.trilha = this.selva.trilha(p, obj);
     return { rec, objetivos: obj, selva, falas: novas, comp, hab: habilidade(build && build.ordem, eu.hab, eu.nivel, eu.campeao), mapa: classico ? { objetivos: noMapa(obj), inib, campos } : null };
   }
