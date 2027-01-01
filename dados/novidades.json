@@ -7,7 +7,8 @@
    "Depois da primeira volta, o minimapa fica só com o relógio dos campos feitos. Campo aberto mostra o ícone do jogo",
    "Krugs: o relógio agora começa quando você termina o campo, mesmo com o ouro entrando aos poucos",
    "O campo também conta quando você estava em cima dele e o app não via o ícone",
-   "Kayn: no começo da partida, a voz diz se é melhor o azul ou o vermelho, pelo time inimigo, pela sua runa e pela sua build"
+   "Kayn: no começo da partida, a voz diz se é melhor o azul ou o vermelho, pelo time inimigo, pela sua runa e pela sua build",
+   "Partida achada: quando a seleção de campeões começa, o app abre na frente de todos os programas, mesmo minimizado. Se você clicar em outro, o outro fica"
   ]
  },
  {

@@ -45,6 +45,7 @@ Cada versão do katarina.gg vale para um patch do LoL. A 0.2.8 é do patch **16.
 - Coloca runas, feitiços e itens da loja no cliente quando você confirma o campeão
 - Mostra os itens em ordem de compra, a ordem das habilidades e o tipo de dano dos dois times
 - Confirma o campeão pelo app, quando você clica
+- Abre na frente dos outros programas quando a seleção começa
 - Sugere boas escolhas e banimentos
 - Por voz, sugere o banimento e diz quem deve ser o seu rival de rota
 
