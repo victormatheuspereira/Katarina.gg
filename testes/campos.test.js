@@ -58,3 +58,9 @@ test('relógio por cima de um campo vivo: o laranja aparece em volta dos número
   const L = 258, id = 'ORDER.azul', [a, b] = ONDE[id], tela = (icone, campeao) => { const px = Buffer.alloc(L * L * 4, 255); for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) { const i = Math.round(x - a * L), j = Math.round(y - b * L); let c = ((x >> 3) + (y >> 4)) % 2 ? [56, 57, 42] : [5, 8, 8]; if (icone && Math.abs(i) + Math.abs(j) < 4) c = [215, 150, 45]; if (campeao && i * i + j * j < 144) c = [60, 70 + j * 4, 200]; if (Math.abs(i) < 11 && Math.abs(j) < 5) c = c.map((v) => v * .14 + ((i + j) & 2 ? 240 : 22) * .86); const p = (y * L + x) * 4; px[p] = c[2]; px[p + 1] = c[1]; px[p + 2] = c[0]; } return px; };
   const ler = (i, c) => new Leitor().ler(tela(i, c), L, L, { x: 0, y: 0, lado: L }, {}, [id])[id]; ok.equal(ler(1, 0), 'vivo'); ok.equal(ler(0, 0), 'tampado'); ok.equal(ler(1, 1), 'tampado'); ok.equal(ler(0, 1), 'tampado');
 });
+test('quem não é caçador: alguém cobriu o campo desde o nascimento e saiu, e o relógio liga', () => {
+  const c = new Campos(); let t = 80; for (; t < 104; t += .6) c.ler({ 'CHAOS.raptores': 'tampado' }, t); ok.equal(c.ler({ 'CHAOS.raptores': 'vazio' }, t), true); ok.equal(c.novos.length, 0); c.ler({ 'CHAOS.raptores': 'vazio' }, t + .3); ok.equal(c.novos.length, 1); ok.ok(Math.abs(c.c['CHAOS.raptores'].em - 135 - t) < 3);
+});
+test('marcar com o atalho funciona sem ser caçador, e desfazer volta ao que era', () => {
+  const c = new Campos(); c.marcar('lobos', 200, 'CHAOS'); ok.equal(c.c['CHAOS.lobos'].em, 335); ok.equal(c.c['ORDER.lobos'].em, 0); c.marcar('cima', 210, 'CHAOS'); ok.ok(c.c['rio.cima'].em > 210); c.desfazer(); c.desfazer(); ok.equal(c.c['rio.cima'].em, 0); ok.equal(c.c['CHAOS.lobos'].em, 0); c.desfazer();
+});

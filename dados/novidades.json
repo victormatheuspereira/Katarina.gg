@@ -1,5 +1,19 @@
 [
  {
+  "versao": "0.4.5",
+  "titulo": "Overlays, contas do LoL e voz da ElevenLabs",
+  "itens": [
+   "Cadeado dos overlays: destravar, mover e mudar o tamanho não tira mais você do jogo no Mac",
+   "Atualização só com o seu clique na notificação, e nunca durante uma partida",
+   "Assinatura por conta do LoL: 1 conta no plano mensal e até 2 no bimestral e no trimestral, cadastradas no site",
+   "Partida simulada com a sua voz da ElevenLabs, e a voz local só nas falas em que faltar crédito",
+   "Os relógios dos campos da selva funcionam em todas as rotas",
+   "Busca de jogadores mais rápida: o perfil abre na hora e vai se completando",
+   "O botão de copiar o Nome#Tag voltou a funcionar, e a logo leva ao início",
+   "Os painéis no jogo agora se chamam Overlays"
+  ]
+ },
+ {
   "versao": "0.4.3",
   "titulo": "Planos e cadeado da I.A",
   "itens": [

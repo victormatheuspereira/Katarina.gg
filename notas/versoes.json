@@ -227,5 +227,15 @@
   "windows": true,
   "atualizacao": "atualizacoes/Atualizacao-DIANA-0.4.3.zip",
   "nomeAntigo": "Atualizacao-katarina.gg-0.4.3.zip"
+ },
+ {
+  "versao": "0.4.5",
+  "titulo": "Overlays, contas do LoL e voz da ElevenLabs",
+  "nome": "DIANA",
+  "instalador": "dmg",
+  "icone": "recursos/icone-diana.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-DIANA-0.4.5.zip",
+  "nomeAntigo": "Atualizacao-katarina.gg-0.4.5.zip"
  }
 ]
