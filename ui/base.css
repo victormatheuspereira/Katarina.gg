@@ -1,13 +1,19 @@
-/* Azul-noite, branco e dourado, em cartões e listas. Tudo desenhado aqui, sem arquivos da Riot ou de outros apps. */
+/* Tokens de todas as telas: superfícies, texto, resultado, letra, espaço, raio e movimento. */
 @font-face{font-family:Inter;font-weight:100 900;src:url(fontes/inter-latin-wght-normal.woff2)}
-:root{--fundo:#0E1118;--painel:#171B24;--sobe:#212734;--linha:rgba(255,255,255,.08);--ouro:#D2A443;--ouro2:#8A6A22;--texto:#EDF0F6;--suave:#98A0B3;--verm:#E5484D;--ad:#F09A5B;--ap:#77B4FF;--ok:#2BC48F}
+:root{
+  --fundo:#0e1015;--fundo2:#07090e;--caixa:#15181e;--painel:var(--caixa);--barra:var(--caixa);--caixa2:#181a20;--sobe:#1d1f26;--ativo:#353940;--linha:rgba(71,74,82,.5);--campo:#6b7079;--apagado:#60646c;
+  --texto:#ebecf0;--suave:#a6a9b0;--suave2:#898d94;
+  --marca:#d90036;--marca2:#b8002e;--rubi:#f0385f;--ouro:#d5a038;--ouro2:#8a6a22;--luz:#ffc562;--foco:#ffc562;
+  --vit:#30d9d3;--der:#e44e4e;--neutro:#c0d4d8;--ok:var(--vit);--verm:var(--der);--ad:#ff8a5c;--ap:#8f9aff;
+  --raio:16px;--t:.15s ease-out;--sombra:0 12px 32px rgba(0,0,0,.5)
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:500 14px/1.45 Inter,system-ui,sans-serif;color:var(--texto);-webkit-user-select:none;cursor:default}
-h1,h2,h3{font-weight:700;line-height:1.1;color:#fff}
+body{font:500 14px/1.35 Inter,system-ui,sans-serif;color:var(--texto);-webkit-user-select:none;cursor:default}
+h1,h2,h3{font-weight:650;line-height:1.35;color:var(--texto)}
 button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--ap);outline-offset:2px}
+:focus-visible{outline:2px solid var(--foco)!important;outline-offset:2px}
 [hidden]{display:none!important}
 .ad{color:var(--ad)}.ap{color:var(--ap)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #cad{position:absolute;top:0;width:20px;height:20px;padding:3px;border:0;border-radius:6px;background:rgba(14,17,24,.88);color:#d0d0d0;cursor:pointer;z-index:9;-webkit-app-region:no-drag}#cad svg{display:block;width:14px;height:14px}#cad:hover{color:#fff}#cad.solto{background:var(--ouro);color:#111}#cad.overlay{top:13px;right:18px;width:22px;height:22px;padding:4px}

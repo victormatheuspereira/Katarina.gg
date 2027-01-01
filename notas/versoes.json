@@ -189,5 +189,14 @@
   "icone": "recursos/icone-adaga.icns",
   "windows": true,
   "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.3.3.zip"
+ },
+ {
+  "versao": "0.4.0",
+  "titulo": "Visual novo em todas as telas",
+  "nome": "katarina.gg",
+  "instalador": "dmg",
+  "icone": "recursos/icone-adaga.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.4.0.zip"
  }
 ]

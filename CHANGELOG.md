@@ -1,5 +1,15 @@
 # Versões
 
+## 0.4.0: Visual novo em todas as telas
+
+- Todas as telas ficaram com o mesmo visual: cores, letras, espaços e botões iguais do perfil aos ajustes
+- Histórico: vitória em turquesa e derrota em vermelho, com a cor mais forte quando o mouse passa
+- Tier list e tabela de campeões: cada tier com a sua cor e linhas mais fáceis de ler
+- Filtros: a lista abre com animação, no mesmo estilo do app
+- Carregando: a adaga da Katarina se desenha na tela
+- A janela abre maior e pode ficar menor do que antes, sem cortar nada
+- Dá para ver melhor qual botão está apertado e onde você está quando usa o teclado
+
 ## 0.3.3: Atualização com o nome novo do repositório
 
 - O app volta a encontrar e instalar as versões novas depois que o repositório passou a se chamar Katarina.gg

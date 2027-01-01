@@ -35,3 +35,5 @@ function remendar(el, html) {
     while (a) { const x = a.nextSibling; a.remove(); a = x; }
   })(el, t.content);
 }
+// Carregando: o contorno da nossa adaga se desenha.
+const ADAGA = 'M12 1.500l2.600 5v8.500h3.900v2.300h-4.900v3.200a1.600 1.600 0 1 1-3.200 0v-3.200H5.500V15h3.900V6.500z', adaga = () => `<svg class="adaga" viewBox="0 0 24 24" aria-hidden="true"><path class="base" d="${ADAGA}"/><path class="luz" pathLength="100" d="${ADAGA}"/></svg>`;

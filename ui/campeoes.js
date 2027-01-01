@@ -11,7 +11,7 @@ function dicasSelecao() {
   const d = E.dicas; if (!d) return ''; const l = (t, x, on) => `<div class="bl ${on ? 'agora' : ''}"><h3>${t}</h3><div class="sug">${x.map((c) => `<div>${icCamp(c.id, c.nome)}<b>${esc(c.nome)}</b><small>${esc(c.porque)}</small></div>`).join('')}</div></div>`;
   return `<div class="times dicas">${l(`Boas escolhas para ${{ top: 'o topo', jungle: 'a selva', mid: 'o meio', adc: 'atirador', support: 'suporte' }[d.pos]}`, d.escolhas.slice(0, 4), !d.banindo)}${l('Vale banir', d.bans.slice(0, 4), d.banindo)}</div>`;
 }
-let vistaC = 'tabela', fichaC = null, ordemC = 'ordem', filtroC = ''; const FAIXA_COR = ['#F5C451', '#F5C451', '#3FD0C0', '#8FB6FF', '#A9B1C2', '#6C7589'], pc1 = (x) => dc((x * 100).toFixed(1)) + '%', LUG = { top: 'Topo', jungle: 'Selva', mid: 'Meio', adc: 'Atirador', support: 'Suporte' };
+let vistaC = 'tabela', fichaC = null, ordemC = 'ordem', filtroC = ''; const FAIXA_COR = ['#f4af25', '#f4af25', '#30d9d3', '#9dd5d7', '#c0d4d8', '#898d94'], pc1 = (x) => dc((x * 100).toFixed(1)) + '%', LUG = { top: 'Topo', jungle: 'Selva', mid: 'Meio', adc: 'Atirador', support: 'Suporte' };
 const rotasC = () => `<div class="seg rts">${Object.entries(LUG).map(([k, n]) => `<button data-faixa="${k}" class="${k === posLista ? 'on' : ''}">${icRota(k)}${n}</button>`).join('')}</div>`;
 function telaCampeoes() {
   vistaRunas = JSON.stringify(E.runas) + JSON.stringify(E.preparo); if (fichaC) return telaFicha(); const f = E.forca || {}, l = ((f.lista || {})[posLista] || []).filter((x) => simplesC(nomeC(x.id)).includes(simplesC(filtroC)));

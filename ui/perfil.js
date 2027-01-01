@@ -37,7 +37,7 @@ function cartaoP(x, n) {
 }
 const VISTAS = { placar: 'Placar', ouro: 'Ouro', lutas: 'Suas lutas', numeros: 'Números' };
 function detalheP(x) {
-  const d = detalhes[x.id]; if (!d) return '<div class="dt"><p class="espera">Abrindo a partida</p></div>'; if (d.erro) return `<div class="dt"><p>${esc(d.erro)}</p></div>`;
+  const d = detalhes[x.id]; if (!d) return `<div class="dt">${adaga()}<p class="espera">Abrindo a partida</p></div>`; if (d.erro) return `<div class="dt"><p>${esc(d.erro)}</p></div>`;
   const corpo = { placar: placarD, ouro: ouroD, lutas: lutasD, numeros: numerosD }[vistaD](d, x); return `<div class="dt">${abas('vistad', VISTAS, vistaD)}${corpo}</div>`;
 }
 const abas = (nome, l, on) => `<div class="abas" data-abas="${nome}">${Object.entries(l).map(([k, n]) => `<button data-${nome}="${k}" class="${k === on ? 'on' : ''}" aria-pressed="${k === on}">${n}</button>`).join('')}<i></i></div>`;
