@@ -1,8 +1,9 @@
 # Versões
 
-## 0.2.7: Relógio de todos os campos e seleção nova
+## 0.2.7: Relógios e rota da selva, e seleção nova
 
-- Relógio de todos os campos do mapa, dos dois lados: assim que o campo é feito e o ícone some do minimapa, a contagem aparece no lugar
+- Relógio de todos os campos do mapa, dos dois lados: antes de nascer e de novo assim que o campo é feito e o ícone some do minimapa
+- Caçador: a rota aparece no minimapa com bolinhas numeradas e linhas. A do próximo campo é maior e laranja, e passa para a seguinte quando você termina
 - Larvas: a voz avisa desde a primeira e diz quantas faltam
 - Seleção de campeões nova, no estilo do Blitz: builds, runas, feitiços, itens em ordem de compra, ordem das habilidades e os dois times
 - Botão para confirmar o campeão pelo app

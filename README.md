@@ -60,7 +60,7 @@ Cada versão do katarina.gg vale para um patch do LoL. A 0.2.7 é do patch **16.
 - Próximo item, em voz e na tela
 - Comemora os seus abates e acalma na morte
 - Qual habilidade subir, valor dos itens e farm contra o rival
-- Relógio de dragão, barão, inibidores e de todos os campos da selva no minimapa; rota para caçadores
+- Relógio de dragão, barão, inibidores e de todos os campos da selva no minimapa; rota numerada para caçadores, com o próximo campo em destaque
 - Palpite de quando eles podem estar em um objetivo, com base no placar
 - Aviso na hora quando o outro time faz um objetivo, uma dica a cada morte e um lembrete para olhar o mapa a cada 30 segundos
 
