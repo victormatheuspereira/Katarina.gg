@@ -81,16 +81,20 @@ let semOlhar = '', olhando = false, olhei = 0, completa = 0; async function olha
 // emPartida: a leitura do jogo mesmo com o app parado por um patch novo, ou logo ao abrir, antes do primeiro ciclo.
 let emPartida = null, avisoV = null; const podeAgora = () => versoes.podeAtualizar({ fase: estado.fase, jogando: !!token || !!emPartida, demo: !!sim });
 const verPartida = async () => { if (!sim) emPartida = !!(await pegar(API_JOGO).catch(() => null)); return podeAgora(); };
+// Instala e reabre. Um aviso aberto do app segurava a saída no Windows: ele é fechado antes, e a saída tem um limite de tempo.
+let avisoAberto = null; function instalarArquivo(f) {
+  const r = global.lolcoach.instalar(f); if (r.ok && !process.env.LOLCOACH_SEM_REABRIR) { if (avisoAberto) avisoAberto.abort(); setTimeout(() => app.exit(0), 5000); } return r;
+}
 async function atualizarApp() {
   if (!nova || nova.estado === 'baixando') return; if (!(await verPartida())) throw new Error('Termine a partida antes de atualizar.'); if (nova.estado === 'baixando') return; const inst = (global.lolcoach || {}).instalar; if (!inst) throw new Error('Este app foi aberto sem o instalador. Use o arquivo da versão nova.'); Object.assign(nova, { estado: 'baixando', pct: 0, erro: null }); enviar(); let f;
-  try { let u = 0; if (!nova.arquivo) f = await versoes.baixar(nova, (p) => { nova.pct = p; if (p >= u + 5) { u = p; enviar(); } }); if (!(await verPartida())) throw new Error('A partida começou. Atualize quando ela terminar.'); const r = inst(nova.arquivo || f); anotar('VERSAO', r.ok ? 'instalei a ' + r.versao : r.erro); if (!r.ok) throw new Error(r.erro); } catch (e) { Object.assign(nova, { estado: 'erro', erro: e.message }); enviar(); } finally { if (f) fs.rmSync(path.dirname(f), { recursive: true, force: true }); }
+  try { let u = 0; if (!nova.arquivo) f = await versoes.baixar(nova, (p) => { nova.pct = p; if (p >= u + 5) { u = p; enviar(); } }); if (!(await verPartida())) throw new Error('A partida começou. Atualize quando ela terminar.'); const r = instalarArquivo(nova.arquivo || f); anotar('VERSAO', r.ok ? 'instalei a ' + r.versao : r.erro); if (!r.ok) throw new Error(r.erro); } catch (e) { Object.assign(nova, { estado: 'erro', erro: e.message }); enviar(); } finally { if (f) fs.rmSync(path.dirname(f), { recursive: true, force: true }); }
 }
 /* Dois cliques em um .lolcoach com o app aberto. Fora de partida, instala na hora: a pessoa acabou de pedir. Durante a partida, guarda o arquivo e avisa depois.
  * A porta de entrada (inicio.js) dos apps já instalados não muda por atualização, e ela instalaria no meio do jogo. Por isso o aviso é ouvido aqui, no lugar dela. */
 function receberArquivo(f) {
   const inst = (global.lolcoach || {}).instalar; if (!inst || !f) return; if (emPartida === null) return void verPartida().then(() => receberArquivo(f)); let nv = null; try { nv = abrirAtualizacao(fs.readFileSync(f)).versao; } catch { /* arquivo ruim: a recusa vem logo abaixo */ }
   // Só espera o fim da partida o arquivo que vai mesmo ser instalado. Falso, estragado ou antigo é recusado na hora.
-  if (podeAgora() || !nv || versoes.num(nv) <= versoes.num(VERSAO)) { const r = inst(f); global.lolcoach.ultima = r; anotar('VERSAO', r.ok ? 'instalei a ' + r.versao : r.erro); if (!r.ok && !process.env.LOLCOACH_SEM_REABRIR) dialog.showMessageBox({ type: 'info', message: NOME, detail: r.erro }); return r; }
+  if (podeAgora() || !nv || versoes.num(nv) <= versoes.num(VERSAO)) { const r = instalarArquivo(f); global.lolcoach.ultima = r; anotar('VERSAO', r.ok ? 'instalei a ' + r.versao : r.erro); if (!r.ok && !process.env.LOLCOACH_SEM_REABRIR) { const c = avisoAberto = new AbortController(); dialog.showMessageBox({ type: 'info', message: NOME, detail: r.erro, signal: c.signal }).catch(() => {}).finally(() => { if (avisoAberto === c) avisoAberto = null; }); } return r; }
   nova = { versao: nv, arquivo: f, titulo: 'O arquivo que você abriu está pronto para instalar.', estado: 'nova', pct: 0 }; enviar(); anotar('VERSAO', 'arquivo aberto durante a partida: fica para depois'); return { ok: false, erro: 'Termine a partida antes de atualizar.' };
 }
 const arquivoDe = (l) => (l || []).slice(1).find((x) => /\.lolcoach$/i.test(x) && path.isAbsolute(x));
