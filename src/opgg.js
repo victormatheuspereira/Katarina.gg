@@ -29,7 +29,12 @@ class Opgg {
       const fila = (l, f) => { const x = (l || []).find((y) => y.game_type === f), t = x && (x.tier_info || x.high_rank_info); return t && t.tier ? { tier: t.tier, division: t.division, leaguePoints: t.lp, wins: x.win || 0, losses: x.lose || 0 } : null; }, hi = (s.current_season_high_tiers || {}).rank_entries;
       return { region, quando: Date.parse(s.updated_at) || 0, conta: { nome: s.game_name, tag: s.tagline, nivel: s.level || null, icone: +(/profileIcon(\d+)/.exec(s.profile_image_url || '') || [])[1] || null }, filas: { queueMap: { RANKED_SOLO_5x5: fila(s.league_stats, 'SOLORANKED'), RANKED_FLEX_SR: fila(s.league_stats, 'FLEXRANKED') } }, melhor: { solo: fila(hi, 'SOLORANKED'), flex: fila(hi, 'FLEXRANKED') } };
   }
+  // Ao abrir um perfil pela busca, as partidas são pedidas junto com o perfil, e não depois dele. Cada pedido adiantado serve uma vez só.
+  adiantar(nome, tag) { this.antes = new Map(); for (const region of this.regioes(tag)) { const p = this.lerPartidas({ conta: { nome, tag }, region }); p.catch(() => {}); this.antes.set(region + '|' + simplesNick(nome) + '#' + simplesNick(tag), { em: Date.now(), p }); } }
   async partidas(j) {
+    const k = j.region + '|' + simplesNick(j.conta.nome) + '#' + simplesNick(j.conta.tag), x = this.antes && this.antes.get(k); if (x) { this.antes.delete(k); if (Date.now() - x.em < 20000) { try { return await x.p; } catch { /* pede de novo */ } } } return this.lerPartidas(j);
+  }
+  async lerPartidas(j) {
     const d = await this.pedir('lol_list_summoner_matches', { game_name: j.conta.nome, tag_line: j.conta.tag, region: j.region, limit: 20, desired_output_fields: ['data.game_history[].{created_at,game_length_second,game_map,game_type,id}', 'data.game_history[].participants[].{champion_name,position,items[],spells[]}', 'data.game_history[].participants[].rune.{primary_rune_id,secondary_page_id}', 'data.game_history[].participants[].stats.{kill,death,assist,champion_level,gold_earned,minion_kill,neutral_minion_kill,result,total_damage_dealt_to_champions}'] });
     return { games: { games: (d.game_history || []).filter((g) => g.participants && g.participants[0]).map((g) => { const x = g.participants[0]; this.quando.set(g.id, { region: j.region, created_at: g.created_at, jogo: jogoDe(g) }); return { ...jogoDe(g), participants: [{ participantId: 1, ...numeros(x, /^WIN/i.test((x.stats || {}).result)) }] }; }) } };
   }
