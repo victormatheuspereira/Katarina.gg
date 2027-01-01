@@ -35,6 +35,12 @@ jobs:
           f=0
           for m in espaco semborda alta; do node ferramentas/ver-camada-mac.js . $m fotos/agora-$m.png || f=1; done
           exit $f
+      - name: Clicar no cadeado com o mouse de verdade
+        if: always()
+        run: |
+          f=0
+          for m in espaco semborda; do node ferramentas/ver-clique-mac.js . $m fotos/clique-$m.png || f=1; done
+          exit $f
       - uses: actions/upload-artifact@v7
         if: always()
         with:
