@@ -15,7 +15,9 @@ const PET = new Set([1101, 1102, 1103, 1105, 1106, 1107]);
 const ehSelva = (eu) => eu.posicao === 'JUNGLE' || (!eu.posicao && eu.itens.some((i) => PET.has(i)));
 
 const icone = (id, time) => { const { ONDE } = require('./campos'); return ONDE[`${RIO[id] ? 'rio' : time}.${id}`]; };
-const noMapa = (l) => l.filter((o) => OBJ[o.id] && (o.vivo || o.em < 330)).map((o) => ({ ...o, ...OBJ[o.id] })).filter((o, k, t) => t.findIndex((z) => z.x === o.x) === k);
+// Linha reta de uma bolinha até a outra: para na borda das cinzas e passa por cima da laranja, que é a próxima.
+const RODA = .0325; const fio = (a, b, deCentro) => { const dx = b.x - a.x, dy = b.y - a.y, c = Math.hypot(dx, dy), u = deCentro ? 0 : RODA / c, v = RODA / c; return [a.x + dx * u, a.y + dy * u, b.x - dx * v, b.y - dy * v]; };
+const noMapa = (l) => l.filter((o) => OBJ[o.id] && (o.vivo || o.em < 900)).map((o) => ({ ...o, ...OBJ[o.id] })).filter((o, k, t) => t.findIndex((z) => z.x === o.x) === k);
 class Selva {
   constructor() { this.campos = Object.fromEntries(ORDEM.map((id) => [id, { em: NASCE[id], feito: 0 }])); this.janela = []; this.ultima = -99; this.marcas = []; this.primeira = null; this.ant = null; }
   // Começa do lado oposto à rota mais fácil de ajudar, para terminar perto dela.
@@ -27,8 +29,8 @@ class Selva {
   }
   pos(id, time) { return RIO[id] || LADO[time][id]; }
   // Campo limpo agora. Quem marca é o ouro que entrou (estimativa) ou o seu atalho.
-  marcar(id, seg, auto = false) { const c = this.campos[id]; if (!c) return; this.marcas.push({ id, em: c.em, feito: c.feito, onde: this.onde }); c.em = seg + VOLTA[id]; c.feito++; this.onde = id; this.ultima = seg; this.janela = []; this.auto = auto; this.novo = id; if (this.primeira) { this.primeira = this.primeira.filter((x) => x !== id); if (!this.primeira.length) this.primeira = null; } }
-  desfazer() { const m = this.marcas.pop(); if (m) { Object.assign(this.campos[m.id], { em: m.em, feito: m.feito }); this.onde = m.onde; } }
+  marcar(id, seg, auto = false) { const c = this.campos[id]; if (!c) return; this.marcas.push({ id, primeira: this.primeira, em: c.em, feito: c.feito, onde: this.onde }); c.em = seg + VOLTA[id]; c.feito++; this.onde = id; this.ultima = seg; this.janela = []; this.auto = auto; this.novo = id; if (this.primeira) { this.primeira = this.primeira.filter((x) => x !== id); if (!this.primeira.length) this.primeira = null; } }
+  desfazer() { const m = this.marcas.pop(); if (m) { Object.assign(this.campos[m.id], { em: m.em, feito: m.feito }); this.onde = m.onde; this.primeira = m.primeira; } }
   caminho(p, objetivos = [], n = 3) {
     const seg = p.seg, time = p.eu.time; let l = []; if (this.primeira && seg < 300) l = [...this.primeira]; else this.primeira = null;
     let t = seg, onde = p.eu.morto || !this.onde ? (time === 'ORDER' ? { x: .04, y: .96 } : { x: .96, y: .04 }) : this.pos(this.onde, time); const perto = objetivos.find((o) => !o.vivo && o.em <= 75); const lado = perto && (['dragao', 'anciao'].includes(perto.id) ? 1 : -1);
@@ -39,6 +41,14 @@ class Selva {
     }
     return l.slice(0, n);
   }
+  /* Bolinhas numeradas e linhas do minimapa, na ordem da rota. A primeira é sempre o próximo campo, mesmo que ele ainda vá nascer (em = segundos que faltam).
+   * Campo feito fica só com o relógio e ganha a bolinha de novo quando volta. Depois do sexto, a conta recomeça no 1. */
+  trilha(p, objetivos = []) {
+    const time = p.eu.time, n = this.marcas.filter((m) => !RIO[m.id]).length, l = this.caminho(p, objetivos, 6).filter((id, k) => !k || !this.campos[id].feito || this.campos[id].em <= p.seg).map((id, k) => { const [x, y] = icone(id, time); return { id, n: (n + k) % 6 + 1, x, y, em: Math.max(0, Math.ceil(this.campos[id].em - p.seg)) }; });
+    return l.map((b, k) => (k ? { ...b, de: fio(l[k - 1], b, k === 1) } : b));
+  }
+  // O ícone continua lá: o palpite do ouro errou o campo, e a contagem da rota volta atrás.
+  engano(id, seg) { const c = this.campos[id]; if (c.em - seg > 30) { const k = this.marcas.map((m) => m.id).lastIndexOf(id); if (k >= 0) { const [m] = this.marcas.splice(k, 1); c.feito--; if (m.primeira && m.primeira.includes(id)) this.primeira = [id, ...(this.primeira || [])]; } } c.em = Math.min(c.em, seg); }
   passo(p, objetivos, motor) {
     this.novo = null; const eu = p.eu, a = this.ant; if (this.fala === undefined) this.planejar(p, motor);
     if (a) {
@@ -55,4 +65,4 @@ class Selva {
     const rota = this.caminho(p, objetivos); return { rota, nomes: rota.map((x) => NOMES[x]), pontos: ORDEM.map((id, k) => { const c = this.campos[id], em = Math.ceil(c.em - p.seg); const q = icone(id, eu.time); return { id, nome: NOMES[id], n: k + 1, ...this.pos(id, eu.time), ix: q[0], iy: q[1], em, vivo: em <= 0, prox: rota.indexOf(id) + 1, rio: k > 5 }; }).filter((x) => !x.rio || p.seg > 120), novo: this.novo };
   }
 }
-module.exports = { P, NASCE, noMapa, Selva, ehSelva, NOMES, FALADO, ORDEM, VOLTA };
+module.exports = { P, fio, NASCE, noMapa, Selva, ehSelva, NOMES, FALADO, ORDEM, VOLTA };

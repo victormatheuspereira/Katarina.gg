@@ -121,16 +121,19 @@ async function encaixar() {
     if (m) { achado = m; cfg.mapaAuto = [m.x, m.y, m.l]; gravar(CFG(), cfg); porMapa(m.x, m.y, m.l); }
   } catch (e) { proxima = Date.now() + 15000; anotar('ERRO', 'minimapa ' + (e.stack || e)); } finally { procurando = false; }
 }
-// Relógio dos campos: a cada 2 segundos, só o pedaço do minimapa. A imagem fica na memória, é lida e descartada.
-let lendo = false, proximaLeitura = 0, leitorNovo = true;
+// Relógio dos campos: a cada 0,6 s ou mais (em computador lento, espera 4 vezes o tempo da leitura), só o pedaço do minimapa. Sumiu um ícone, olha de novo em 0,25 s e já atualiza a tela. A imagem fica na memória, é lida e descartada.
+// As bolinhas da rota que estão em cima dos campos agora. Mudou o desenho, espera meio segundo: a imagem lida tem que ser a do desenho novo.
+let bolasAnt = ''; function bolasDe() { const t = (estado.selva && estado.selva.trilha) || [], lado = coach.ant && coach.ant.eu && coach.ant.eu.time, b = lado ? Object.fromEntries(t.map((x, k) => [lado + '.' + x.id, x.em > 0 ? '' : (k ? 'n' : 'um') + x.n])) : {}; return [b, Object.entries(b).join()]; }
+let relerCampos = null, lendo = false, proximaLeitura = 0, leitorNovo = true;
 async function lerCampos() {
-  if (lendo || !achado || Date.now() < proximaLeitura || !cfg.mapa || !estado.mapa || !noJogo() || permissaoTela() !== 'granted') return; lendo = true; const t0 = Date.now(), quem = coach.campos;
+  const [bolas, chave] = bolasDe(); if (chave !== bolasAnt) { bolasAnt = chave; proximaLeitura = Math.max(proximaLeitura, Date.now() + 500); }
+  if (lendo || !achado || Date.now() < proximaLeitura || !cfg.mapa || !estado.mapa || !noJogo() || permissaoTela() !== 'granted') return; lendo = true; const t0 = Date.now(), quem = coach.campos; let ja = false;
   try {
     const ds = screen.getAllDisplays(), d = ds.find((x) => x.id === achado.tela) || screen.getPrimaryDisplay(), z = Math.min(2, Math.max(1, d.scaleFactor)), g = Math.round(Math.max(d.size.width, d.size.height) * z), a = achado;
     const fs_ = process.env.LOLCOACH_TELA ? [{ thumbnail: nativeImage.createFromBuffer(fs.readFileSync(process.env.LOLCOACH_TELA)), display_id: '' }] : await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: g, height: g } }), f = fs_.find((x) => x.display_id === String(d.id)) || fs_[0]; if (!f || f.thumbnail.isEmpty()) return; const seg = estado.seg + (Date.now() - segEm) / 1000;
     const s = f.thumbnail.getSize(), k = s.width / d.bounds.width, x = Math.max(0, Math.floor((a.x - d.bounds.x) * k)), y = Math.max(0, Math.floor((a.y - d.bounds.y) * k)), w = Math.min(s.width - x, Math.ceil(a.l * k) + 1), h = Math.min(s.height - y, Math.ceil(a.l * k) + 1), c = f.thumbnail.crop({ x, y, width: w, height: h }), q = c.getSize();
-    const r = await procurar(c.toBitmap(), q.width, q.height, { l: { x: (a.x - d.bounds.x) * k - x, y: (a.y - d.bounds.y) * k - y, lado: a.l * k }, zerar: leitorNovo }); leitorNovo = false; if (r && coach.campos === quem) quem.ler(r, sim ? estado.seg : seg);
-  } catch (e) { proximaLeitura = Date.now() + 15000; anotar('ERRO', 'campos ' + (e.stack || e)); } finally { lendo = false; proximaLeitura = Math.max(proximaLeitura, Date.now() + Math.max(1700, (Date.now() - t0) * 4)); }
+    const r = await procurar(c.toBitmap(), q.width, q.height, { l: { x: (a.x - d.bounds.x) * k - x, y: (a.y - d.bounds.y) * k - y, lado: a.l * k }, zerar: leitorNovo, bolas, relogios: ((estado.mapa && estado.mapa.campos) || []).map((c) => c.id) }); leitorNovo = false; if (r && bolasDe()[1] === chave && coach.campos === quem) { ja = quem.ler(r, sim ? estado.seg : seg); if (quem.novos.length && !sim) ciclo(); }
+  } catch (e) { proximaLeitura = Date.now() + 15000; anotar('ERRO', 'campos ' + (e.stack || e)); } finally { lendo = false; proximaLeitura = Math.max(proximaLeitura, Date.now() + (ja ? 250 : Math.max(600, (Date.now() - t0) * 4))); }
 }
 let segEm = 0;
 // O Mac prende a permissão à assinatura exata do app. Ao trocar o LOL Coach pelo katarina.gg, a chave fica ligada nos Ajustes, mas vale só para o app antigo.
@@ -186,7 +189,7 @@ async function ciclo() {
       // Números do confronto direto: chegam em segundo plano e entram na conta assim que ficam prontos.
       const ua = runas.ultimoAlvo; p.eu.rival = ua && ua.campeao === p.eu.campeao ? ua.alvo : null; const rv = (p.eu.posicao && p.inimigos.find((x) => x.posicao === p.eu.posicao)) || null, alvoR = rv ? (motor.campeao(rv.campeao) || {}).id : p.eu.rival;
       if (!sim && alvoR && !builds.deRival(p.eu.campeao, p.eu.posicao, alvoR) && Date.now() > (rivalEspera || 0)) { rivalEspera = Date.now() + 30000; builds.rival(p.eu.campeao, p.eu.posicao, alvoR, (i) => motor.item(i)).catch((e) => anotar('BUILD', 'sem dados do confronto: ' + e.message)); }
-      if (!sim || NA_SIM) { encaixar(); lerCampos(); } const r = coach.passo(p); segEm = Date.now(); for (const c of coach.campos.vistos || []) anotar('CAMPO', `${Math.round(p.seg)}s ${c.id} ${c.vivo ? 'voltou' : 'feito'} no minimapa`); if (sim) sim.comprar(r.rec);
+      if (!sim || NA_SIM) { encaixar(); lerCampos(); if (!relerCampos) relerCampos = setInterval(() => { if (estado.fase === 'partida') lerCampos(); else { clearInterval(relerCampos); relerCampos = null; } }, 120); } const r = coach.passo(p); segEm = Date.now(); for (const c of coach.campos.vistos || []) anotar('CAMPO', `${Math.round(p.seg)}s ${c.id} ${c.vivo ? 'voltou' : 'feito'} no minimapa`); if (sim) sim.comprar(r.rec);
       estado = { fase: 'partida', times: [p.eu, ...p.aliados, ...p.inimigos], seg: p.seg, modo: p.modo, eu: { ...p.eu, nome: undefined, apelidos: undefined }, rec: r.rec, selva: r.selva, mapa: r.mapa, comp: r.comp, hab: r.hab, objetivos: r.objetivos, ultima: r.falas[0] || estado.ultima, classico: ['CLASSIC', 'PRACTICETOOL'].includes(p.modo) }; for (const x of (coach.eventos_ || []).splice(0)) anotar('EVENTO', x); fotografar(); r.falas.forEach((f) => { falar(f); anotar('FALA', `${Math.round(p.seg)}s [${f.tipo}] ${f.texto}`); }); if (r.selva && r.selva.novo) anotar('CAMPO', `${Math.round(p.seg)}s ${r.selva.novo} rota ${r.selva.rota}`);
       if (Math.abs(p.seg - ultimoRetrato) >= 10) { ultimoRetrato = p.seg; const j = (x) => ({ c: x.campeao, pos: x.posicao, n: x.nivel, i: x.itens, kda: [x.kills, x.mortes, x.assist], cs: x.cs }); anotar('PARTIDA', { seg: Math.round(p.seg), modo: p.modo, mapa: p.mapa, eu: { ...j(p.eu), ouro: p.eu.ouro, stats: p.eu.stats }, aliados: p.aliados.map(j), inimigos: p.inimigos.map(j), eventos: p.eventos.length, item: r.rec && r.rec.proximo && r.rec.proximo.nome, rota: r.rec && r.rec.rota }); } enviar(); return;
     }

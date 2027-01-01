@@ -1,9 +1,13 @@
+@font-face{font-family:Roboto;font-weight:700;src:url(fontes/roboto-latin-700-normal.woff2)}
 html,body{background:transparent;height:100%;overflow:hidden}
-#m{position:absolute;inset:0}
-.p{position:absolute;transform:translate(-50%,-50%);font:700 10.5px/1 Inter;color:#fff;background:linear-gradient(180deg,rgba(54,60,74,.86),rgba(20,23,31,.86));box-shadow:0 0 0 1px rgba(255,255,255,.2);padding:3px 5px;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:6px}
-.p.cp{font-size:clamp(7.5px,3.6vw,12px);padding:.2em .28em;border-radius:.5em}
-.p.logo{color:#ffd27a}.p.obj{color:#2FD6CB}
-.p.aro{width:9.5%;height:9.5%;padding:0;border-radius:50%;background:none;box-shadow:0 0 0 2px var(--ouro),0 0 0 3px rgba(14,17,24,.85)}.p.aro.dois{box-shadow:0 0 0 1px var(--ouro);opacity:.6}
-.p.inib{color:#FF9DA0;box-shadow:0 0 0 1px rgba(229,72,77,.8)}.p.inib.meu{color:#8FE6C2;box-shadow:0 0 0 1px rgba(43,196,143,.8)}
+#m{position:absolute;inset:0;container-type:inline-size}
+/* Relógio: só os números, brancos, com contorno escuro. */
+.p{position:absolute;transform:translate(-50%,-50%);font:700 max(9px,4.1cqw)/1 Roboto,Inter;color:#F2F2F3;font-variant-numeric:tabular-nums;white-space:nowrap;-webkit-text-stroke:max(1.6px,.9cqw) #16171A;paint-order:stroke fill;stroke-linejoin:round}
+/* Bolinhas da rota. A transparência é a de COBRE, em src/campos.js: é por ela que o app percebe quando o campo foi feito. */
+.p.bo{width:6.5%;aspect-ratio:1;border-radius:50%;background:#B2B2AF;opacity:.74;box-shadow:0 0 0 max(.7px,.32cqw) #101113}
+.p.bo.um{width:8%;background:#BE6E10;box-shadow:0 0 0 .75cqw rgba(12,12,13,.85),0 0 0 1.05cqw #C77A1C}
+.p.nu{opacity:.9}.p.cp{opacity:.86;color:#fff}.p.obj,.p.inib{opacity:.95}
+.rota{position:absolute;inset:0;width:100%;height:100%}.rota path{fill:none;stroke:#DADAD6;stroke-opacity:.72;stroke-width:1.1}
+.p.inib{color:#FF9DA0}.p.inib.meu{color:#8FE6C2}
 /* Últimos 10 segundos: o relógio do objetivo pisca. */
-.p.obj.ja{background:var(--ouro);color:#111;animation:pisca .8s steps(2,jump-none) infinite}@keyframes pisca{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.p.obj.ja{animation:none}}
+.p.obj.ja{animation:pisca .8s steps(2,jump-none) infinite}@keyframes pisca{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.p.obj.ja{animation:none}}

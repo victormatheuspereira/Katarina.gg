@@ -6,7 +6,7 @@ test('campo feito dos dois lados: duas leituras sem o ícone ligam o relógio', 
   c.ler(tudo('vivo', s), 202); ok.equal(c.passo(202, 'ORDER', null).length, 0); c.ler(tudo('vivo', s), 204); const l = c.passo(204, 'ORDER', null); ok.deepEqual(l.map((x) => [x.id, x.em, x.meu]), [['ORDER.lobos', 132, true], ['CHAOS.azul', 297, false], ['rio.cima', 147, false]]);
 });
 test('ícone coberto, falha de uma leitura ou campo nunca visto não ligam nada', () => {
-  const c = new Campos(); c.ler(tudo('vazio'), 100); c.ler(tudo('vazio'), 102); ok.equal(c.passo(102, 'ORDER', null).length, 0); c.ler(tudo('vivo'), 200); for (let t = 202; t < 230; t += 2) c.ler(tudo('tampado'), t); c.ler(tudo('vazio'), 230); c.ler(tudo('vivo'), 232); ok.equal(c.passo(232, 'ORDER', null).length, 0);
+  const c = new Campos(); c.ler(tudo('vazio'), 100); c.ler(tudo('vazio'), 102); ok.ok(c.passo(102, 'ORDER', null).every((x) => x.id.startsWith('rio.'))); c.ler(tudo('vivo'), 200); for (let t = 202; t < 230; t += 2) c.ler(tudo('tampado'), t); c.ler(tudo('vazio'), 230); c.ler(tudo('vivo'), 232); ok.equal(c.passo(232, 'ORDER', null).length, 0);
 });
 test('o ícone voltou: o relógio some e pode começar de novo', () => {
   const c = new Campos(); c.ler(tudo('vivo'), 200); c.ler(tudo('vazio'), 202); c.ler(tudo('vazio'), 204); c.ler(tudo('vivo'), 206); ok.equal(c.passo(206, 'ORDER', null).length, 14); for (const t of [208, 210, 212]) c.ler(tudo('vivo'), t); ok.equal(c.passo(212, 'ORDER', null).length, 0); c.ler(tudo('vazio'), 400); c.ler(tudo('vazio'), 402); ok.equal(c.passo(402, 'ORDER', null).length, 14);
@@ -20,4 +20,31 @@ test('leitura da imagem: losango laranja, campo apagado e campeão em cima', () 
   const solo = (x, y) => ((x >> 3) + (y >> 4)) % 2 ? [56, 57, 42] : [5, 8, 8], icone = (id, r, f) => { const [a, b] = ONDE[id]; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const c = f(i, j); if (c) ponto(a * L + i, b * L + j, c); } }, los = (i, j) => (Math.abs(i) + Math.abs(j) < 3 ? [215, 150, 45] : Math.abs(i) + Math.abs(j) < 5 ? [0, 0, 0] : null);
   const le = new Leitor(), l = { x: 0, y: 0, lado: L }; pinta(solo); for (const id of IDS) icone(id, 5, los); ok.ok(Object.values(le.ler(px, L, L, l)).every((x) => x === 'vivo'));
   pinta(solo); for (const id of IDS.slice(2)) icone(id, 5, los); icone(IDS[1], 12, (i, j) => (i * i + j * j < 144 ? [170 + i * 4, 70, 120 + j * 5] : null)); const r = le.ler(px, L, L, l); ok.equal(r[IDS[0]], 'vazio'); ok.equal(r[IDS[1]], 'tampado'); ok.equal(r[IDS[5]], 'vivo');
+});
+test('rota da selva numerada: fez o 1, passa para o 2, e a conta recomeça depois do sexto', () => {
+  const s = new Selva(); s.primeira = ['azul', 'gromp', 'lobos', 'raptores', 'vermelho', 'krugs']; const v = (seg, time = 'ORDER') => s.trilha({ seg, eu: { time } }), cara = (seg) => v(seg).map((x) => x.n + x.id).join(' '); ok.equal(cara(5), '1azul 2gromp 3lobos 4raptores 5vermelho 6krugs'); ok.deepEqual([v(5)[0].x, v(5)[0].y], ONDE['ORDER.azul']);
+  s.marcar('azul', 90); ok.equal(cara(91), '2gromp 3lobos 4raptores 5vermelho 6krugs'); s.marcar('gromp', 105); ok.equal(cara(106), '3lobos 4raptores 5vermelho 6krugs'); s.desfazer(); ok.equal(cara(107), '2gromp 3lobos 4raptores 5vermelho 6krugs'); for (const [k, t] of [['gromp', 105], ['lobos', 120], ['raptores', 140], ['vermelho', 160], ['krugs', 180]]) s.marcar(k, t); ok.equal(cara(181), '1gromp'); ok.ok(v(181)[0].em > 0);
+  ok.ok(v(230, 'CHAOS').every((x) => ONDE['CHAOS.' + x.id][0] === x.x));
+});
+test('palpite errado do ouro: o ícone continua, o relógio some e o número volta atrás', () => {
+  const c = new Campos(), s = new Selva(); s.primeira = ['azul', 'gromp', 'lobos']; c.ler(tudo('vivo'), 90); s.marcar('azul', 91); c.passo(91, 'ORDER', s); ok.equal(s.trilha({ seg: 91, eu: { time: 'ORDER' } })[0].n, 2); for (let t = 92; t < 101; t += .6) c.ler(tudo('vivo'), t); ok.ok(c.passo(101, 'ORDER', s).every((x) => x.id.startsWith('rio.'))); ok.equal(s.trilha({ seg: 101, eu: { time: 'ORDER' } })[0].n, 1);
+});
+test('sumiu o ícone: pede outra leitura na hora e confirma em 0,25 s', () => {
+  const c = new Campos(); ok.equal(c.ler(tudo('vivo'), 200), false); ok.equal(c.ler(tudo('vivo', { 'CHAOS.krugs': 'vazio' }), 200.6), true); ok.equal(c.novos.length, 0); ok.equal(c.ler(tudo('vivo', { 'CHAOS.krugs': 'vazio' }), 200.85), false); ok.equal(c.novos.length, 1);
+});
+test('antes de nascer, cada campo mostra quanto falta', () => {
+  const l = new Campos().passo(-14, 'ORDER', null); ok.equal(l.length, 14); const em = (id) => l.find((x) => x.id === id).em; ok.equal(em('CHAOS.azul'), 69); ok.equal(em('CHAOS.krugs'), 81); ok.equal(em('rio.cima'), 189); ok.deepEqual(new Campos().passo(60, 'ORDER', null).map((x) => x.tipo).sort(), ['baixo', 'cima', 'gromp', 'gromp', 'krugs', 'krugs']);
+});
+test('o próximo campo sempre tem bolinha, com o relógio enquanto não nasce, e as linhas são retas de um para o outro', () => {
+  const s = new Selva(); s.primeira = ['vermelho', 'krugs', 'raptores', 'lobos', 'azul', 'gromp']; let t = s.trilha({ seg: -14, eu: { time: 'ORDER' } }); ok.equal(t[0].em, 69); ok.equal(t.filter((x) => x.de).length, 5); ok.deepEqual(t[1].de.slice(0, 2), [t[0].x, t[0].y]); ok.ok(t[2].de.length === 4 && t[2].de[0] !== t[1].x);
+  for (const [k, id] of ['vermelho', 'krugs', 'raptores', 'lobos', 'azul', 'gromp'].entries()) s.marcar(id, 60 + k * 15); t = s.trilha({ seg: 140, eu: { time: 'ORDER' } }); ok.ok(t.length >= 1 && t[0].em > 0 && t[0].n === 1);
+});
+test('campo com a bolinha em cima: percebe o ícone sumir, e campeão em cima não vale', () => {
+  const L = 258, { COBRE } = require('../src/campos'), css = require('fs').readFileSync(__dirname + '/../ui/mapa.css', 'utf8'); ok.equal(Number(/\.p\.bo\{[^}]*opacity:([.\d]+)/.exec(css)[1]), COBRE);
+  const id = 'ORDER.lobos', [a, b] = ONDE[id], tela = (icone, campeao) => { const px = Buffer.alloc(L * L * 4, 255); for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) { const i = Math.round(x - a * L), j = Math.round(y - b * L), d = Math.abs(i) + Math.abs(j); let c = ((x >> 3) + (y >> 4)) % 2 ? [56, 57, 42] : [5, 8, 8]; if (icone && d < 3) c = [215, 150, 45]; if (campeao && i * i + j * j < 144) c = [170 + i * 4, 70, 120 + j * 5]; if (i * i + j * j < 70) c = c.map((v) => v * (1 - COBRE) + 178 * COBRE); if (Math.abs(i) < 2 && Math.abs(j) < 4) c = [240, 240, 240]; const p = (y * L + x) * 4; px[p] = c[2]; px[p + 1] = c[1]; px[p + 2] = c[0]; } return px; };
+  const le = new Leitor(), l = { x: 0, y: 0, lado: L }, ler = (i, c, k = 'n3') => le.ler(tela(i, c), L, L, l, { [id]: k })[id]; ok.equal(ler(1, 0), 'vivo'); ok.equal(ler(1, 0), 'vivo'); ok.equal(ler(1, 1), 'tampado'); ok.equal(ler(0, 1), 'tampado'); ok.equal(ler(0, 0), 'vazio'); ok.equal(ler(1, 0, ''), 'tampado');
+});
+test('relógio por cima de um campo vivo: o laranja aparece em volta dos números; campo vazio ou campeão em cima, não', () => {
+  const L = 258, id = 'ORDER.azul', [a, b] = ONDE[id], tela = (icone, campeao) => { const px = Buffer.alloc(L * L * 4, 255); for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) { const i = Math.round(x - a * L), j = Math.round(y - b * L); let c = ((x >> 3) + (y >> 4)) % 2 ? [56, 57, 42] : [5, 8, 8]; if (icone && Math.abs(i) + Math.abs(j) < 4) c = [215, 150, 45]; if (campeao && i * i + j * j < 144) c = [60, 70 + j * 4, 200]; if (Math.abs(i) < 11 && Math.abs(j) < 5) c = c.map((v) => v * .14 + ((i + j) & 2 ? 240 : 22) * .86); const p = (y * L + x) * 4; px[p] = c[2]; px[p + 1] = c[1]; px[p + 2] = c[0]; } return px; };
+  const ler = (i, c) => new Leitor().ler(tela(i, c), L, L, { x: 0, y: 0, lado: L }, {}, [id])[id]; ok.equal(ler(1, 0), 'vivo'); ok.equal(ler(0, 0), 'tampado'); ok.equal(ler(1, 1), 'tampado'); ok.equal(ler(0, 1), 'tampado');
 });

@@ -139,7 +139,8 @@ class Coach {
     if (fim) { this.fila = this.fimDito || !this.ligado('abates') ? [] : [{ mod: 'abates', tipo: 'fim', pri: 100, texto: this.frase(/win/i.test(fim.Result) ? 'vitoria' : 'derrota'), ate: p.seg + 60 }]; this.fimDito = true; this.ultimaFala = -99; }
     const f = this.fila[0]; const pausa = f && f.pri >= 88 ? 3 : f && (f.pri >= 80 || f.tipo === 'mapa') ? 7 : f && f.pri >= 50 ? 14 : 30;
     if (f && p.seg - this.ultimaFala >= pausa) { this.fila.shift(); this.ultimaFala = p.seg; this.quando[f.tipo] = p.seg; novas.push({ texto: f.texto, tipo: f.tipo, mod: f.mod, fura: f.pri >= 84, seg: Math.round(p.seg) }); }
-    return { rec, objetivos: obj, selva, falas: novas, comp, hab: habilidade(build && build.ordem, eu.hab, eu.nivel, eu.campeao), mapa: classico ? { objetivos: noMapa(obj), inib, campos: this.campos.passo(p.seg, eu.time, this.selva) } : null };
+    const campos = classico ? this.campos.passo(p.seg, eu.time, this.selva) : null; if (selva) selva.trilha = this.selva.trilha(p, obj);
+    return { rec, objetivos: obj, selva, falas: novas, comp, hab: habilidade(build && build.ordem, eu.hab, eu.nivel, eu.campeao), mapa: classico ? { objetivos: noMapa(obj), inib, campos } : null };
   }
   dica(o) { return { dragao: 'Arruma a rota e já chega com visão!', larvas: 'Se a rota de cima estiver na frente, vai junto.', arauto: 'Bora abrir a primeira torre!', barao: 'Limpa a visão deles antes, com calma.', anciao: 'Esse decide o jogo, não chega atrasado!' }[o.id]; }
   abertura() { const l = this.cfg.tom === 'leve' ? ['Bora, que hoje é dia de GG!', 'Cheguei! Vamos amassar!', 'Respira, confia e vem comigo!'] : ['Vamos com tudo nessa partida!', 'Bora jogar! Estou com você.', 'Foco total, essa é nossa!']; return l[Math.floor(Math.random() * l.length)] + ' '; }
