@@ -1,5 +1,12 @@
 [
  {
+  "versao": "0.4.1",
+  "titulo": "Correção na tela da partida",
+  "itens": [
+   "Enquanto o app lê os times, a adaga aparece no lugar de um texto estranho"
+  ]
+ },
+ {
   "versao": "0.4.0",
   "titulo": "Visual novo em todas as telas",
   "itens": [

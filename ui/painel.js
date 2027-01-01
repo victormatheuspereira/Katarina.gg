@@ -27,7 +27,7 @@ function telaLado() {
   return '';
 }
 function telaPartida() {
-  const r = E.rec, eu = E.eu; if (!r) return '<section class="vazio"><div class="heroi">${adaga()}<h1>Lendo os times</h1></div></section>'; const x = r.proximo;
+  const r = E.rec, eu = E.eu; if (!r) return `<section class="vazio"><div class="heroi">${adaga()}<h1>Lendo os times</h1></div></section>`; const x = r.proximo;
   const mot = x ? (x.motivos.length ? x.motivos : [x.central ? `está na build que mais funciona de ${r.campeao} neste patch` : 'é o item que mais aumenta sua força agora']) : [];
   const passos = [...r.fechados.map((i) => ({ ...i, c: 'feito', e: 'fechado' })), ...(x ? [{ ...x, c: 'vez', e: 'agora' }] : []), ...r.depois.map((d) => ({ ...d, c: '', e: d.motivos[0] || (d.central ? 'build do patch' : 'melhor ganho') }))].slice(0, 5);
   return `<section class="jogo"><div class="faixa"><span class="quem">${esc(r.campeao)}</span>${r.opcoes.length > 1 ? `<span class="seg">${r.opcoes.map((o) => `<button data-rota="${esc(o)}" class="${o === r.rota ? 'on' : ''}">${esc(nomeRota(o))}</button>`).join('')}</span>` : `<b>${esc(nomeRota(r.rota))}</b>`}<span class="num"><b>${relogio(E.seg)}</b></span><span class="num">Ouro <b>${ouro(eu.ouro)}</b></span><span class="num">Placar <b>${eu.kills}/${eu.mortes}/${eu.assist}</b></span><span class="num">Farm <b>${eu.cs}</b></span><span style="flex:1"></span>${E.demo ? '<button class="leve" data-a="demo">Parar simulação</button>' : ''}</div>

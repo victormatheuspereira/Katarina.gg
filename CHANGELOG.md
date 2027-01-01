@@ -1,5 +1,9 @@
 # Versões
 
+## 0.4.1: Correção na tela da partida
+
+- Enquanto o app lê os times, a adaga aparece no lugar de um texto estranho
+
 ## 0.4.0: Visual novo em todas as telas
 
 - Todas as telas ficaram com o mesmo visual: cores, letras, espaços e botões iguais do perfil aos ajustes
