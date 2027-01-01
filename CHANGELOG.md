@@ -1,5 +1,12 @@
 # Versões
 
+## 0.3.2: O app se atualiza sozinho
+
+- Quando sai uma versão nova, o app baixa, instala e abre de novo sozinho. Isso só acontece fora de partida e de seleção, logo que ele abre ou quando você não está usando a janela
+- Logo depois de ligar o computador, o app tenta de novo várias vezes até a internet voltar
+- Desligar o computador logo depois de abrir o app não faz mais ele voltar para uma versão antiga
+- Para escolher você a hora de atualizar, desligue Atualizar sozinho em Ajustes > Aplicativo
+
 ## 0.3.1: Login com e-mail ou Discord, e builds conferidas
 
 - Conta: crie a sua com e-mail e senha, com e-mail de confirmação, ou entre com o Discord. O perfil do Discord é o principal quando os dois estão ligados

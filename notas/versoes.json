@@ -171,5 +171,14 @@
   "icone": "recursos/icone-adaga.icns",
   "windows": true,
   "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.3.1.zip"
+ },
+ {
+  "versao": "0.3.2",
+  "titulo": "O app se atualiza sozinho",
+  "nome": "katarina.gg",
+  "instalador": "dmg",
+  "icone": "recursos/icone-adaga.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.3.2.zip"
  }
 ]

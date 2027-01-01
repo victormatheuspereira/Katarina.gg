@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.3.2",
+  "titulo": "O app se atualiza sozinho",
+  "itens": [
+   "Quando sai uma versão nova, o app baixa, instala e abre de novo sozinho. Isso só acontece fora de partida e de seleção, logo que ele abre ou quando você não está usando a janela",
+   "Logo depois de ligar o computador, o app tenta de novo várias vezes até a internet voltar",
+   "Desligar o computador logo depois de abrir o app não faz mais ele voltar para uma versão antiga",
+   "Para escolher você a hora de atualizar, desligue Atualizar sozinho em Ajustes > Aplicativo"
+  ]
+ },
+ {
   "versao": "0.3.1",
   "titulo": "Login com e-mail ou Discord, e builds conferidas",
   "itens": [

@@ -30,9 +30,12 @@ async function verificar(atual) {
   const l = (await r.json()).filter((x) => !x.draft && !x.prerelease && num(String(x.tag_name).slice(1)) >= 0).map((x) => { const a = (x.assets || []).find((y) => /^Atualizacao-.*\.zip$/.test(y.name)); return { versao: x.tag_name.slice(1), data: x.published_at, url: a && a.browser_download_url, tam: a && a.size }; }).sort((a, b) => num(b.versao) - num(a.versao));
   let md = ''; for (const n of NOSSOS) if (!md) md = await fetch(`${CRU}/${n}/main/CHANGELOG.md`, { signal: AbortSignal.timeout(15000) }).then((x) => (x.ok ? x.text() : '')).catch(() => ''); const t = Object.fromEntries(lerMudancas(md).map((x) => [x.versao, x])); const nova = l.find((x) => x.url && num(x.versao) > num(atual)) || null; return { nova, lista: l.map((x) => ({ versao: x.versao, data: x.data, titulo: (t[x.versao] || {}).titulo || '', itens: (t[x.versao] || {}).itens || [] })) };
 }
+// Atualiza sozinho só quando não atrapalha: fora de partida e de seleção, e com o app recém-aberto ou sem ninguém usando a janela.
+// Cada versão é tentada uma vez: se ela não abrir e o app voltar para a anterior, não fica repetindo.
+const podeSozinho = ({ ligado, nova, fase, jogando, aberto, foco, tentou }) => ligado !== false && !!nova && nova.estado === 'nova' && tentou !== nova.versao && !jogando && ['esperando', 'travado'].includes(fase) && (aberto < 90000 || !foco);
 async function baixar(nova, andou) {
   const u = new URL(nova.url); if (!process.env.LOLCOACH_GITHUB && (u.protocol !== 'https:' || !nosso(u) || !u.pathname.includes('/releases/download/'))) throw new Error('Endereço de atualização inesperado.');
   const r = await fetch(u, { signal: AbortSignal.timeout(300000) }); if (!r.ok) throw new Error('O download falhou. Tente de novo.'); const total = Number(r.headers.get('content-length')) || nova.tam || 1, p = []; let n = 0; for await (const c of r.body) { n += c.length; if (n > 60e6) throw new Error('O arquivo veio maior que o esperado.'); p.push(c); andou(Math.min(100, Math.round(n / total * 100))); }
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'katarina-')), `katarina.gg-${nova.versao}.lolcoach`); fs.writeFileSync(f, abrirZip(Buffer.concat(p))); return f;
 }
-module.exports = { verificar, ultima, direta, baixar, abrirZip, lerMudancas, num };
+module.exports = { podeSozinho, verificar, ultima, direta, baixar, abrirZip, lerMudancas, num };
