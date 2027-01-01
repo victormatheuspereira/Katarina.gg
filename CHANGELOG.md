@@ -2,7 +2,7 @@
 
 ## 0.4.3: Planos e cadeado da I.A
 
-- A parte da I.A agora é para assinantes: voz do coach, painéis no jogo e Análises
+- A parte da I.A agora é para assinantes: voz do coach, overlays no jogo e Análises
 - Ela aparece apagada, com o cadeado e os 3 planos: mensal, bimestral e trimestral
 - Perfil, busca, builds, runas, seleção de campeões e detalhes dos times continuam grátis
 - As vendas ainda não abriram: os planos mostram Em breve
@@ -93,14 +93,14 @@
 - Versão pequena, só para testar se o aviso de atualização chega sozinho
 - Nada mais mudou em relação à 0.2.4
 
-## 0.2.4: Perfil novo, Ao vivo e painéis no estilo Blitz
+## 0.2.4: Perfil novo, Ao vivo e overlays no estilo Blitz
 
 - Perfil redesenhado: emblemas de elo da Riot, barra e curva de PDL, melhor elo e partidas em dourado e azul
 - A aba Ao vivo só aparece em partida, com os dez jogadores ao lado dos campeões. Clique em um para abrir o perfil
 - Na seleção, basta alguém mostrar um campeão: runas, feitiços e itens já mudam, antes de confirmar
 - Com o LoL fechado, o app continua na sua última conta, e dá para alternar entre as suas contas
-- Painel de itens novo, com transparência
-- Destrave o painel de itens dentro do jogo: arraste para mover e puxe um canto para mudar o tamanho
+- Overlay de itens novo, com transparência
+- Destrave o overlay de itens dentro do jogo: arraste para mover e puxe um canto para mudar o tamanho
 - Os relógios acompanham sozinhos o tamanho do seu minimapa, sem cadeado
 - O aviso de versão nova chega sozinho, até um minuto depois de ela sair no GitHub
 - As builds seguem o que cada campeão compra no OP.GG, separando AP de AD, e usam os números contra o seu rival de rota
@@ -111,7 +111,7 @@
 ## 0.2.3: Carregamento certo, Alt Tab e fim do pisca-pisca
 
 - Os elos dos times ficam na tela até o jogo aparecer de verdade: nada de item durante o carregamento
-- Com Alt Tab, os painéis e os relógios somem, e voltam quando o LoL está na frente
+- Com Alt Tab, os overlays e os relógios somem, e voltam quando o LoL está na frente
 - Fora do jogo, a tecla Espaço fica livre durante o carregamento
 - As páginas e os painéis não piscam mais: o app troca só o que mudou
 
@@ -129,7 +129,7 @@
 - O aviso de comprar anticura, que nunca era falado, voltou
 - As frases de abate se revezam, em vez de repetir quase sempre a mesma
 - Na partida, os avisos do coach são só por voz: na tela ficam os itens a comprar, o tempo dos objetivos e os campos da selva
-- Com a build completa, o painel mostra o tempo dos próximos objetivos
+- Com a build completa, o overlay mostra o tempo dos próximos objetivos
 - No histórico, os itens não ficam mais por baixo dos nomes dos jogadores
 - Se o Mac disser que falta a Gravação de Tela com ela já ligada, um botão refaz a permissão
 - Partidas do modo de treino não contam mais no histórico nem nas vitórias
@@ -149,7 +149,7 @@
 ## 0.2.0: katarina.gg, vozes novas e atualização automática
 
 - O programa agora se chama katarina.gg, com menu, busca e telas novas
-- Os painéis foram refeitos para aparecer na frente do LoL sem bordas
+- Os overlays foram refeitos para aparecer na frente do LoL sem bordas
 - Vozes com entonação pela sua conta da ElevenLabs
 - Avisa na hora quando o time inimigo faz larva, dragão, Arauto, Barão, Ancião ou derruba uma torre sua
 - Uma dica a cada morte: quem te pegou e o que fazer na volta
@@ -198,7 +198,7 @@
 ## 0.1.4: Visual no estilo do cliente do LoL
 
 - Tema azul e dourado
-- Painel de itens e relógio do minimapa com o mesmo acabamento
+- Overlay de itens e relógio do minimapa com o mesmo acabamento
 
 ## 0.1.3: Atualização com dois cliques
 

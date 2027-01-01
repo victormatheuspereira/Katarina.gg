@@ -305,7 +305,7 @@ class Motor {
     pes[S.GALVANIZADAS] = .35 + perto + (1 - time.magico) * .55 - (time.magico > .55 ? .4 : 0); pes[S.MERCURIO] = .15 + perto + time.magico * .55 + time.cc * .13;
     const bb = rota.build && rota.build.bota && rota.build.bota.ids[0]; if (bb && pes[bb] !== undefined) pes[bb] += .3; else if (bb && this.item(bb)) pes[bb] = .95;
     const [id] = Object.entries(pes).sort((x, y) => y[1] - x[1])[0]; const i = this.item(id);
-    const motivo = { [S.GALVANIZADAS]: 'a maior parte do dano deles é físico', [S.MERCURIO]: time.cc >= 2 ? 'eles têm muito controle de grupo' : 'eles têm bastante dano mágico', [S.FEITICEIRO]: 'a penetração mágica rende cedo', [S.BERSERKER]: 'você precisa de velocidade de ataque', [S.LUCIDEZ]: 'você usa muita habilidade' }[id] || 'é a bota que mais rende no seu campeão';
+    const motivo = { [S.GALVANIZADAS]: 'o dano deles é quase todo físico', [S.MERCURIO]: time.cc >= 2 ? 'eles têm muito controle de grupo' : 'eles têm bastante dano mágico', [S.FEITICEIRO]: 'a penetração mágica rende cedo', [S.BERSERKER]: 'você precisa de velocidade de ataque', [S.LUCIDEZ]: 'você usa muita habilidade' }[id] || 'é a bota que mais rende no seu campeão';
     return { id: i.id, nome: i.nome, preco: i.preco, motivo };
   }
 

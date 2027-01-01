@@ -12,16 +12,22 @@ const numeros = (x, venceu) => { const s = x.stats || {}, r = x.rune || {}; retu
   stats: { win: venceu, kills: s.kill, deaths: s.death, assists: s.assist, champLevel: s.champion_level, goldEarned: s.gold_earned, totalMinionsKilled: s.minion_kill, neutralMinionsKilled: s.neutral_minion_kill, totalDamageDealtToChampions: s.total_damage_dealt_to_champions, totalDamageTaken: s.total_damage_taken, visionWardsBoughtInGame: s.vision_wards_bought_in_game, largestMultiKill: s.largest_multi_kill, perk0: r.primary_rune_id, perkSubStyle: r.secondary_page_id, ...Object.fromEntries((x.items || []).slice(0, 6).map((i, k) => ['item' + k, i])) } }; };
 const jogoDe = (g) => ({ gameId: g.id, queueId: FILA[g.game_type] ?? -1, gameCreation: Date.parse(g.created_at), gameDuration: g.game_length_second, mapId: g.game_map === 'SUMMONERS_RIFT' ? 11 : g.game_map === 'HOWLING_ABYSS' ? 12 : 0 });
 class Opgg {
-  constructor({ builds, regiao, campeoes }) { Object.assign(this, { builds, regiao, nomeDe: campeoesDe(campeoes) }); this.quando = new Map(); }
+  constructor({ builds, regiao, campeoes }) { Object.assign(this, { builds, regiao, nomeDe: campeoesDe(campeoes) }); this.quando = new Map(); this.vistos = new Map(); }
   async pedir(name, args) { await this.builds.ligar(); const r = await this.builds.rpc('tools/call', { name, arguments: args }, 21); if (r.isError) throw Object.assign(new Error('OP.GG: ' + r.content[0].text.slice(0, 120)), { nao: /not found/i.test(r.content[0].text) }); const t = r.content[0].text; return (/^\s*\{/.test(t) ? JSON.parse(t) : lerTexto(t)).data; }
   regioes(tag) { return [...new Set([this.regiao() || 'BR', TAGS[String(tag).toUpperCase()]].filter(Boolean))]; }
   // Procura o jogador no servidor dele e, se a tag disser outro, também no outro. Devolve null se ele não existir.
-  async jogador(nome, tag) {
-    for (const region of this.regioes(tag)) {
-      const d = await this.pedir('lol_get_summoner_profile', { game_name: nome, tag_line: tag, region, desired_output_fields: ['data.summoner.{game_name,tagline,level,profile_image_url,updated_at}', 'data.summoner.league_stats[].{game_type,win,lose}', 'data.summoner.league_stats[].tier_info.{division,lp,tier}', 'data.summoner.current_season_high_tiers.rank_entries[].game_type', 'data.summoner.current_season_high_tiers.rank_entries[].high_rank_info.{division,lp,tier}'] }).catch((e) => { if (e.nao || /not found/i.test(e.message)) return null; throw e; }), s = d && d.summoner; if (!s || !s.game_name) continue;
+  // A mesma busca repetida em 2 minutos (a sugestão e o Enter, por exemplo) usa a resposta que já chegou.
+  jogador(nome, tag, novo) {
+    const k = simplesNick(nome) + '#' + simplesNick(tag), g = this.vistos.get(k); if (g && !novo && Date.now() - g.em < 120000) return g.p; const p = this.buscar(nome, tag); this.vistos.delete(k); this.vistos.set(k, { em: Date.now(), p }); if (this.vistos.size > 40) this.vistos.delete(this.vistos.keys().next().value);
+    p.then((j) => { if (!j) this.vistos.delete(k); }, () => this.vistos.delete(k)); return p;
+  }
+  async buscar(nome, tag) {
+    let erro = null; for (const r of await Promise.all(this.regioes(tag).map((region) => this.noServidor(nome, tag, region).catch((e) => { erro = erro || e; return null; })))) if (r) return r; if (erro) throw erro; return null;
+  }
+  async noServidor(nome, tag, region) {
+      const d = await this.pedir('lol_get_summoner_profile', { game_name: nome, tag_line: tag, region, desired_output_fields: ['data.summoner.{game_name,tagline,level,profile_image_url,updated_at}', 'data.summoner.league_stats[].{game_type,win,lose}', 'data.summoner.league_stats[].tier_info.{division,lp,tier}', 'data.summoner.current_season_high_tiers.rank_entries[].game_type', 'data.summoner.current_season_high_tiers.rank_entries[].high_rank_info.{division,lp,tier}'] }).catch((e) => { if (e.nao || /not found/i.test(e.message)) return null; throw e; }), s = d && d.summoner; if (!s || !s.game_name) return null;
       const fila = (l, f) => { const x = (l || []).find((y) => y.game_type === f), t = x && (x.tier_info || x.high_rank_info); return t && t.tier ? { tier: t.tier, division: t.division, leaguePoints: t.lp, wins: x.win || 0, losses: x.lose || 0 } : null; }, hi = (s.current_season_high_tiers || {}).rank_entries;
       return { region, quando: Date.parse(s.updated_at) || 0, conta: { nome: s.game_name, tag: s.tagline, nivel: s.level || null, icone: +(/profileIcon(\d+)/.exec(s.profile_image_url || '') || [])[1] || null }, filas: { queueMap: { RANKED_SOLO_5x5: fila(s.league_stats, 'SOLORANKED'), RANKED_FLEX_SR: fila(s.league_stats, 'FLEXRANKED') } }, melhor: { solo: fila(hi, 'SOLORANKED'), flex: fila(hi, 'FLEXRANKED') } };
-    } return null;
   }
   async partidas(j) {
     const d = await this.pedir('lol_list_summoner_matches', { game_name: j.conta.nome, tag_line: j.conta.tag, region: j.region, limit: 20, desired_output_fields: ['data.game_history[].{created_at,game_length_second,game_map,game_type,id}', 'data.game_history[].participants[].{champion_name,position,items[],spells[]}', 'data.game_history[].participants[].rune.{primary_rune_id,secondary_page_id}', 'data.game_history[].participants[].stats.{kill,death,assist,champion_level,gold_earned,minion_kill,neutral_minion_kill,result,total_damage_dealt_to_champions}'] });

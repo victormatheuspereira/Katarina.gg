@@ -24,6 +24,6 @@ const API = 'https://api.groq.com/openai/v1';
 async function ia(texto, rec, chave, tom, modo) {
   const estado = rec && { campeao: rec.campeao, rota: rec.rota, item_recomendado: rec.proximo && { nome: rec.proximo.nome, motivos: rec.proximo.motivos }, depois: rec.depois.map((x) => x.nome), fechados: rec.fechados.map((x) => x.nome), inimigos: rec.time.jogadores.map((j) => ({ campeao: j.nome, kda: j.kda, nivel: j.nivel })), dano_magico_deles: rec.time.magico };
   const r = await fetch(API + '/chat/completions', { method: 'POST', headers: { authorization: 'Bearer ' + chave, 'content-type': 'application/json' }, signal: AbortSignal.timeout(15000), body: JSON.stringify({ model: 'openai/gpt-oss-120b', max_tokens: 400, temperature: .4, messages: [{ role: 'system', content: `Você é coach de League of Legends e fala português do Brasil${modo ? `, no papel de ${modo}` : ''}${tom === 'leve' ? ', com humor leve' : ''}. Responda em uma ou duas frases curtas, para serem ouvidas durante a partida. Use só os dados enviados; para itens, siga o item recomendado. Se não souber, diga.` }, { role: 'user', content: JSON.stringify(estado) + '\n\nPergunta: ' + texto }] }) });
-  if (!r.ok) throw new Error(r.status === 401 ? 'A chave da Groq não foi aceita.' : 'A IA não respondeu agora.'); return (await r.json()).choices[0].message.content.trim();
+  if (!r.ok) throw new Error(r.status === 401 ? 'A chave da Groq não foi aceita.' : 'A I.A não respondeu agora.'); return (await r.json()).choices[0].message.content.trim();
 }
 module.exports = { local, ia };

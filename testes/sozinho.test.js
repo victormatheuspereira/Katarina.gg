@@ -1,11 +1,11 @@
 'use strict';
-const test = require('node:test'), ok = require('node:assert/strict');
-const { podeSozinho } = require('../src/versoes');
-const B = { ligado: undefined, nova: { versao: '1.0.1', estado: 'nova' }, fase: 'esperando', jogando: false, aberto: 5000, foco: true, tentou: null };
-test('atualiza sozinho ao abrir o app ou com ele sem uso', () => {
-  ok.equal(podeSozinho(B), true); ok.equal(podeSozinho({ ...B, aberto: 3600000, foco: false }), true); ok.equal(podeSozinho({ ...B, fase: 'travado' }), true);
+const test = require('node:test'), ok = require('node:assert/strict'), fs = require('fs'), path = require('path');
+const { podeAtualizar } = require('../src/versoes');
+test('a pessoa clica e atualiza fora da partida, e nunca da seleção até o fim dela', () => {
+  for (const fase of ['esperando', 'travado']) ok.equal(podeAtualizar({ fase, jogando: false }), true, fase);
+  for (const x of [{ fase: 'selecao' }, { fase: 'carregando' }, { fase: 'partida' }, { fase: 'esperando', jogando: true }]) ok.equal(podeAtualizar({ jogando: false, ...x }), false, JSON.stringify(x));
+  ok.equal(podeAtualizar({ fase: 'partida', jogando: true, demo: true }), true);
 });
-test('não atualiza no meio do uso, da seleção ou da partida, nem repete a mesma versão', () => {
-  for (const x of [{ aberto: 3600000 }, { fase: 'selecao' }, { fase: 'carregando' }, { fase: 'partida' }, { jogando: true }, { ligado: false }, { tentou: '1.0.1' }, { nova: null }, { nova: { versao: '1.0.1', estado: 'baixando' } }, { nova: { versao: '1.0.1', estado: 'erro' } }]) ok.equal(podeSozinho({ ...B, ...x }), false, JSON.stringify(x));
-  ok.equal(podeSozinho({ ...B, tentou: '1.0.0' }), true);
+test('nada no app instala uma versão sem clique', () => {
+  const s = fs.readFileSync(path.join(__dirname, '../src/main.js'), 'utf8'); ok.doesNotMatch(s, /autoAtualizar(?!; delete)|sozinho\(/); ok.equal((s.match(/atualizarApp\(\)/g) || []).length, 3, 'só o botão, o aviso e a própria função');
 });

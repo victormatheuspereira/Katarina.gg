@@ -12,7 +12,7 @@ permissions:
 jobs:
   painel:
     runs-on: macos-latest
-    timeout-minutes: 10
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v7
         with:
@@ -35,6 +35,9 @@ jobs:
           f=0
           for m in espaco semborda alta; do node ferramentas/ver-camada-mac.js . $m fotos/agora-$m.png || f=1; done
           exit $f
+      - name: Qual jeito não tira o foco
+        if: always()
+        run: node ferramentas/teste-foco-mac.js
       - name: Clicar no cadeado com o mouse de verdade
         if: always()
         run: |

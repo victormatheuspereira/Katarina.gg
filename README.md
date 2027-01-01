@@ -66,7 +66,7 @@ Cada versão da DIANA vale para um patch do LoL. A 0.4.3 é do patch **16.24**. 
 - Palpite de quando eles podem estar em um objetivo, com base no placar
 - Aviso na hora quando o outro time faz um objetivo, uma dica a cada morte e um lembrete para olhar o mapa a cada 30 segundos
 
-![Painel](docs/versoes/0.2.4-itens.jpg)
+![Overlay de itens](docs/versoes/0.2.4-itens.jpg)
 
 **Depois**
 - Perfil da conta aberta no LoL, com elo, PDL, até 100 partidas, gráfico de ouro e mapa das lutas de cada uma
@@ -97,7 +97,7 @@ As telas acima usam partidas e jogadores simulados.
 | Minimapa | `src/minimapa.js` | Encontra o minimapa na tela para encaixar os relógios |
 | Campos | `src/campos.js` | Vê quais campos ainda têm o ícone no minimapa e conta a volta de cada um |
 | Voz | `src/voz.js`, `src/onze.js` | Vozes de IA no próprio computador ou pela sua conta da ElevenLabs |
-| Painéis | `src/camada.js` | Descobre a camada da janela do jogo para ficar na frente |
+| Overlays | `src/camada.js` | Descobre a camada da janela do jogo para ficar na frente |
 | Atualização | `src/versoes.js`, `src/atualizar.js` | Procura versão nova no GitHub e instala arquivos `.lolcoach` assinados com Ed25519 |
 
 O app não lê a memória do jogo. No cliente, só altera páginas e conjuntos com o nome dele, os feitiços e, quando você clica em Confirmar, o seu campeão.

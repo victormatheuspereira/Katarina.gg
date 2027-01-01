@@ -53,19 +53,24 @@ class Leitor {
 function parecido(a, b) { let ma = 0, mb = 0; for (let i = 0; i < 16; i++) { ma += a[i] / 16; mb += b[i] / 16; } let ab = 0, aa = 0, bb = 0; for (let i = 0; i < 16; i++) { const x = a[i] - ma, y = b[i] - mb; ab += x * y; aa += x * x; bb += y * y; } return bb / 16 < 250 || aa / 16 < 250 || ab / Math.sqrt(aa * bb) > .45; }
 
 class Campos {
-  constructor() { this.c = Object.fromEntries(IDS.map((id) => [id, { em: 0, visto: false, vazios: 0, vivos: 0, desde: 0, viu: 0, volta: 0, em_cima: 0 }])); this.novos = []; }
+  constructor() { this.c = Object.fromEntries(IDS.map((id) => [id, { em: 0, visto: false, vazios: 0, vivos: 0, desde: 0, viu: 0, volta: 0, em_cima: 0, saiu: 0 }])); this.novos = []; this.marcas = []; }
+  // Marcado pela pessoa, com o atalho. 0 desfaz a última marca.
+  marcar(nome, seg, time) { const id = ONDE['rio.' + nome] ? 'rio.' + nome : time + '.' + nome, c = this.c[id]; if (!c) return; this.marcas.push([id, { ...c }]); this.feito(id, seg); }
+  desfazer() { const m = this.marcas.pop(); if (m) Object.assign(this.c[m[0]], m[1]); }
   /* Uma leitura do minimapa. 'novo' é a primeira vez que dá para ver um ponto com bolinha: se alguém ficou em cima dele 6 s ou mais e saiu, o campo foi feito.
    * (Se não foi, o ícone continua lá, o app vê e tira o relógio.) Duas seguidas sem o ícone que estava lá valem como campo feito. */
   ler(l, seg) {
     let falta = false; for (const id of IDS) {
       const c = this.c[id], morto = c.em > seg; let v = l[id]; if (!v) continue; if (v === 'tampado') { c.em_cima = c.em_cima || seg; continue; } const parado = c.em_cima ? seg - c.em_cima : 0; c.em_cima = 0;
       if (v === 'novo') { c.visto = true; if (parado >= 6 && !morto) { this.feito(id, seg - .5); continue; } v = 'vivo'; }
-      if (v === 'vivo') { c.vazios = 0; c.viu = seg; if (morto) { if (!c.vivos++) c.volta = seg; if (c.vivos < 2 || seg - c.volta < (c.em - seg <= 15 ? 1 : 6)) continue; } c.vivos = 0; if (morto) { c.em = 0; this.novos.push({ id, vivo: true }); } c.visto = true; }
-      else { c.vivos = 0; if (morto || !c.visto) continue; if (!c.vazios++) c.desde = Math.max(c.viu, seg - 2, (c.viu + seg) / 2); if (c.vazios >= 2) this.feito(id, c.desde); else falta = true; }
+      if (v === 'vivo') { c.vazios = 0; c.saiu = 0; c.viu = seg; if (morto) { if (!c.vivos++) c.volta = seg; if (c.vivos < 2 || seg - c.volta < (c.em - seg <= 15 ? 1 : 6)) continue; } c.vivos = 0; if (morto) { c.em = 0; this.novos.push({ id, vivo: true }); } c.visto = true; }
+      else { c.vivos = 0; if (morto) continue;
+        /* O app nunca viu este campo vivo porque alguém ficou em cima do ícone desde que ele nasceu. A pessoa saiu e o ícone não está mais lá: o campo foi feito agora. */
+        if (!c.visto) { if (parado >= 5 && seg - parado >= NASCE[tipo(id)] - 5 && seg > NASCE[tipo(id)] + 5) { c.saiu = seg; falta = true; } else if (c.saiu && seg - c.saiu < 3) this.feito(id, c.saiu - .5); continue; } if (!c.vazios++) c.desde = Math.max(c.viu, seg - 2, (c.viu + seg) / 2); if (c.vazios >= 2) this.feito(id, c.desde); else falta = true; }
     }
     return falta; // sumiu um ícone: vale olhar de novo já
   }
-  feito(id, seg) { const c = this.c[id]; if (!c) return; Object.assign(c, { em_cima: 0, em: seg + VOLTA[tipo(id)], visto: false, vazios: 0, vivos: 0 }); this.novos.push({ id, seg }); }
+  feito(id, seg) { const c = this.c[id]; if (!c) return; Object.assign(c, { em_cima: 0, saiu: 0, em: seg + VOLTA[tipo(id)], visto: false, vazios: 0, vivos: 0 }); this.novos.push({ id, seg }); }
   /* Junta com a selva de quem é caçador: o que o minimapa mostrou acerta o palpite do ouro, e o palpite do ouro (ou o atalho) liga o relógio na hora. */
   passo(seg, time, selva) {
     const n = this.novos.splice(0); if (selva) {

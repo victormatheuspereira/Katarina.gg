@@ -1,4 +1,4 @@
 { "url": "", "publica": "", "planos": [
-  { "id": "mensal", "nome": "Mensal", "preco": "R$ 19,90", "cada": "por 1 mês" },
-  { "id": "bimestral", "nome": "Bimestral", "preco": "R$ 36,90", "cada": "por 2 meses, sai a R$ 18,45 por mês" },
-  { "id": "trimestral", "nome": "Trimestral", "preco": "R$ 49,90", "cada": "por 3 meses, sai a R$ 16,63 por mês" } ] }
+  { "id": "mensal", "nome": "Mensal", "preco": "R$ 19,90", "cada": "por 1 mês, para 1 conta do LoL" },
+  { "id": "bimestral", "nome": "Bimestral", "preco": "R$ 36,90", "cada": "por 2 meses, sai a R$ 18,45 por mês. Até 2 contas do LoL" },
+  { "id": "trimestral", "nome": "Trimestral", "preco": "R$ 49,90", "cada": "por 3 meses, sai a R$ 16,63 por mês. Até 2 contas do LoL" } ] }
