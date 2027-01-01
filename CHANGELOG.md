@@ -1,5 +1,13 @@
 # Versões
 
+## 0.4.3: Planos e cadeado da I.A
+
+- A parte da I.A agora é para assinantes: voz do coach, painéis no jogo e Análises
+- Ela aparece apagada, com o cadeado e os 3 planos: mensal, bimestral e trimestral
+- Perfil, busca, builds, runas, seleção de campeões e detalhes dos times continuam grátis
+- As vendas ainda não abriram: os planos mostram Em breve
+- O login com e-mail saiu. O login com o Discord abre junto com o site
+
 ## 0.4.2: O app agora é DIANA
 
 - O katarina.gg agora se chama DIANA, com logo nova, animada, e a lua da Diana no ícone

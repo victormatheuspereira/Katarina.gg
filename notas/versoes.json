@@ -217,5 +217,15 @@
   "windows": true,
   "atualizacao": "atualizacoes/Atualizacao-DIANA-0.4.2.zip",
   "nomeAntigo": "Atualizacao-katarina.gg-0.4.2.zip"
+ },
+ {
+  "versao": "0.4.3",
+  "titulo": "Planos e cadeado da I.A",
+  "nome": "DIANA",
+  "instalador": "dmg",
+  "icone": "recursos/icone-diana.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-DIANA-0.4.3.zip",
+  "nomeAntigo": "Atualizacao-katarina.gg-0.4.3.zip"
  }
 ]

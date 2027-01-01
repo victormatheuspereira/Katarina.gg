@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.4.3",
+  "titulo": "Planos e cadeado da I.A",
+  "itens": [
+   "A parte da I.A agora é para assinantes: voz do coach, painéis no jogo e Análises",
+   "Ela aparece apagada, com o cadeado e os 3 planos: mensal, bimestral e trimestral",
+   "Perfil, busca, builds, runas, seleção de campeões e detalhes dos times continuam grátis",
+   "As vendas ainda não abriram: os planos mostram Em breve",
+   "O login com e-mail saiu. O login com o Discord abre junto com o site"
+  ]
+ },
+ {
   "versao": "0.4.2",
   "titulo": "O app agora é DIANA",
   "itens": [

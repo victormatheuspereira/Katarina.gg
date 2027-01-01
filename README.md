@@ -8,22 +8,22 @@ Coach de voz para League of Legends, no Mac e no Windows. O nome já foi LOL Coa
 
 ### Já tenho o katarina.gg ou o LOL Coach (0.1.3 ou mais novo)
 
-1. Baixe **Atualizacao-DIANA-0.4.2.zip**, na [página da versão 0.4.2](https://github.com/victormatheuspereira/Katarina.gg/releases/tag/v0.4.2), e abra o zip.
-2. Dê dois cliques em **DIANA-0.4.2.lolcoach**. O app se atualiza e reabre sozinho.
+1. Baixe **Atualizacao-DIANA-0.4.3.zip**, na [página da versão 0.4.3](https://github.com/victormatheuspereira/Katarina.gg/releases/tag/v0.4.3), e abra o zip.
+2. Dê dois cliques em **DIANA-0.4.3.lolcoach**. O app se atualiza e reabre sozinho.
 
 É a última vez que você precisa fazer isso à mão: as próximas chegam pelo botão. Por este caminho, o nome em Aplicativos continua o antigo. Para trocar também esse nome, apague o app antigo e instale pelo arquivo do seu Mac, abaixo. Seus ajustes continuam, mas as chaves da Groq e da ElevenLabs podem precisar ser guardadas de novo.
 
 ### Primeira vez, no Windows
 
-1. Baixe **DIANA-0.4.2-Windows.exe** (Windows 10 ou 11, 64 bits), abra e siga o instalador.
+1. Baixe **DIANA-0.4.3-Windows.exe** (Windows 10 ou 11, 64 bits), abra e siga o instalador.
 2. Se aparecer "O Windows protegeu o computador", clique em **Mais informações > Executar assim mesmo**. O app não tem a assinatura paga.
 
 ### Primeira vez, no Mac
 
 | Seu Mac | Arquivo |
 | --- | --- |
-| Chip M1 ou mais novo | **DIANA-0.4.2-Apple-Silicon.dmg** |
-| Processador Intel | **DIANA-0.4.2-Intel.dmg** |
+| Chip M1 ou mais novo | **DIANA-0.4.3-Apple-Silicon.dmg** |
+| Processador Intel | **DIANA-0.4.3-Intel.dmg** |
 
 1. Baixe o arquivo do seu Mac. Na dúvida, veja em menu Apple > **Sobre Este Mac**.
 2. Abra o arquivo e arraste a **DIANA** para **Aplicativos**.
@@ -36,7 +36,7 @@ Coach de voz para League of Legends, no Mac e no Windows. O nome já foi LOL Coa
 
 ## Versão do LoL
 
-Cada versão da DIANA vale para um patch do LoL. A 0.4.2 é do patch **16.24**. Quando o jogo atualiza, o app abre, avisa e só volta a funcionar com a versão nova.
+Cada versão da DIANA vale para um patch do LoL. A 0.4.3 é do patch **16.24**. Quando o jogo atualiza, o app abre, avisa e só volta a funcionar com a versão nova.
 
 ## O que ele faz
 

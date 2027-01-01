@@ -1,0 +1,9 @@
+/* I.A trancada: o conteúdo aparece apagado atrás do cadeado e dos planos */
+.trava{position:relative;display:grid;isolation:isolate}.trava>*{grid-area:1/1;min-width:0}.fundoT{opacity:.34;filter:blur(3px) saturate(.7);pointer-events:none;user-select:none;max-height:920px;overflow:hidden;-webkit-mask:linear-gradient(#000 55%,transparent)}
+.frenteT{position:relative;z-index:1;align-self:start;justify-self:center;width:min(760px,100% - 32px);margin:56px 0 32px;padding:28px 24px 22px;text-align:center;background:color-mix(in srgb,var(--caixa) 94%,transparent);border-radius:var(--raio);box-shadow:0 0 0 1px var(--linha),var(--sombra)}
+.frenteT>h2{font-size:22px;font-weight:650;margin-top:10px;text-wrap:balance}.frenteT>p{color:var(--suave);font-size:14px;margin:6px auto 20px;max-width:56ch}.cadT{width:40px;height:40px;color:var(--ouro);stroke-width:1.6}
+.plsT{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:left}.plT{display:flex;flex-direction:column;background:var(--sobe);border-radius:12px;padding:16px}.plT h3{font-size:14px;font-weight:600;color:var(--suave)}.plT b{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px}.plT small{color:var(--suave);font-size:12px;line-height:1.35;margin:2px 0 16px;flex:1}.plT button{width:100%;padding:0 8px}.plT .leve{background:var(--ativo)}
+.jaT{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:18px;color:var(--suave);font-size:13px}.jaT .link{font-size:13px;color:var(--texto)}
+.discord{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;border-radius:8px;font-weight:600;font-size:14px}.lgD{width:20px;height:20px;fill:currentColor;stroke:none}
+.jr .frenteT{margin:20px 0}.jr .fundoT{max-height:640px}.jogo .trava{margin-top:16px}.jogo .frenteT{margin:20px 0}
+@container tela (max-width:700px){.plsT{grid-template-columns:1fr}}
