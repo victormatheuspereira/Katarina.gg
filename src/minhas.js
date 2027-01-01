@@ -1,6 +1,6 @@
 'use strict';
 // Seu perfil: reconhece a conta aberta no cliente do LoL, com elo, histórico, medalhas e o seu normal de farm e visão. As partidas não são guardadas em disco.
-const { pegar } = require('./leitura'); const { eloDe, lerElo } = require('./rivais');
+const { pegar } = require('./leitura'); const { eloDe, lerElo } = require('./rivais'), { rivalDe } = require('./analise');
 const lugar = (t = {}) => (t.lane === 'JUNGLE' ? 'jungle' : t.lane === 'TOP' ? 'top' : /^MID/.test(t.lane || '') ? 'mid' : t.lane === 'BOTTOM' ? (/SUPPORT/.test(t.role || '') ? 'support' : 'adc') : null);
 const FILAS = { 0: 'Personalizada', 400: 'Normal alternada', 420: 'Ranqueada solo', 430: 'Normal às cegas', 440: 'Ranqueada flex', 450: 'ARAM', 480: 'Partida rápida', 490: 'Normal', 700: 'Clash', 900: 'URF', 1700: 'Arena', 1900: 'URF' }, ROTAS = ['top', 'jungle', 'mid', 'adc', 'support'], PAG = 20, MAXIMO = 100;
 const nomeFila = (g) => FILAS[g.queueId] || (g.mapId === 12 ? 'ARAM' : g.mapId === 11 ? 'Normal' : 'Outro modo');
@@ -28,7 +28,7 @@ function porRota(l, ganhos = {}) {
 }
 // Uma partida inteira, com os dois times. A nota (0 a 10) compara cada jogador com a média da própria partida.
 function lerPartida(g, puuid) {
-  const quem = Object.fromEntries((g.participantIdentities || []).map((i) => [i.participantId, i.player || {}])), l = (g.participants || []).map((p) => { const s = p.stats || {}, j = quem[p.participantId] || {}; return { n: p.participantId, time: p.teamId, eu: !!puuid && j.puuid === puuid, nome: j.gameName || j.summonerName || '', tag: j.tagLine || '', campeao: p.championId, nivel: s.champLevel || null, kda: kdaDe(s), cs: csDe(s), ouro: s.goldEarned || 0, dano: s.totalDamageDealtToChampions || 0, sofrido: s.totalDamageTaken || 0, visao: s.visionScore || 0, sentinelas: s.visionWardsBoughtInGame || 0, torres: s.turretKills || 0, multi: s.largestMultiKill || 0, feiticos: [p.spell1Id, p.spell2Id].filter(Boolean), runas: [s.perk0, s.perkSubStyle].filter(Boolean), itens: itensDe(s), venceu: !!s.win }; });
+  const quem = Object.fromEntries((g.participantIdentities || []).map((i) => [i.participantId, i.player || {}])), l = (g.participants || []).map((p) => { const s = p.stats || {}, j = quem[p.participantId] || {}; return { n: p.participantId, time: p.teamId, eu: !!puuid && j.puuid === puuid, nome: j.gameName || j.summonerName || '', tag: j.tagLine || '', pos: g.mapId === 11 ? lugar(p.timeline) : null, campeao: p.championId, nivel: s.champLevel || null, kda: kdaDe(s), cs: csDe(s), ouro: s.goldEarned || 0, dano: s.totalDamageDealtToChampions || 0, sofrido: s.totalDamageTaken || 0, visao: s.visionScore || 0, sentinelas: s.visionWardsBoughtInGame || 0, torres: s.turretKills || 0, multi: s.largestMultiKill || 0, feiticos: [p.spell1Id, p.spell2Id].filter(Boolean), runas: [s.perk0, s.perkSubStyle].filter(Boolean), itens: itensDe(s), venceu: !!s.win }; });
   const abates = (t) => l.filter((x) => x.time === t).reduce((s, x) => s + x.kda[0], 0), razao = (x) => (x.kda[0] + x.kda[2]) / Math.max(1, x.kda[1]); for (const x of l) x.part = Math.min(1, (x.kda[0] + x.kda[2]) / Math.max(1, abates(x.time)));
   const rel = (f) => { const m = l.reduce((s, x) => s + f(x), 0) / Math.max(1, l.length); return (x) => (m ? Math.min(2, f(x) / m) : 1); }, r = [[rel(razao), .25], [rel((x) => x.part), .2], [rel((x) => x.dano), .25], [rel((x) => x.ouro), .15]], rv = rel((x) => x.visao), rc = rel((x) => x.cs);
   for (const x of l) x.nota = +Math.min(10, 5 * (r.reduce((s, [f, p]) => s + f(x) * p, 0) + .15 * Math.max(rv(x), rc(x))) + (x.venceu ? .5 : 0)).toFixed(1);
@@ -45,10 +45,10 @@ function medalhas(times) {
 // Linha do tempo: vantagem de ouro do seu time a cada minuto e onde aconteceram as suas mortes.
 function lerLinha(tl, times) {
   const fr = (tl && tl.frames) || [], js = times.flatMap((t) => t.jogadores.map((x) => ({ ...x, meu: t.meu }))), de = Object.fromEntries(js.map((x) => [x.n, x])), eu = js.find((x) => x.eu); if (fr.length < 3) return null;
-  const pontos = fr.map((f) => { let d = 0; for (const p of Object.values(f.participantFrames || {})) if (de[p.participantId]) d += (de[p.participantId].meu ? 1 : -1) * (p.totalGold || 0); const m = eu && Object.values(f.participantFrames || {}).find((p) => p.participantId === eu.n); return { s: Math.round((f.timestamp || 0) / 1000), d, cs: m ? (m.minionsKilled || 0) + (m.jungleMinionsKilled || 0) : null }; });
+  const rv = rivalDe(times, eu), pontos = fr.map((f) => { let d = 0; for (const p of Object.values(f.participantFrames || {})) if (de[p.participantId]) d += (de[p.participantId].meu ? 1 : -1) * (p.totalGold || 0); const q = (n) => Object.values(f.participantFrames || {}).find((p) => p.participantId === n), m = eu && q(eu.n), z = rv && q(rv.n); return { r: m && z ? (m.totalGold || 0) - (z.totalGold || 0) : null, s: Math.round((f.timestamp || 0) / 1000), d, cs: m ? (m.minionsKilled || 0) + (m.jungleMinionsKilled || 0) : null }; });
   const ev = fr.flatMap((f) => f.events || []).filter((e) => e.type === 'CHAMPION_KILL' && eu && (e.victimId === eu.n || e.killerId === eu.n)).map((e) => ({ s: Math.round(e.timestamp / 1000), morte: e.victimId === eu.n, outro: (de[e.victimId === eu.n ? e.killerId : e.victimId] || {}).campeao || null, x: (e.position || {}).x, y: (e.position || {}).y })); return { pontos, lutas: ev };
 }
-const { curva } = require('./pdl');
+const { curva } = require('./pdl'), { analisarPartida, padrao } = require('./analise');
 class Minhas {
   constructor({ acesso, nomeDe, mudou, anotar, pdl = null, conta = () => {}, cofre = null, pico = null }) { Object.assign(this, { acesso, nomeDe, anotar, pdl, cofre, pico, guardar: conta, avisar: mudou }); this.limpar(); this.ultima = cofre && cofre.ultima(); if (this.ultima) this.abrir(this.ultima); }
   limpar() { this.dono = null; this.alvo = null; this.perfis = new Map(); this.vistas = new Map(); }
@@ -106,9 +106,15 @@ class Minhas {
   async mais(n) { const p = this.perfis.get(this.quem), a = this.acesso(), puuid = this.quem; if (!p || !p.lista || !a) return; p.visiveis = Math.min(MAXIMO, Math.max(p.visiveis, n)); await this.detalhar(a, { auth: a.auth, timeout: 9000 }, puuid, p, () => this.perfis.get(puuid) === p); }
   conta(eu) { return { nome: eu.gameName || eu.displayName || '', tag: eu.tagLine || '', nivel: eu.summonerLevel || null, icone: eu.profileIconId ?? null }; }
   async partidaDe(a, o, id, puuid) { const [g, nome] = await Promise.all([pegar(`${a.base}/lol-match-history/v1/games/${id}`, o), this.nomeDe(a, o)]), t = lerPartida(g, puuid); for (const x of t) { x.bans = x.bans.map(nome); for (const j of x.jogadores) j.campeao = nome(j.campeao); } return t; }
-  async partida(id) {
-    if (!Number.isSafeInteger(id) || id <= 0) throw new Error('Essa partida não tem detalhes.'); const dono = this.quem, k = dono + '|' + id; if (this.vistas.has(k)) return this.vistas.get(k); const a = this.acesso(); if (!a) throw new Error('Abra o cliente do LoL para ver os detalhes.'); const o = { auth: a.auth, timeout: 9000 };
-    const [times, tl] = await Promise.all([this.partidaDe(a, o, id, dono), pegar(`${a.base}/lol-match-history/v1/game-timelines/${id}`, o).catch(() => null)]), r = { times, medalhas: medalhas(times), linha: tl && lerLinha(tl, times) }; if (dono === this.quem) this.vistas.set(k, r); return r;
+  /* As últimas 5 partidas da conta dele, analisadas. O que já foi analisado por completo fica guardado, e abre mesmo com o LoL fechado. */
+  async analises(campeao, guardadas, guardar) {
+    const u = this.dono || this.ultima, p = this.perfis.get(u); if (!p || !p.lista) return { l: [], padrao: null, lendo: !!(p && p.dados.lendo) }; const ult = p.lista.filter((x) => x.id).slice(0, 5); let novas = 0;
+    const l = await Promise.all(ult.map(async (x) => { const g = guardadas[x.id]; if (g && g.v === 1) return g; const d = this.acesso() ? await this.partida(x.id, u).catch((e) => { this.anotar('ANALISE', e.message); return null; }) : null, a = analisarPartida(x, d, { campeao, normal: normalDe(p.lista.filter((y) => y.id !== x.id), x.pos) }); if (d) { guardadas[x.id] = a; novas++; } return a; }));
+    if (novas) { const k = Object.keys(guardadas); if (k.length > 60) k.sort((a, b) => guardadas[a].quando - guardadas[b].quando).slice(0, k.length - 60).forEach((i) => delete guardadas[i]); guardar(guardadas); } return { l, padrao: padrao(l), lendo: false };
+  }
+  async partida(id, dono = this.quem) {
+    if (!Number.isSafeInteger(id) || id <= 0) throw new Error('Essa partida não tem detalhes.'); const k = dono + '|' + id; if (this.vistas.has(k)) return this.vistas.get(k); const a = this.acesso(); if (!a) throw new Error('Abra o cliente do LoL para ver os detalhes.'); const o = { auth: a.auth, timeout: 9000 };
+    const [times, tl] = await Promise.all([this.partidaDe(a, o, id, dono), pegar(`${a.base}/lol-match-history/v1/game-timelines/${id}`, o).catch(() => null)]), r = { times, medalhas: medalhas(times), linha: tl && lerLinha(tl, times) }; if (this.perfis.has(dono)) this.vistas.set(k, r); return r;
   }
   normal(pos) { const p = this.perfis.get(this.dono); return p && p.lista ? normalDe(p.lista, pos) : null; }
 }

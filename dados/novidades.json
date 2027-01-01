@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.3.0",
+  "titulo": "Análises das suas últimas 5 partidas",
+  "itens": [
+   "Análises: as suas últimas 5 partidas aparecem sempre, cada uma com a análise do coach no mesmo formato",
+   "Cada análise mostra a nota, o que foi bem, o que melhorar, o começo, o meio e o fim da partida, o duelo contra o rival da rota e o foco da próxima",
+   "Seu padrão: o que se repete nas 5 partidas, com farm, lutas, sobrevivência, dano e visão lado a lado",
+   "Ouvir análise: o coach lê o resumo em voz alta. Ligando Ler em voz ao abrir, ele fala sozinho a cada partida que você abre",
+   "Uma análise já feita abre mesmo com o LoL fechado"
+  ]
+ },
+ {
   "versao": "0.2.9",
   "titulo": "Pronto para o novo endereço no GitHub",
   "itens": [

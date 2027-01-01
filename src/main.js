@@ -10,7 +10,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 
 const ler = (f, padrao) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return padrao; } };
 const gravar = (f, d) => { const t = f + '.tmp'; fs.writeFileSync(t, JSON.stringify(d)); fs.renameSync(t, f); };
-const dir = () => app.getPath('userData'), CFG = () => path.join(dir(), 'ajustes.json'), HIST = () => path.join(dir(), 'partidas.json'), PDL = () => path.join(dir(), 'pdl.json');
+const dir = () => app.getPath('userData'), CFG = () => path.join(dir(), 'ajustes.json'), HIST = () => path.join(dir(), 'partidas.json'), PDL = () => path.join(dir(), 'pdl.json'), ANALISES = () => path.join(dir(), 'analises.json');
 let draft, painel, overlay, mapa, carga, rivais, meta, preparo, minhas, voz, cfg, motor, builds, coach, selecao, runas, lol, sim = null, hist = [], solto = { overlay: false, mapa: false }, escondido = false, saindo = false, falhas = 0, token = null, ocupado = false;
 // Diário para acompanhar testes: ~/katarina.gg/diario.txt, sem nomes de jogadores. A pasta com o nome antigo é aproveitada.
 const PASTA = process.env.LOLCOACH_DADOS || path.join(app.getPath('home'), NOME); if (!process.env.LOLCOACH_DADOS) try { const v = path.join(app.getPath('home'), ANTIGO); if (fs.existsSync(path.join(v, 'diario.txt')) && !fs.existsSync(PASTA)) fs.renameSync(v, PASTA); } catch { /* segue com uma pasta nova */ }
@@ -227,7 +227,7 @@ const ACOES = {
   estado: () => { enviarPerfil(true); enviar(); }, modulos: () => MODULOS,
   campeoes: () => Object.values(motor.cat.campeoes).map((c) => ({ id: c.id, nome: c.nome })).sort((a, b) => a.nome.localeCompare(b.nome)),
   itens: () => Object.fromEntries(Object.values(motor.cat.itens).map((i) => [i.id, i.nome])),
-  ajustar: (d) => { for (const [k, v] of Object.entries(d || {})) { if (k === 'modulos') Object.assign(cfg.modulos, v); else if (['tom', 'voz', 'velocidade', 'volume', 'overlay', 'mapa', 'favoritos', 'mudo', 'runasAuto', 'carga', 'feiticosAuto', 'itensAuto', 'verComparar', 'verHabilidade', 'focar', 'animar', 'onze', 'semTela'].includes(k)) cfg[k] = v; } gravar(CFG(), cfg); enviar(); },
+  ajustar: (d) => { for (const [k, v] of Object.entries(d || {})) { if (k === 'modulos') Object.assign(cfg.modulos, v); else if (['tom', 'voz', 'velocidade', 'volume', 'overlay', 'mapa', 'favoritos', 'mudo', 'runasAuto', 'carga', 'feiticosAuto', 'itensAuto', 'verComparar', 'verHabilidade', 'focar', 'animar', 'analiseVoz', 'onze', 'semTela'].includes(k)) cfg[k] = v; } gravar(CFG(), cfg); enviar(); },
   chave: (v) => guardar('chave', v),
   chaveOnze: async (v) => { if (!v) { delete cfg.onze; onze.erro = null; onze.info = null; return guardar('chaveOnze', null); } const l = await onze.vozes(String(v).trim()); onze.parado = 0; onze.erro = null; guardar('chaveOnze', v); if (l[0]) cfg.onze = { ligado: true, voz: l[0].id, nome: l[0].nome }; gravar(CFG(), cfg); await onze.uso(); enviar(); },
   vozesOnze: async () => { onze.uso().then(() => enviar()); return onze.vozes(); },
@@ -251,7 +251,7 @@ const ACOES = {
   sairDiscord: () => { delete cfg.discord; gravar(CFG(), cfg); enviar(); },
   viNovidades: () => { cfg.vistaVersao = VERSAO; gravar(CFG(), cfg); enviar(); },
   diario: () => { anotar('ABRIU', 'pasta'); return shell.openPath(PASTA); },
-  partida: (id) => minhas.partida(id), atualizarPerfil: () => minhas.atualizar(), runasCat: () => ({ estilos: runas.dados.estilos, frag: FRAG }), runas: (d) => runas.agir(d || {}), confirmar: async (id) => { await selecao.confirmar(id); anotar('SELECAO', 'campeão confirmado pelo botão'); },
+  partida: (id) => minhas.partida(id), analises: () => minhas.analises((id) => motor.campeao(id), ler(ANALISES(), {}), (d) => gravar(ANALISES(), d)), atualizarPerfil: () => minhas.atualizar(), runasCat: () => ({ estilos: runas.dados.estilos, frag: FRAG }), runas: (d) => runas.agir(d || {}), confirmar: async (id) => { await selecao.confirmar(id); anotar('SELECAO', 'campeão confirmado pelo botão'); },
   espaco: () => { if (cargaModo) espaco(); },
   vozes: () => VOZES, baixarVoz: (q) => { if (q === 'fala' || q === 'ouvido') voz.baixar(q); }, sintetizar: async ({ texto, voz: v, tipo }) => (/^11:/.test(v || '') ? { mp3: await onze.falar(texto, v.slice(3), tipo, cfg.velocidade) } : voz.falar(texto, v || cfg.voz, cfg.velocidade, tipo)), campo: (n) => marcarCampo(Number(n)),
   microfone: () => (process.platform === 'darwin' ? systemPreferences.askForMediaAccess('microphone') : true),

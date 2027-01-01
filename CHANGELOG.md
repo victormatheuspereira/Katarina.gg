@@ -1,5 +1,13 @@
 # Versões
 
+## 0.3.0: Análises das suas últimas 5 partidas
+
+- Análises: as suas últimas 5 partidas aparecem sempre, cada uma com a análise do coach no mesmo formato
+- Cada análise mostra a nota, o que foi bem, o que melhorar, o começo, o meio e o fim da partida, o duelo contra o rival da rota e o foco da próxima
+- Seu padrão: o que se repete nas 5 partidas, com farm, lutas, sobrevivência, dano e visão lado a lado
+- Ouvir análise: o coach lê o resumo em voz alta. Ligando Ler em voz ao abrir, ele fala sozinho a cada partida que você abre
+- Uma análise já feita abre mesmo com o LoL fechado
+
 ## 0.2.9: Pronto para o novo endereço no GitHub
 
 - O app continua achando e baixando as versões novas quando o repositório do GitHub passar a se chamar katarina.gg

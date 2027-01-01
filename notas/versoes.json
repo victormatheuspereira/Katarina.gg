@@ -153,5 +153,14 @@
   "icone": "recursos/icone-adaga.icns",
   "windows": true,
   "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.9.zip"
+ },
+ {
+  "versao": "0.3.0",
+  "titulo": "Análises das suas últimas 5 partidas",
+  "nome": "katarina.gg",
+  "instalador": "dmg",
+  "icone": "recursos/icone-adaga.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.3.0.zip"
  }
 ]
