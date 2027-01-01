@@ -3,8 +3,8 @@
  * que só aceita arquivo assinado com a nossa chave. */
 const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib');
 const REPO = 'victormatheuspereira/lol-coach', API = process.env.LOLCOACH_GITHUB || 'https://api.github.com', CRU = process.env.LOLCOACH_GITHUB || 'https://raw.githubusercontent.com';
-/* O repositório agora se chama katarina.gg, e o GitHub aceita o nome com letra maiúscula ou minúscula. O GitHub encaminha o endereço antigo para o novo, então o app segue o encaminhamento, mas só entre estes dois. */
-const WEB = process.env.LOLCOACH_GITHUB || 'https://github.com', NOVO = 'victormatheuspereira/katarina.gg', NOSSOS = [REPO, NOVO], nosso = (u) => u.origin === new URL(WEB).origin && NOSSOS.some((n) => u.pathname.toLowerCase().startsWith(`/${n}/releases/`));
+/* O repositório já mudou de nome, e o GitHub encaminha o endereço antigo para o novo, com letra maiúscula ou minúscula. O app segue o encaminhamento, mas só entre estes nomes. */
+const WEB = process.env.LOLCOACH_GITHUB || 'https://github.com', NOSSOS = [REPO, 'victormatheuspereira/katarina.gg', 'victormatheuspereira/diana'], nosso = (u) => u.origin === new URL(WEB).origin && NOSSOS.some((n) => u.pathname.toLowerCase().startsWith(`/${n}/releases/`));
 async function espiar(caminho) {
   let u = new URL(`${WEB}/${REPO}/releases/${caminho}`), r, para = null; for (let k = 0; k < 3; k++) { r = await fetch(u, { method: 'HEAD', redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(10000) }); const l = r.headers.get('location'); para = l ? new URL(l, u) : null; if (!para || !nosso(para) || !para.pathname.endsWith('/releases/' + caminho)) break; u = para; } return { r, para, url: u.href };
 }
@@ -22,11 +22,11 @@ async function ultima() {
 }
 // O arquivo da versão pode chegar ao lançamento alguns segundos depois dele. O nome é sempre o mesmo, então dá para conferir sem a API, que guarda a lista antiga por até um minuto e tem limite de consultas.
 async function direta(v) {
-  const { r, url } = await espiar(`download/v${v}/Atualizacao-katarina.gg-${v}.zip`);
+  const { r, url } = await espiar(`download/v${v}/Atualizacao-DIANA-${v}.zip`);
   return r.status === 200 || r.status === 302 ? { versao: v, url, tam: 0 } : null;
 }
 async function verificar(atual) {
-  const h = { 'user-agent': 'katarina.gg', accept: 'application/vnd.github+json' }, o = { headers: h, signal: AbortSignal.timeout(15000) }, r = await fetch(`${API}/repos/${REPO}/releases?per_page=60`, o); if (!r.ok) throw new Error('GitHub ' + r.status);
+  const h = { 'user-agent': 'DIANA', accept: 'application/vnd.github+json' }, o = { headers: h, signal: AbortSignal.timeout(15000) }, r = await fetch(`${API}/repos/${REPO}/releases?per_page=60`, o); if (!r.ok) throw new Error('GitHub ' + r.status);
   const l = (await r.json()).filter((x) => !x.draft && !x.prerelease && num(String(x.tag_name).slice(1)) >= 0).map((x) => { const a = (x.assets || []).find((y) => /^Atualizacao-.*\.zip$/.test(y.name)); return { versao: x.tag_name.slice(1), data: x.published_at, url: a && a.browser_download_url, tam: a && a.size }; }).sort((a, b) => num(b.versao) - num(a.versao));
   let md = ''; for (const n of NOSSOS) if (!md) md = await fetch(`${CRU}/${n}/main/CHANGELOG.md`, { signal: AbortSignal.timeout(15000) }).then((x) => (x.ok ? x.text() : '')).catch(() => ''); const t = Object.fromEntries(lerMudancas(md).map((x) => [x.versao, x])); const nova = l.find((x) => x.url && num(x.versao) > num(atual)) || null; return { nova, lista: l.map((x) => ({ versao: x.versao, data: x.data, titulo: (t[x.versao] || {}).titulo || '', itens: (t[x.versao] || {}).itens || [] })) };
 }
@@ -36,6 +36,6 @@ const podeSozinho = ({ ligado, nova, fase, jogando, aberto, foco, tentou }) => l
 async function baixar(nova, andou) {
   const u = new URL(nova.url); if (!process.env.LOLCOACH_GITHUB && (u.protocol !== 'https:' || !nosso(u) || !u.pathname.includes('/releases/download/'))) throw new Error('Endereço de atualização inesperado.');
   const r = await fetch(u, { signal: AbortSignal.timeout(300000) }); if (!r.ok) throw new Error('O download falhou. Tente de novo.'); const total = Number(r.headers.get('content-length')) || nova.tam || 1, p = []; let n = 0; for await (const c of r.body) { n += c.length; if (n > 60e6) throw new Error('O arquivo veio maior que o esperado.'); p.push(c); andou(Math.min(100, Math.round(n / total * 100))); }
-  const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'katarina-')), `katarina.gg-${nova.versao}.lolcoach`); fs.writeFileSync(f, abrirZip(Buffer.concat(p))); return f;
+  const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'diana-')), `DIANA-${nova.versao}.lolcoach`); fs.writeFileSync(f, abrirZip(Buffer.concat(p))); return f;
 }
 module.exports = { podeSozinho, verificar, ultima, direta, baixar, abrirZip, lerMudancas, num };

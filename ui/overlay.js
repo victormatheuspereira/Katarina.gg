@@ -6,7 +6,7 @@ function extras() {
   const c = E.comp, a = E.hab, cfg = E.cfg || {}; let h = '';
   if (a && cfg.verHabilidade === true && a.proxima) h += `<div class="hb ${a.livres ? 'ja' : ''}"><i>${a.proxima}</i><span>${a.livres ? `Suba o ${a.proxima} agora` : `Depois, suba o ${a.proxima}`}</span><small>${a.prioridade.join(' › ')}</small></div>`;
   if (c && cfg.verComparar === true && E.seg > 90) { const r = c.rival, lado = (n, v, m, bom) => `<div class="ln"><span>${n}</span><b><i class="${bom ? 'mais' : 'menos'}">${v}</i>${m == null ? '' : ` / ${m}`}</b></div>`;
-    h += `<div class="cmp"><div class="cab"><strong>KATARINA.GG</strong><small>Você / ${r ? esc(r.nome) : 'Normal'}</small></div>${lado('Farm/min', dec(c.farm), r ? dec(r.farm) : c.normal ? dec(c.normal.farm) : null, c.farm >= (r ? r.farm : c.normal ? c.normal.farm : 0))}${r ? lado('Itens', `${r.itens >= 0 ? '+' : '−'}${ouro(Math.abs(r.itens))}`, null, r.itens >= 0) : ''}${c.time != null ? lado('Itens do time', `${c.time >= 0 ? '+' : '−'}${ouro(Math.abs(c.time))}`, null, c.time >= 0) : ''}</div>`; }
+    h += `<div class="cmp"><div class="cab"><strong>DIANA</strong><small>Você / ${r ? esc(r.nome) : 'Normal'}</small></div>${lado('Farm/min', dec(c.farm), r ? dec(r.farm) : c.normal ? dec(c.normal.farm) : null, c.farm >= (r ? r.farm : c.normal ? c.normal.farm : 0))}${r ? lado('Itens', `${r.itens >= 0 ? '+' : '−'}${ouro(Math.abs(r.itens))}`, null, r.itens >= 0) : ''}${c.time != null ? lado('Itens do time', `${c.time >= 0 ? '+' : '−'}${ouro(Math.abs(c.time))}`, null, c.time >= 0) : ''}</div>`; }
   return h ? `<div class="cx ex">${h}</div>` : '';
 }
 function desenha() {
@@ -17,7 +17,7 @@ function desenha() {
     <div class="pecas">${c.pecas.map((p) => `<span class="pc ${p.tem ? 'tem' : p.cabe ? 'da' : ''}">${icItem(p.id, p.nome)}<b>${p.tem ? 'ok' : ouro(p.falta)}</b></span>`).join('')}${r.anticura ? `<span class="pc cura ${r.anticura.preco <= E.eu.ouro ? 'da' : ''}">${icItem(r.anticura.id, r.anticura.nome)}<b>anticura</b></span>` : ''}</div>
     <div class="barra ${c.fecha ? 'cheia' : ''}"><i style="width:${c.fecha ? 100 : pct}%"></i></div>
     <div class="dados">${c.fecha ? '<span class="bom"><b>Já dá para fechar</b></span>' : dado('Falta', ouro(Math.max(0, c.falta - E.eu.ouro)))}${o.slice(0, c.fecha ? 1 : 2).map((k) => dado(esc(k.nome.split(' ')[0]), relogio(k.em), k.em <= 30 ? 'bom' : '')).join('')}</div>${c.vender ? `<div class="dados"><span>Venda <b>${esc(c.vender.nome)}</b></span></div>` : ''}${r.depois.length ? `<div class="dps"><span>Depois</span>${r.depois.slice(0, 5).map((d) => icItem(d.id, d.nome)).join('')}</div>` : ''}</div>`; }
-  else if (r && o.length) h = `<div class="cx"><div class="cab"><strong>KATARINA.GG</strong><small>Objetivos</small></div>${o.slice(0, 3).map((k) => `<div class="ln ${k.em <= 30 ? 'bom' : ''}"><span>${esc(k.nome)}</span><b>${relogio(k.em)}</b></div>`).join('')}</div>`; // build completa: só o tempo dos objetivos
+  else if (r && o.length) h = `<div class="cx"><div class="cab"><strong>DIANA</strong><small>Objetivos</small></div>${o.slice(0, 3).map((k) => `<div class="ln ${k.em <= 30 ? 'bom' : ''}"><span>${esc(k.nome)}</span><b>${relogio(k.em)}</b></div>`).join('')}</div>`; // build completa: só o tempo dos objetivos
   else if (mv) h = '<div class="cx"><h1 style="font-size:19px">Seu próximo item aparece aqui</h1></div>';
   h += extras(); if (mv) h += ['no', 'ne', 'so', 'se'].map((q) => `<i class="canto ${q}" data-canto="${q}"></i>`).join(''); remendar($('#ov'), h); $('#ov').className = mv ? 'mover' : '';
 }

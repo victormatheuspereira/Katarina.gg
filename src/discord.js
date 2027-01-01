@@ -4,7 +4,7 @@
 const http = require('http'), crypto = require('crypto');
 const PORTA = 53135, VOLTA = `http://127.0.0.1:${PORTA}/discord`, API = process.env.LOLCOACH_DISCORD || 'https://discord.com', valido = (id) => /^\d{17,20}$/.test(id || '');
 const b64 = (b) => b.toString('base64url'); let aberto = null;
-const pagina = (t) => `<!doctype html><meta charset="utf-8"><title>katarina.gg</title><body style="background:#0E1118;color:#fff;font:600 20px system-ui;display:grid;place-items:center;height:95vh">${t}</body>`;
+const pagina = (t) => `<!doctype html><meta charset="utf-8"><title>DIANA</title><body style="background:#0E1118;color:#fff;font:600 20px system-ui;display:grid;place-items:center;height:95vh">${t}</body>`;
 function entrar(id, abrir) {
   if (!valido(id)) return Promise.reject(new Error('O ID do aplicativo no Discord tem de 17 a 20 números.')); if (aberto) aberto();
   const estado = b64(crypto.randomBytes(24)), prova = b64(crypto.randomBytes(48)), desafio = b64(crypto.createHash('sha256').update(prova).digest());
@@ -18,7 +18,7 @@ function entrar(id, abrir) {
         const t = await fetch(API + '/api/oauth2/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: id, grant_type: 'authorization_code', code: u.searchParams.get('code'), redirect_uri: VOLTA, code_verifier: prova }), signal: AbortSignal.timeout(15000) }); if (!t.ok) throw new Error('O Discord recusou o login. Confira se o aplicativo está como cliente público.');
         const h = { authorization: 'Bearer ' + (await t.json()).access_token }, e = await fetch(API + '/api/users/@me', { headers: h, signal: AbortSignal.timeout(15000) }); if (!e.ok) throw new Error('Não consegui ler o seu nome no Discord.'); const d = await e.json(); let foto = null;
         if (/^\d+$/.test(d.id) && /^\w+$/.test(d.avatar || '')) { const f = await fetch(`${process.env.LOLCOACH_DISCORD || 'https://cdn.discordapp.com'}/avatars/${d.id}/${d.avatar}.png?size=64`, { signal: AbortSignal.timeout(15000) }).catch(() => null); if (f && f.ok) { const b = Buffer.from(await f.arrayBuffer()); if (b.length < 300000) foto = 'data:image/png;base64,' + b.toString('base64'); } }
-        await diz('Pronto! Pode voltar para o katarina.gg.'); fim(null, { nome: String(d.global_name || d.username || '').slice(0, 40), foto });
+        await diz('Pronto! Pode voltar para a DIANA.'); fim(null, { nome: String(d.global_name || d.username || '').slice(0, 40), foto });
       } catch (e) { await diz('Não deu certo. Volte ao app e tente de novo.'); fim(e); }
     });
     s.on('error', () => { clearTimeout(tm); aberto = null; erro(new Error('Não consegui abrir o login agora. Reinicie o app e tente de novo.')); });

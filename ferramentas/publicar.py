@@ -6,7 +6,7 @@ python3 ferramentas/publicar.py --adiantar         publica já a mais nova só c
 python3 ferramentas/publicar.py VERSAO PASTA       publica uma versão com os instaladores da pasta
 Um lançamento que já tem texto e todos os arquivos não é alterado.
 """
-import glob, json, os, subprocess, sys, tempfile
+import glob, json, os, shutil, subprocess, sys, tempfile
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.environ["GITHUB_REPOSITORY"]
@@ -31,7 +31,7 @@ def esperados(x):
     n = x.get("nome", "LOL Coach").replace(" ", "-") + "-" + x["versao"]
     nomes = [f"{n}-{p}.{x['instalador']}" for p in ("Apple-Silicon", "Intel")] if x.get("instalador") else []
     nomes += [n + "-Windows.exe"] if x.get("windows") else []
-    return nomes + ([os.path.basename(x["atualizacao"])] if x.get("atualizacao") else [])
+    return nomes + ([os.path.basename(x["atualizacao"])] if x.get("atualizacao") else []) + ([x["nomeAntigo"]] if x.get("nomeAntigo") else [])
 
 
 def pronto(x, tags):
@@ -49,6 +49,8 @@ def publicar(x, pasta, tags, parcial=False):
     arquivos = sorted(glob.glob(os.path.join(pasta, "*"))) if pasta else []
     if x.get("atualizacao"):
         arquivos.append(os.path.join(RAIZ, x["atualizacao"]))
+    if x.get("nomeAntigo"):  # as versões até a 0.4.1 procuram a atualização por este nome
+        arquivos.append(shutil.copy(os.path.join(RAIZ, x["atualizacao"]), os.path.join(tempfile.mkdtemp(), x["nomeAntigo"])))
     falta = set(esperados(x)) - {os.path.basename(a) for a in arquivos}
     if falta and not parcial:
         sys.exit("faltam arquivos: " + ", ".join(sorted(falta)))

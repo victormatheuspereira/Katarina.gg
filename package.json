@@ -1,6 +1,6 @@
 {
-  "name": "katarina-gg",
-  "version": "0.4.1",
+  "name": "diana",
+  "version": "0.4.2",
   "description": "Coach de voz para League of Legends",
   "main": "src/inicio.js",
   "scripts": {
@@ -17,7 +17,7 @@
     "@fontsource/big-shoulders-display": "^6.0.2",
     "electron": "^45.8.3"
   },
-  "productName": "katarina.gg",
+  "productName": "DIANA",
   "private": true,
   "dependencies": {
     "sherpa-onnx-node": "1.13.8"

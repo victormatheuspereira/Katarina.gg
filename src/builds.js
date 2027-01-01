@@ -29,7 +29,7 @@ class Builds {
   constructor(base, fetchFn = fetch) { this.base = base || { builds: {} }; this.fetch = fetchFn; this.sessao = null; this.contra = new Map(); this.pedindo = new Map(); }
   async rpc(method, params, id = 1) {
     const h = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }; if (this.sessao) h['mcp-session-id'] = this.sessao;
-    const r = await this.fetch(URL_MCP, { method: 'POST', headers: h, body: JSON.stringify({ jsonrpc: '2.0', id, method, params }), signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const r = await this.fetch(this.url || URL_MCP, { method: 'POST', headers: h, body: JSON.stringify({ jsonrpc: '2.0', id, method, params }), signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error('HTTP ' + r.status);
     this.sessao = r.headers.get('mcp-session-id') || this.sessao; let t = await r.text(); if (!t.startsWith('{')) t = t.split('\n').filter((l) => l.startsWith('data:')).pop().slice(5);
     const j = JSON.parse(t); if (j.error) throw new Error(j.error.message); return j.result;
   }

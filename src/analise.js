@@ -22,7 +22,7 @@ function analisarPartida(x, d, { campeao = () => null, normal = null } = {}) {
   if (eu && meu) por('lutas', eu.part / (pos === 'top' ? .5 : .6) * 80, `${pct(eu.part)} dos abates do time`);
   const m10 = m / (min / 10); por('vida', (rift ? 115 : 130) - m10 * (rift ? 30 : 13), qt(m, 'morte', 'mortes'), `${dc(m10)} a cada 10 min`);
   let parte = null; if (eu && meu) { const t = meu.jogadores.reduce((s, j) => s + j.dano, 0); parte = t ? eu.dano / t : 0; por('dano', parte / (rift ? ALVO.dano[pos] || .2 : .2) * 75, `${pct(parte)} do dano do time`, `${mil(eu.dano)} no total`); }
-  if (rift) por('visao', x.visaoMin / (ALVO.visao[pos] || .75) * 80, `${dc(x.visaoMin)} por minuto`, normal && `seu normal: ${dc(normal.visao)}`);
+  if (rift && x.visaoMin != null) por('visao', x.visaoMin / (ALVO.visao[pos] || .75) * 80, `${dc(x.visaoMin)} por minuto`, normal && normal.visao != null && `seu normal: ${dc(normal.visao)}`);
 
   const pts = (d && d.linha && d.linha.pontos) || [], lutas = (d && d.linha && d.linha.lutas) || [], fim = pts[pts.length - 1], pico = pts.length ? pts.reduce((p, q) => (q.d > p.d ? q : p)) : null, fundo = pts.length ? pts.reduce((p, q) => (q.d < p.d ? q : p)) : null, rel = (s) => `${Math.floor(s / 60)} min`;
   const bem = [], mal = [], B = (peso, t, p) => bem.push({ peso, t, p }), M = (peso, t, p, foco) => mal.push({ peso, t, p, foco }), P = Object.fromEntries(pil.map((p) => [p.id, p])), dif = (n, u) => (Math.abs(n) < .05 ? 'igual ao seu normal' : `${dc(Math.abs(n))} ${n > 0 ? 'acima' : 'abaixo'} do seu normal${u || ''}`);
@@ -40,7 +40,7 @@ function analisarPartida(x, d, { campeao = () => null, normal = null } = {}) {
   // Duelo da rota
   let duelo = null; const rv = d && rift ? rivalDe(d.times, eu) : null; if (rv) {
     const L = (n, p, q, f = mil, menor = false) => ({ n, eu: f(p), ele: f(q), v: p === q ? 0 : (p > q) !== menor ? 1 : -1, parte: p + q ? Math.round(p / (p + q) * 100) : 50 }), q14 = pts.length && fim.s >= 780 && pts.some((p) => p.r != null) ? perto(pts.filter((p) => p.r != null), 840) : null;
-    duelo = { campeao: rv.campeao, linhas: [L('Abates', k, rv.kda[0]), L('Mortes', m, rv.kda[1], mil, true), L('Ouro', eu.ouro, rv.ouro), ...(sup ? [] : [L('Farm', eu.cs, rv.cs)]), L('Dano', eu.dano, rv.dano), L('Visão', eu.visao, rv.visao)], aos14: q14 ? q14.r : null };
+    duelo = { campeao: rv.campeao, linhas: [L('Abates', k, rv.kda[0]), L('Mortes', m, rv.kda[1], mil, true), L('Ouro', eu.ouro, rv.ouro), ...(sup ? [] : [L('Farm', eu.cs, rv.cs)]), L('Dano', eu.dano, rv.dano), ...(eu.visao || rv.visao ? [L('Visão', eu.visao, rv.visao)] : [])], aos14: q14 ? q14.r : null };
     if (q14) { if (q14.r >= 500) B(78, 'Ganhou a rota', `Aos 14 minutos você tinha ${mil(q14.r)} de ouro a mais que ${nome(rv.campeao)}.`); else if (q14.r <= -500) M(60, 'Rota difícil', `Aos 14 minutos ${nome(rv.campeao)} tinha ${mil(q14.r)} de ouro a mais que você.`, P.farm && P.farm.v < 75 ? 'farm' : 'vida'); }
   }
   if (!bem.length) { const p = [...pil].sort((p, q) => q.v - p.v)[0]; if (p && p.v >= 40) B(1, `Seu melhor número: ${p.nome.toLowerCase()}`, `${p.texto[0].toUpperCase()}${p.texto.slice(1)}.`); }

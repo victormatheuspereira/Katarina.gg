@@ -207,5 +207,15 @@
   "icone": "recursos/icone-adaga.icns",
   "windows": true,
   "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.4.1.zip"
+ },
+ {
+  "versao": "0.4.2",
+  "titulo": "O app agora é DIANA",
+  "nome": "DIANA",
+  "instalador": "dmg",
+  "icone": "recursos/icone-diana.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-DIANA-0.4.2.zip",
+  "nomeAntigo": "Atualizacao-katarina.gg-0.4.2.zip"
  }
 ]

@@ -26,5 +26,6 @@ class Voz {
   fim() { if (this.p) this.p.kill(); }
 }
 // No Windows, o motor de voz não abre pastas com acento (C:\Users\João). Nesse caso as vozes ficam na pasta comum do computador.
+// A pasta continua com o nome antigo para não baixar as vozes de novo.
 function pastaDaVoz(p, sistema, comum) { return sistema === 'win32' && /[^\x20-\x7e]/.test(p) ? path.join(comum || 'C:\\ProgramData', 'katarina.gg', 'vozes') : p; }
 module.exports = { Voz, pastaDaVoz };

@@ -1,5 +1,14 @@
 # Versões
 
+## 0.4.2: O app agora é DIANA
+
+- O katarina.gg agora se chama DIANA, com logo nova, animada, e a lua da Diana no ícone
+- Busca: os perfis de outros jogadores abrem com elo, as últimas 20 partidas e o placar dos 10 jogadores
+- Busca: sugestões de campeões e jogadores enquanto você digita, com setas, Enter e Esc
+- O LoL não precisa mais estar aberto para buscar jogadores, ver perfis e atualizar a sua conta
+- A última conta que você usou abre sozinha e se atualiza pela internet, com as Análises
+- Seus ajustes, contas, vozes e histórico continuam como estavam
+
 ## 0.4.1: Correção na tela da partida
 
 - Enquanto o app lê os times, a adaga aparece no lugar de um texto estranho

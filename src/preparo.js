@@ -2,7 +2,7 @@
 /* Ao confirmar o campeão: feitiços e conjunto de itens da loja no cliente do LoL.
  * Feitiços: grava uma vez e respeita a tecla do seu Flash. Se você trocar depois, fica a sua escolha.
  * Itens: só o conjunto com o nome do app é criado ou trocado; os seus voltam exatamente como estavam. */
-const { NOME, nosso: nossoNome } = require('./marca'); const { pegar, mandar } = require('./leitura');
+const { MARCA, nosso: nossoNome } = require('./marca'); const { pegar, mandar } = require('./leitura');
 const LUGAR = { top: 'topo', jungle: 'selva', mid: 'meio', adc: 'atirador', support: 'suporte' }, JOGO = { top: 'TOP', jungle: 'JUNGLE', mid: 'MIDDLE', adc: 'BOTTOM', support: 'UTILITY' };
 const mesmos = (a, b) => [...a].sort().join() === [...b].sort().join();
 function ordenar(quero, atual) { const [a, b] = quero; if (!quero.includes(4)) return atual[0] === b || atual[1] === a ? [b, a] : [a, b]; const o = a === 4 ? b : a; return atual[1] === 4 ? [o, 4] : [4, o]; }
@@ -36,7 +36,7 @@ class Preparo {
     let rec = null; if (sel.inimigos.length >= 3) try { rec = this.motor.recomendar({ ...j(sel.meu), posicao: JOGO[pos], nivel: 1, ouro: 500, minuto: 0, rival: alvo }, sel.aliados.map(j), sel.inimigos.map(j), estilo); } catch (e) { this.anotar('ERRO', 'preparo build ' + e.message); }
     const antes = await pegar(url, o); if (!antes || !Array.isArray(antes.itemSets)) throw new Error('lista de itens ilegível'); // sem ler os conjuntos dele, não grava nada
     const nosso = (x) => nossoNome(x.title), seus = antes.itemSets.filter((x) => !nosso(x)), velho = antes.itemSets.find(nosso);
-    const novo = { uid: (velho && velho.uid) || require('crypto').randomUUID(), title: `${NOME} ${(this.motor.campeao(sel.meu) || {}).nome} ${LUGAR[pos]}`, type: 'custom', mode: 'any', map: 'any', startedFrom: 'blank', sortrank: 0, associatedChampions: [sel.meuId], associatedMaps: [11], preferredItemSlots: [], blocks: blocos(this.motor, build, rec, estilo, core) };
+    const novo = { uid: (velho && velho.uid) || require('crypto').randomUUID(), title: `${MARCA} ${(this.motor.campeao(sel.meu) || {}).nome} ${LUGAR[pos]}`, type: 'custom', mode: 'any', map: 'any', startedFrom: 'blank', sortrank: 0, associatedChampions: [sel.meuId], associatedMaps: [11], preferredItemSlots: [], blocks: blocos(this.motor, build, rec, estilo, core) };
     await mandar(url, 'PUT', { ...antes, timestamp: Date.now(), itemSets: [...seus, novo] }, o); const fim = (await pegar(url, o)).itemSets || []; if (!fim.some((x) => x.title === novo.title)) throw new Error('o conjunto não apareceu na loja');
     this.i = { titulo: novo.title, contra: !!rec }; this.anotar('PREPARO', { itens: novo.title, blocos: novo.blocks.map((b) => b.items.length), outros: seus.length });
   }

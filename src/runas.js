@@ -1,7 +1,7 @@
 'use strict';
 /* Runas: descobre o provável adversário de rota, escolhe a página que mais vence contra ele e grava no cliente do LoL.
  * Só mexe em uma página com o nome do app. Nunca apaga nem troca as páginas do jogador sem ele clicar pedindo. */
-const { NOME, nosso } = require('./marca'); const { pegar, mandar } = require('./leitura'); const { POS } = require('./builds'); const { tres } = require('./tres'); const PAGINAS = require('../dados/paginas.json').campeoes;
+const { MARCA, nosso } = require('./marca'); const { pegar, mandar } = require('./leitura'); const { POS } = require('./builds'); const { tres } = require('./tres'); const PAGINAS = require('../dados/paginas.json').campeoes;
 const POSICOES = ['top', 'jungle', 'mid', 'adc', 'support'];
 const FRAG = [[[5008, 'Força adaptativa', 'AdaptiveForce'], [5005, 'Velocidade de ataque', 'AttackSpeed'], [5007, 'Aceleração de habilidade', 'CDRScaling']], [[5008, 'Força adaptativa', 'AdaptiveForce'], [5010, 'Velocidade de movimento', 'MovementSpeed'], [5001, 'Vida por nível', 'HealthPlus']], [[5011, 'Vida', 'HealthScaling'], [5013, 'Tenacidade', 'Tenacity'], [5001, 'Vida por nível', 'HealthPlus']]].map((l) => l.map(([id, nome, ic]) => ({ id, nome, ic: `perk-images/StatMods/StatMods${ic}Icon.png` })));
 const lerRunas = (r) => r.map((e) => ({ id: e.id, nome: e.name, ic: e.icon, filas: e.slots.map((s) => s.runes.map((x) => ({ id: x.id, nome: x.name, ic: x.icon, desc: x.shortDesc.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() }))) }));
@@ -92,7 +92,7 @@ class Runas {
       const pags = await ver(), nossa = pags.find((p) => p.isDeletable !== false && nosso(p.name)), atual = pags.find((p) => p.current);
       // Se ele mexeu nas runas no próprio cliente depois de mim, a escolha dele vale.
       if (auto && this.posta && (!nossa || !igual(nossa.selectedPerkIds, this.posta) || (atual && atual.id !== nossa.id))) { this.parou = true; t.noCliente = false; this.anotar('RUNAS', 'mudadas no cliente; parei de trocar'); return; }
-      const corpo = { name: `${NOME} ${this.nome(t.campeao)}${t.alvo ? ' x ' + this.nome(t.alvo) : ''}`, primaryStyleId: g.p, subStyleId: g.s, selectedPerkIds: quero, current: true }; let id;
+      const corpo = { name: `${MARCA} ${this.nome(t.campeao)}${t.alvo ? ' x ' + this.nome(t.alvo) : ''}`, primaryStyleId: g.p, subStyleId: g.s, selectedPerkIds: quero, current: true }; let id;
       const criar = async () => (await mandar(R + '/pages', 'POST', corpo, o)).id;
       if (nossa) { id = nossa.id; try { await mandar(`${R}/pages/${id}`, 'PUT', { ...corpo, id }, o); } catch { await mandar(`${R}/pages/${id}`, 'DELETE', null, o); id = await criar(); } }
       else {
