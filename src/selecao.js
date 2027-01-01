@@ -6,7 +6,8 @@ const LOCAIS = process.platform === 'darwin'
   : ['C:/Riot Games/League of Legends/lockfile'];
 // No Windows o LoL pode estar em outro disco: o próprio cliente da Riot anota as pastas dos jogos aqui.
 function doRiot(arquivo = path.join(process.env.ProgramData || 'C:/ProgramData', 'Riot Games/RiotClientInstalls.json')) { try { return Object.keys(JSON.parse(fs.readFileSync(arquivo, 'utf8')).associated_client || {}).filter((x) => /league of legends/i.test(x)).map((x) => path.join(x, 'lockfile')); } catch { return []; } }
-function acesso(extra) { for (const f of [extra, ...LOCAIS, ...(process.platform === 'win32' ? doRiot() : [])].filter(Boolean)) { try { const [, , porta, senha, proto] = fs.readFileSync(f, 'utf8').split(':'); return { base: `${proto || 'https'}://127.0.0.1:${porta}`, auth: 'riot:' + senha }; } catch { /* cliente fechado */ } } return null; }
+// extra: o LoL de mentira dos testes. Com ele, o cliente de verdade nunca é lido.
+function acesso(extra) { for (const f of extra ? [extra] : [...LOCAIS, ...(process.platform === 'win32' ? doRiot() : [])]) { try { const [, , porta, senha, proto] = fs.readFileSync(f, 'utf8').split(':'); return { base: `${proto || 'https'}://127.0.0.1:${porta}`, auth: 'riot:' + senha }; } catch { /* cliente fechado */ } } return null; }
 class Selecao {
   async nomes(a, o) { if (!this.chaves) { const l = await pegar(a.base + '/lol-game-data/assets/v1/champion-summary.json', o); this.chaves = Object.fromEntries(l.map((c) => [c.id, c.alias])); } return (id) => ({ FiddleSticks: 'Fiddlesticks' }[this.chaves[id]] || this.chaves[id]); }
   constructor(arquivo) { this.arquivo = arquivo; this.chaves = null; }

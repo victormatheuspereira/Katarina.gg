@@ -41,7 +41,7 @@ const semIA = (e) => ({ ...e, selva: null, ultima: null, rec: e.rec && { ...e.re
 function publicoCfg() { const { chave, chaveOnze, passeSite, licenca, dono, fotoSite, minhasRunas, ...r } = cfg; return { ...r, temChave: !!chave, temOnze: !!chaveOnze }; }
 function segredo(n) { if (!cfg[n]) return null; try { return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(Buffer.from(cfg[n], 'base64')) : null; } catch { return null; } }
 const chave = () => segredo('chave');
-function guardar(n, v) { if (!v) delete cfg[n]; else { if (!safeStorage.isEncryptionAvailable()) throw new Error('Não consegui guardar a chave com segurança neste computador.'); cfg[n] = safeStorage.encryptString(String(v).trim()).toString('base64'); } gravar(CFG(), cfg); enviar(); }
+function guardar(n, v) { if (!v) delete cfg[n]; else { if (!safeStorage.isEncryptionAvailable()) throw new Error('Não consegui guardar a chave com segurança neste computador.'); cfg[n] = safeStorage.encryptString(String(v).trim()).toString('base64'); if ((global.lolcoach || {}).cofre) cfg.cofre = global.lolcoach.cofre; /* em qual cofre do Mac esta chave ficou */ } gravar(CFG(), cfg); enviar(); }
 // O perfil é grande e muda pouco: vai em um canal só dele, quando muda.
 let vPerfil = 0, foiPerfil = -1; // Última leitura das contas dele, para o app continuar aberto com o LoL fechado.
 function cofre() {
@@ -148,10 +148,11 @@ let vigia = null, sobre = false; function vigiarCadeado(v) { if (!v) segurarFoco
 const escala = () => escalaDe(cfg.escalaOverlay);
 function soltar(n, v) { const w = overlay; if (n !== 'overlay' || !w || w.isDestroyed()) return; v = v ?? !solto.overlay; if (v === !!solto.overlay) return; arrasto('fim'); solto.overlay = v; sobre = false; w.setIgnoreMouseEvents(!v); w.webContents.send('mover', v); const nome = frente.nome; anotar('CADEADO', v ? 'aberto' : 'fechado'); if (!sim) setTimeout(() => anotar('CADEADO', frente.nome === nome ? 'o programa da frente continuou o mesmo' : frente.visivel() ? 'o LoL está na frente' : frente.nosso() ? 'o foco passou para a DIANA' : 'o foco passou para outro programa'), 900); }
 // Arrasta e redimensiona seguindo o mouse, sem dar foco ao app: o LoL continua na frente.
-let puxando = null; function arrasto(tipo, alto, falta) {
-  if (puxando) { clearInterval(puxando); puxando = null; if (process.platform === 'linux') overlay.setResizable(false); cfg.posOverlay = overlay.getPosition(); gravar(CFG(), cfg); enviar(); }
+// Ao soltar, lê o mouse mais uma vez: sem isso, um gesto rápido parava antes de onde a pessoa soltou.
+let puxando = null, puxar = null; function arrasto(tipo, alto, falta) {
+  if (puxando) { clearInterval(puxando); puxando = null; puxar(); if (process.platform === 'linux') overlay.setResizable(false); cfg.posOverlay = overlay.getPosition(); gravar(CFG(), cfg); enviar(); }
   if (!solto.overlay || !['mover', 'no', 'ne', 'so', 'se'].includes(tipo)) return; const de = screen.getCursorScreenPoint(), b = overlay.getBounds(); if (Array.isArray(falta) && falta.every((n) => Math.abs(n) < 400)) { de.x -= falta[0]; de.y -= falta[1]; } const ini = { x: b.x, y: b.y, escala: escala(), alto: Math.max(40, Math.min(450, Number(alto) || 260)) }; let ant = ''; if (process.platform === 'linux') overlay.setResizable(true);
-  puxando = setInterval(() => { if (overlay.isDestroyed()) return clearInterval(puxando); const c = screen.getCursorScreenPoint(), k = c.x + ',' + c.y; if (k === ant) return; ant = k; const { escala: s, ...r } = arrastar(tipo, ini, c.x - de.x, c.y - de.y, screen.getDisplayNearestPoint(c).bounds); if (tipo === 'mover') { r.width = b.width; r.height = b.height; } else if (s !== cfg.escalaOverlay) { cfg.escalaOverlay = s; overlay.webContents.send('escala', s); } overlay.setBounds(r); }, 16);
+  puxar = () => { if (overlay.isDestroyed()) return clearInterval(puxando); const c = screen.getCursorScreenPoint(), k = c.x + ',' + c.y; if (k === ant) return; ant = k; const { escala: s, ...r } = arrastar(tipo, ini, c.x - de.x, c.y - de.y, screen.getDisplayNearestPoint(c).bounds); if (tipo === 'mover') { r.width = b.width; r.height = b.height; } else if (s !== cfg.escalaOverlay) { cfg.escalaOverlay = s; overlay.webContents.send('escala', s); } overlay.setBounds(r); }; puxando = setInterval(puxar, 16);
 }
 // Encaixe automático: olha os cantos da tela só durante a partida, para saber onde o jogo desenhou o minimapa.
 let achado = null, procurando = false, proxima = 0, trab = null, pedido = 0, ultimoAviso = '';
@@ -294,7 +295,7 @@ const ACOES = {
   deNovoOnze: () => onze.zerar(), somRuim: ({ texto, voz: v, tipo }) => onze.esquecer(texto, String(v).slice(3), tipo, cfg.velocidade),
   portalOnze: () => shell.openExternal('https://elevenlabs.io/app/developers/api-keys'),
   entrarSite: async () => { estadoLogin = 'esperando'; enviar(); try { await assina.entrar(); painel.show(); } finally { estadoLogin = null; enviar(); } }, sairSite: () => assina.sair(),
-  assinar: async (id) => { const p = SITE.planos.find((x) => x.id === id); if (!p) throw new Error('Não achei esse plano.'); await assina.pagina('/comprar?plano=' + p.id); comprando = Date.now(); }, minhaAssinatura: async () => { await assina.pagina('/perfil'); comprando = Date.now(); }, conferirAssinatura: () => conferirAssinatura(3000),
+  assinar: async (id) => { const p = SITE.planos.find((x) => x.id === id); if (!p) throw new Error('Não achei esse plano.'); await assina.pagina('/comprar?plano=' + p.id); comprando = Date.now(); }, minhaAssinatura: async () => { await assina.pagina('/perfil'); comprando = Date.now(); }, conferirAssinatura: () => (async () => { const falta = 3000 - (Date.now() - conferiu); if (falta > 0 && falta <= 3000) await new Promise((r) => setTimeout(r, falta)); return conferirAssinatura(0); })(),
   viNovidades: () => { cfg.vistaVersao = VERSAO; gravar(CFG(), cfg); enviar(); },
   diario: () => { anotar('ABRIU', 'pasta'); return shell.openPath(PASTA); },
   partida: (id) => minhas.partida(id), analises: () => minhas.analises((id) => motor.campeao(id), ler(ANALISES(), {}), (d) => gravar(ANALISES(), d)), atualizarPerfil: () => minhas.atualizar(), runasCat: () => ({ estilos: runas.dados.estilos, frag: FRAG }), runas: (d) => runas.agir(d || {}), confirmar: async (id) => { await selecao.confirmar(id); anotar('SELECAO', 'campeão confirmado pelo botão'); },
