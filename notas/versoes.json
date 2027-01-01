@@ -144,5 +144,14 @@
   "icone": "recursos/icone-adaga.icns",
   "windows": true,
   "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.8.zip"
+ },
+ {
+  "versao": "0.2.9",
+  "titulo": "Pronto para o novo endereço no GitHub",
+  "nome": "katarina.gg",
+  "instalador": "dmg",
+  "icone": "recursos/icone-adaga.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.2.9.zip"
  }
 ]

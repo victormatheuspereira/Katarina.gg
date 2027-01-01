@@ -1,5 +1,10 @@
 # Versões
 
+## 0.2.9: Pronto para o novo endereço no GitHub
+
+- O app continua achando e baixando as versões novas quando o repositório do GitHub passar a se chamar katarina.gg
+- Nada mais mudou em relação à 0.2.8
+
 ## 0.2.8: Rota só na primeira volta, Krugs e Kayn
 
 - Selva: a rota com bolinhas e linhas aparece só na primeira volta. Depois, a voz diz qual é o próximo campo

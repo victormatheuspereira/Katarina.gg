@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.2.9",
+  "titulo": "Pronto para o novo endereço no GitHub",
+  "itens": [
+   "O app continua achando e baixando as versões novas quando o repositório do GitHub passar a se chamar katarina.gg",
+   "Nada mais mudou em relação à 0.2.8"
+  ]
+ },
+ {
   "versao": "0.2.8",
   "titulo": "Rota só na primeira volta, Krugs e Kayn",
   "itens": [
