@@ -16,6 +16,7 @@ function porCadeado(qual) { const b = document.createElement('button'); b.id = '
 const maiusc = (t) => (t ? t[0].toUpperCase() + t.slice(1) : '');
 const ROTA = { TANQUE: 'Tanque', SUPORTE: 'Suporte', ASSASSINO: 'Assassino', LUTADOR: 'Lutador', LETAL: 'Letalidade' }; const nomeRota = (r) => ROTA[r] || r;
 /* Troca só o que mudou na tela, em vez de apagar e refazer tudo: imagens e animações que continuam iguais não piscam. */
+const semPrefixo = (t) => String(t).replace(/^Error invoking.*?Error: /, ''); // o Electron põe um prefixo em inglês nos erros
 function remendar(el, html) {
   const t = document.createElement('template'); t.innerHTML = html; const casa = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName && (a.nodeType !== 1 || (a.id === b.id && (a.nodeName !== 'IMG' || a.getAttribute('src') === b.getAttribute('src'))));
   (function filhos(de, para) {

@@ -19,7 +19,9 @@ function anotar(tipo, d) { try { fs.mkdirSync(PASTA, { recursive: true }); if (f
 process.on('uncaughtException', (e) => anotar('ERRO', e.stack || String(e))); process.on('unhandledRejection', (e) => anotar('ERRO', (e && e.stack) || String(e)));
 let rivalEspera = 0; let estado = { fase: 'esperando' }; const eloGuardado = () => { const e = require('../dados/elos.json'), l = ler(path.join(dir(), 'elos.json'), null); return l && l.patch === e.patch && l.data >= e.data ? l : e; };
 
-function publicoCfg() { const { chave, chaveOnze, minhasRunas, ...r } = cfg; return { ...r, temChave: !!chave, temOnze: !!chaveOnze }; }
+const LOGIN = require('../dados/login.json'), { Conta, chaveBoa } = require('./conta'), chaveLogin = () => LOGIN.firebase || cfg.chaveLogin || '';
+const conta = new Conta({ chave: chaveLogin, passe: () => segredo('passeConta'), dados: () => cfg.conta || null, guardar: (p, d) => { guardar('passeConta', p); if (d) cfg.conta = d; else delete cfg.conta; gravar(CFG(), cfg); } });
+function publicoCfg() { const { chave, chaveOnze, passeConta, minhasRunas, ...r } = cfg; return { ...r, temChave: !!chave, temOnze: !!chaveOnze, temLogin: chaveBoa(chaveLogin()), discordPronto: discord.valido(LOGIN.discord) }; }
 function segredo(n) { if (!cfg[n]) return null; try { return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(Buffer.from(cfg[n], 'base64')) : null; } catch { return null; } }
 const chave = () => segredo('chave');
 function guardar(n, v) { if (!v) delete cfg[n]; else { if (!safeStorage.isEncryptionAvailable()) throw new Error('Não consegui guardar a chave com segurança neste computador.'); cfg[n] = safeStorage.encryptString(String(v).trim()).toString('base64'); } gravar(CFG(), cfg); enviar(); }
@@ -247,7 +249,10 @@ const ACOES = {
   deNovoOnze: () => { onze.parado = 0; onze.erro = null; },
   portalOnze: () => shell.openExternal('https://elevenlabs.io/app/developers/api-keys'),
   portalDiscord: () => shell.openExternal('https://discord.com/developers/applications'),
-  discord: async (id) => { const n = String(id || cfg.discordId || '').trim(); estadoLogin = 'esperando'; enviar(); try { const d = await discord.entrar(n, (u) => (process.env.LOLCOACH_DISCORD ? fetch(u) : shell.openExternal(u))); cfg.discordId = n; cfg.discord = d; gravar(CFG(), cfg); painel.show(); } finally { estadoLogin = null; enviar(); } },
+  portalFirebase: () => shell.openExternal('https://console.firebase.google.com/'),
+  chaveLogin: (k) => { k = String(k || '').replace(/[\s"',]/g, ''); if (!chaveBoa(k)) throw new Error('A Chave de API da Web começa com AIza e tem 39 letras e números. Copie de novo.'); cfg.chaveLogin = k; gravar(CFG(), cfg); enviar(); },
+  conta: async ({ acao, email, senha, senha2 }) => { const f = { criar: () => conta.criar(email, senha, senha2), entrar: () => conta.entrar(email, senha), conferir: () => conta.conferirEmail(), reenviar: () => conta.reenviar(), esqueci: () => conta.esqueci(email), apagar: () => conta.apagar(), sair: () => conta.sair() }[acao]; if (!f) throw new Error('Não entendi o pedido.'); try { return await f(); } finally { enviar(); } },
+  discord: async (id) => { const n = String(LOGIN.discord || id || cfg.discordId || '').trim(); estadoLogin = 'esperando'; enviar(); try { const d = await discord.entrar(n, (u) => (process.env.LOLCOACH_DISCORD ? fetch(u) : shell.openExternal(u))); cfg.discordId = n; cfg.discord = d; gravar(CFG(), cfg); painel.show(); } finally { estadoLogin = null; enviar(); } },
   sairDiscord: () => { delete cfg.discord; gravar(CFG(), cfg); enviar(); },
   viNovidades: () => { cfg.vistaVersao = VERSAO; gravar(CFG(), cfg); enviar(); },
   diario: () => { anotar('ABRIU', 'pasta'); return shell.openPath(PASTA); },
@@ -267,6 +272,7 @@ async function atualizarItens() { // correção dentro do mesmo patch: baixa ite
   } catch { /* sem internet: segue com a base embutida */ }
 }
 app.whenReady().then(() => {
+  if (process.platform === 'linux') safeStorage.setUsePlainTextEncryption(true); // só nos testes: o app sai para Mac e Windows, que têm cofre próprio
   const cat = require('../dados/catalogo.json'), novo = ler(path.join(dir(), 'itens.json'), null); const num = (v) => v.split('.').reduce((a, x) => a * 1000 + Number(x), 0); lol = new Patch({ meu: cat.versao, acesso: () => acesso(process.env.LOLCOACH_LOCKFILE) }); if (novo && patchDe(novo.versao) === lol.meu && num(novo.versao) > num(cat.versao)) Object.assign(cat, novo);
   const bEmb = require('../dados/builds.json'), bLoc = ler(path.join(dir(), 'builds.json'), null); builds = new Builds(bLoc && bLoc.v === bEmb.v && bLoc.data >= bEmb.data ? bLoc : bEmb); motor = new Motor(cat, builds);
   cfg = { tom: 'serio', voz: 'dora', mapa: true, velocidade: 1.05, volume: 1, overlay: true, favoritos: [], mudo: false, runasAuto: true, ...ler(CFG(), {}) }; cfg.modulos = { ...Object.fromEntries(Object.keys(MODULOS).map((k) => [k, true])), ...cfg.modulos }; hist = ler(HIST(), []);

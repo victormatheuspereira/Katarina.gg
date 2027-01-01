@@ -4,7 +4,7 @@ const AN = { chave: null, d: null, lendo: false, sel: null, topo: null, erro: nu
 const nivelA = (v) => (v >= 70 ? 'alto' : v >= 45 ? 'medio' : 'baixo'), resA = (a) => `<span class="${a.venceu ? 'vit' : 'der'}">${a.venceu ? 'Vitória' : 'Derrota'}</span>`, notaA = (n) => (n == null ? '–' : dc(Number(n).toFixed(1)));
 const chaveA = () => JSON.stringify([E.dono || null, !!E.cliente, conta0 && conta0.nome, E.hist.length, PERF && PERF.minha && PERF.dados ? (PERF.dados.lista || []).slice(0, 5).map((x) => x.id) : 0]);
 async function lerAnalises() {
-  const k = chaveA(); if (AN.lendo || AN.chave === k) return; AN.lendo = true; try { const d = await app.chamar('analises'); AN.d = d; AN.erro = null; AN.chave = d.lendo ? null : k; const t = d.l[0] ? d.l[0].id : null; if (t !== AN.topo || !d.l.some((a) => a.id === AN.sel)) AN.sel = AN.topo = t; } catch (x) { AN.erro = x.message; AN.chave = k; } finally { AN.lendo = false; }
+  const k = chaveA(); if (AN.lendo || AN.chave === k) return; AN.lendo = true; try { const d = await app.chamar('analises'); AN.d = d; AN.erro = null; AN.chave = d.lendo ? null : k; const t = d.l[0] ? d.l[0].id : null; if (t !== AN.topo || !d.l.some((a) => a.id === AN.sel)) AN.sel = AN.topo = t; } catch (x) { AN.erro = semPrefixo(x.message); AN.chave = k; } finally { AN.lendo = false; }
   if (aba === 'historico') { desenhar(true); falarAnalise(); if (!AN.chave) setTimeout(() => aba === 'historico' && lerAnalises(), 1500); }
 }
 const escolhidaA = () => AN.d && AN.d.l.find((a) => a.id === AN.sel);

@@ -26,3 +26,12 @@ test('os itens que eles compram mudam a build: resistência mágica pede penetra
   const m = new Motor(cat, new Builds(copia())), eu = { campeao: 'Ahri', nivel: 13, itens: [S.MAL, S.SHA], ouro: 900, minuto: 20, posicao: 'MIDDLE' }, com = T([{ campeao: 'Renekton', itens: [3111, 3065] }, { campeao: 'Vi', itens: [3065, 4401] }, { campeao: 'Orianna', itens: [3102] }, 'Caitlyn', 'Nami']);
   ok.ok([S.VOI, S.CRY].includes(plano(m.recomendar(eu, [], com))[0])); ok.ok(![S.VOI, S.CRY].includes(plano(m.recomendar({ ...eu, itens: [S.MAL], minuto: 12 }, [], comum))[0]));
 });
+
+test('todos os campeões: o plano segue o OP.GG e reage ao que o outro time compra', () => {
+  const S = require('../src/siglas'), { Motor, ARQ } = require('../src/motor'), { Builds } = require('../src/builds'), base = require('../dados/builds.json'), cat = require('../dados/catalogo.json'), b = new Builds(base), m = new Motor(cat, b), P = { top: 'TOP', jungle: 'JUNGLE', mid: 'MIDDLE', adc: 'BOTTOM', support: 'UTILITY' }, L = ['Renekton', 'Vi', 'Orianna', 'Ashe', 'Nami'], fora = []; let n = 0, fura = 0;
+  for (const [id, c] of Object.entries(base.builds)) for (const pos of Object.keys(c.rotas)) {
+    if (L.includes(id)) continue; const r = m.recomendar({ campeao: id, posicao: P[pos], nivel: 6, itens: [], ouro: 1300, minuto: 6 }, ['Garen', 'Nami'].filter((x) => x !== id).map((campeao) => ({ campeao, nivel: 6 })), L.map((campeao) => ({ campeao, nivel: 6 }))), pl = [r.proximo, ...r.depois].slice(0, 3); if (!r.base || pl.filter((x) => r.base.itens.some((y) => y.id === x.id)).length < 2) fora.push(id + '/' + pos);
+    const core = b.de(id, P[pos]).core.ids.slice(0, 2), t = m.recomendar({ campeao: id, posicao: P[pos], nivel: 13, itens: core, ouro: 1500, minuto: 20 }, [], L.map((campeao, k) => ({ campeao, nivel: 13, itens: [[S.KAE, S.SPI, S.THO], [S.FON, S.RAN], [S.BAN, S.ZHO], [S.WIT, S.GA], [S.LOC]][k] }))), a = ARQ[m.rotasDe(m.campeao(id), P[pos]).find((x) => x.nome === t.rota).arq]; if (a.atk < .6) continue; n++; if ([...core, ...[t.proximo, ...t.depois].map((x) => x.id)].some((x) => [S.VOI, S.CRY, S.BLC, S.LDR, S.LEM, S.SER, S.CLE, S.TER].includes(x))) fura++;
+  }
+  ok.ok(fora.length <= 3, fora.join(' ')); ok.ok(fura / n > .95, `${fura}/${n}`);
+});

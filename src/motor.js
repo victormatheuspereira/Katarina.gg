@@ -325,6 +325,8 @@ class Motor {
           if (time.tanques.length >= 2 && ['letal', 'magoBurst', 'assassinoAP'].includes(rota.arq)) nota -= .1;
         } else { const temTanque = al.some((x) => x.c.papeis[0] === 'tank'); if (!temTanque && al.length >= 3) { nota += .15; por.push('seu time não tem linha de frente'); } else if (temTanque) nota -= .06; }
       }
+      // Jeito de jogar sem partidas suficientes no OP.GG nesta rota só entra com motivo forte.
+      if (k > 0 && eu.posicao && !rota.build && this.builds && this.builds.de(c.id, eu.posicao)) nota -= .25;
       // ADC com build do patch só troca de tipo de dano com motivo forte.
       if (k > 0 && /BOTTOM|adc/i.test(eu.posicao || '')) nota -= .3;
       return { rota, nota, por };

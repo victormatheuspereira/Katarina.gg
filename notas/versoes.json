@@ -162,5 +162,14 @@
   "icone": "recursos/icone-adaga.icns",
   "windows": true,
   "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.3.0.zip"
+ },
+ {
+  "versao": "0.3.1",
+  "titulo": "Login com e-mail ou Discord, e builds conferidas",
+  "nome": "katarina.gg",
+  "instalador": "dmg",
+  "icone": "recursos/icone-adaga.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.3.1.zip"
  }
 ]

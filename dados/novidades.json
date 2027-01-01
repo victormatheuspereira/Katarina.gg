@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.3.1",
+  "titulo": "Login com e-mail ou Discord, e builds conferidas",
+  "itens": [
+   "Conta: crie a sua com e-mail e senha, com e-mail de confirmação, ou entre com o Discord. O perfil do Discord é o principal quando os dois estão ligados",
+   "Conta: dá para trocar a senha esquecida, sair e apagar a conta. A senha nunca fica guardada no computador",
+   "Contas do LoL: continuam entrando sozinhas na lista, agora com cada conta em uma linha",
+   "Builds: todos os campeões conferidos com o OP.GG. Um jeito de jogar com poucas partidas na rota só aparece com motivo forte",
+   "Builds: a reação a resistência, armadura e cura do outro time agora é testada em cada versão"
+  ]
+ },
+ {
   "versao": "0.3.0",
   "titulo": "Análises das suas últimas 5 partidas",
   "itens": [
