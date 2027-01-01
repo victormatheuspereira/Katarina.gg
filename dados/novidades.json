@@ -1,5 +1,12 @@
 [
  {
+  "versao": "0.3.3",
+  "titulo": "Atualização com o nome novo do repositório",
+  "itens": [
+   "O app volta a encontrar e instalar as versões novas depois que o repositório passou a se chamar Katarina.gg"
+  ]
+ },
+ {
   "versao": "0.3.2",
   "titulo": "O app se atualiza sozinho",
   "itens": [

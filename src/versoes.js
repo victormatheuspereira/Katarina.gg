@@ -3,8 +3,8 @@
  * que só aceita arquivo assinado com a nossa chave. */
 const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib');
 const REPO = 'victormatheuspereira/lol-coach', API = process.env.LOLCOACH_GITHUB || 'https://api.github.com', CRU = process.env.LOLCOACH_GITHUB || 'https://raw.githubusercontent.com';
-/* O repositório vai se chamar katarina.gg. O GitHub encaminha o endereço antigo para o novo, então o app segue o encaminhamento, mas só entre estes dois. */
-const WEB = process.env.LOLCOACH_GITHUB || 'https://github.com', NOVO = 'victormatheuspereira/katarina.gg', NOSSOS = [REPO, NOVO], nosso = (u) => u.origin === new URL(WEB).origin && NOSSOS.some((n) => u.pathname.startsWith(`/${n}/releases/`));
+/* O repositório agora se chama katarina.gg, e o GitHub aceita o nome com letra maiúscula ou minúscula. O GitHub encaminha o endereço antigo para o novo, então o app segue o encaminhamento, mas só entre estes dois. */
+const WEB = process.env.LOLCOACH_GITHUB || 'https://github.com', NOVO = 'victormatheuspereira/katarina.gg', NOSSOS = [REPO, NOVO], nosso = (u) => u.origin === new URL(WEB).origin && NOSSOS.some((n) => u.pathname.toLowerCase().startsWith(`/${n}/releases/`));
 async function espiar(caminho) {
   let u = new URL(`${WEB}/${REPO}/releases/${caminho}`), r, para = null; for (let k = 0; k < 3; k++) { r = await fetch(u, { method: 'HEAD', redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(10000) }); const l = r.headers.get('location'); para = l ? new URL(l, u) : null; if (!para || !nosso(para) || !para.pathname.endsWith('/releases/' + caminho)) break; u = para; } return { r, para, url: u.href };
 }

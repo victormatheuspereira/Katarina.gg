@@ -1,5 +1,9 @@
 # Versões
 
+## 0.3.3: Atualização com o nome novo do repositório
+
+- O app volta a encontrar e instalar as versões novas depois que o repositório passou a se chamar Katarina.gg
+
 ## 0.3.2: O app se atualiza sozinho
 
 - Quando sai uma versão nova, o app baixa, instala e abre de novo sozinho. Isso só acontece fora de partida e de seleção, logo que ele abre ou quando você não está usando a janela

@@ -180,5 +180,14 @@
   "icone": "recursos/icone-adaga.icns",
   "windows": true,
   "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.3.2.zip"
+ },
+ {
+  "versao": "0.3.3",
+  "titulo": "Atualização com o nome novo do repositório",
+  "nome": "katarina.gg",
+  "instalador": "dmg",
+  "icone": "recursos/icone-adaga.icns",
+  "windows": true,
+  "atualizacao": "atualizacoes/Atualizacao-katarina.gg-0.3.3.zip"
  }
 ]
